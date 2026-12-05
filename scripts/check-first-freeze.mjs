@@ -48,7 +48,9 @@ assert.equal(buildFirstFreezeEvidence({now:new Date("2027-07-01T12:00:00Z")}).in
 assert.equal(x.inSeason,true);
 
 
-const surveyBank=JSON.parse(fs.readFileSync("data/first-freeze-waterfowl.json","utf8"));
+// Seed-pinned regression values run against a frozen copy of the Nov 6 2026 seed.
+// The live data file changes with every weekly DNR refresh, so it gets shape checks only (below).
+const surveyBank=JSON.parse(fs.readFileSync("scripts/fixtures/first-freeze-waterfowl-seed.json","utf8"));
 const seasonRead=buildWaterfowlRead(surveyBank,"2026-11-06");
 assert.equal(seasonRead.season,"2026–27");
 assert.equal(seasonRead.areas.nayanquing.counts.ducks.latest.count,12000);
@@ -74,6 +76,48 @@ assert.equal(buildColdWeek({lows:[null,null]},"2026-11-05").availableDays,0);
 const integrated=buildFirstFreezeEvidence({...fixture,waterfowlBank:surveyBank});
 assert.equal(integrated.pulse.waterfowl.areas.nayanquing.counts.ducks.latest.count,12000);
 assert.equal(integrated.pulse.weather.below32,6);
+
+function assertValidSurveyBank(bank,today,label){
+  assert.equal(bank?.schemaVersion,1,`${label}: schemaVersion`);
+  for(const id of ["nayanquing","fish-point"]){
+    const area=bank.areas?.[id];
+    assert.ok(area,`${label}: missing area ${id}`);
+    assert.match(area.source,/^https:\/\/www\.michigan\.gov\//,`${label}: ${id} source must be michigan.gov`);
+    for(const kind of ["ducks","geese","swans"]){
+      const rows=area[kind]||[];
+      assert.ok(Array.isArray(rows),`${label}: ${id} ${kind} must be a list`);
+      let previous="";
+      for(const row of rows){
+        assert.ok(Array.isArray(row)&&row.length===2,`${label}: ${id} ${kind} row shape`);
+        const [day,count]=row;
+        assert.match(day,/^\d{4}-\d{2}-\d{2}$/,`${label}: ${id} ${kind} date`);
+        assert.ok(day<=today,`${label}: ${id} ${kind} ${day} is after ${today}`);
+        assert.ok(day>previous,`${label}: ${id} ${kind} dates must be sorted and unique`);
+        previous=day;
+        assert.ok(Number.isInteger(count)&&count>=0&&count<=10000000,`${label}: ${id} ${kind} ${day} count`);
+      }
+    }
+    if(area.species){
+      assert.ok(["ducks","geese","swans"].includes(area.species.kind),`${label}: ${id} species kind`);
+      assert.match(area.species.date,/^\d{4}-\d{2}-\d{2}$/,`${label}: ${id} species date`);
+      for(const [name,count] of Object.entries(area.species.counts||{}))
+        assert.ok(name.length>0&&Number.isInteger(count)&&count>0,`${label}: ${id} species ${name}`);
+    }
+  }
+  const read=buildWaterfowlRead(bank,today);
+  assert.ok(read.areas.nayanquing&&read.areas["fish-point"],`${label}: waterfowl read builds`);
+}
+const liveBank=JSON.parse(fs.readFileSync("data/first-freeze-waterfowl.json","utf8"));
+assertValidSurveyBank(liveBank,new Date().toISOString().slice(0,10),"live DNR bank");
+const refreshed=structuredClone(surveyBank);
+refreshed.areas["fish-point"].ducks.push(["2026-11-01",23725]);
+refreshed.areas.nayanquing.ducks.push(["2026-11-08",12500],["2026-11-15",8900],["2026-11-22",7700],["2026-12-06",6000]);
+assertValidSurveyBank(refreshed,"2026-12-31","refreshed bank with later DNR weeks");
+assert.equal(buildWaterfowlRead(refreshed,"2026-12-31").areas.nayanquing.counts.ducks.latest.date,"2026-12-06",
+ "new DNR weeks must reach the visitor read");
+const future=structuredClone(surveyBank);
+future.areas.nayanquing.ducks.push(["2027-01-10",100]);
+assert.throws(()=>assertValidSurveyBank(future,"2026-12-31","future"),/after 2026-12-31/);
 
 const ferguson=FIRST_FREEZE_SITES.find(s=>s.id==="ferguson");
 assert.equal(firstFreezeSiteAccess(ferguson,"2026-11-05").kind,"listed-closure");
