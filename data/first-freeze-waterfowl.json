@@ -222,6 +222,10 @@
         [
           "2026-11-29",
           15685
+        ],
+        [
+          "2026-12-06",
+          16095
         ]
       ],
       "geese": [
@@ -276,6 +280,10 @@
         [
           "2026-11-29",
           1400
+        ],
+        [
+          "2026-12-06",
+          1500
         ]
       ],
       "swans": [
@@ -330,15 +338,31 @@
         [
           "2026-11-29",
           400
+        ],
+        [
+          "2026-12-06",
+          2100
         ]
       ],
       "species": {
-        "date": "2026-11-01",
-        "kind": "swans",
+        "date": "2026-12-06",
+        "kind": "ducks",
         "counts": {
-          "Tundra swan": 450,
-          "Mute swan": 50,
-          "Trumpeter swan": 4
+          "Mallard": 8750,
+          "Black duck": 1000,
+          "Wood duck": 20,
+          "American wigeon": 550,
+          "Gadwall": 1250,
+          "Northern shoveler": 800,
+          "Northern pintail": 650,
+          "Green-winged teal": 200,
+          "Canvasback": 50,
+          "Redhead": 550,
+          "Ring-necked duck": 1100,
+          "Scaup": 250,
+          "Bufflehead": 200,
+          "Goldeneye": 50,
+          "Hooded merganser": 25
         }
       }
     }
