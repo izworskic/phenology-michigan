@@ -20994,7 +20994,235 @@
         "reason": "Sunrise-time nearby station weather has not yet been retrieved."
       },
       "sourceGridUpdatedAt": "2026-12-10T06:11:06+00:00"
+    },
+    {
+      "siteId": "alpena",
+      "date": "2026-12-12",
+      "issuedAt": "2026-12-11T08:03:30.324Z",
+      "sunriseAt": "2026-12-12T13:03:00.000Z",
+      "predicted": {
+        "score": 60,
+        "photoStatus": "limited",
+        "sampleAt": "2026-12-12T13:00:00.000Z",
+        "tempF": 34,
+        "dewF": 29,
+        "windMph": 10.4
+      },
+      "verification": {
+        "status": "pending",
+        "reason": "Sunrise-time nearby station weather has not yet been retrieved."
+      },
+      "sourceGridUpdatedAt": "2026-12-11T07:41:15+00:00"
+    },
+    {
+      "siteId": "ann-arbor",
+      "date": "2026-12-12",
+      "issuedAt": "2026-12-11T08:03:30.324Z",
+      "sunriseAt": "2026-12-12T12:54:00.000Z",
+      "predicted": {
+        "score": 70,
+        "photoStatus": "possible",
+        "sampleAt": "2026-12-12T13:00:00.000Z",
+        "tempF": 29,
+        "dewF": 25,
+        "windMph": 9.2
+      },
+      "verification": {
+        "status": "pending",
+        "reason": "Sunrise-time nearby station weather has not yet been retrieved."
+      },
+      "sourceGridUpdatedAt": "2026-12-11T06:24:11+00:00"
+    },
+    {
+      "siteId": "bad-axe",
+      "date": "2026-12-12",
+      "issuedAt": "2026-12-11T08:03:30.324Z",
+      "sunriseAt": "2026-12-12T12:56:00.000Z",
+      "predicted": {
+        "score": 71,
+        "photoStatus": "possible",
+        "sampleAt": "2026-12-12T13:00:00.000Z",
+        "tempF": 30,
+        "dewF": 27,
+        "windMph": 11.5
+      },
+      "verification": {
+        "status": "pending",
+        "reason": "Sunrise-time nearby station weather has not yet been retrieved."
+      },
+      "sourceGridUpdatedAt": "2026-12-11T06:24:11+00:00"
+    },
+    {
+      "siteId": "bay-city",
+      "date": "2026-12-12",
+      "issuedAt": "2026-12-11T08:03:30.324Z",
+      "sunriseAt": "2026-12-12T12:59:00.000Z",
+      "predicted": {
+        "score": 71,
+        "photoStatus": "possible",
+        "sampleAt": "2026-12-12T13:00:00.000Z",
+        "tempF": 30,
+        "dewF": 26,
+        "windMph": 9.2
+      },
+      "verification": {
+        "status": "pending",
+        "reason": "Sunrise-time nearby station weather has not yet been retrieved."
+      },
+      "sourceGridUpdatedAt": "2026-12-11T06:24:11+00:00"
+    },
+    {
+      "siteId": "gaylord",
+      "date": "2026-12-12",
+      "issuedAt": "2026-12-11T08:03:30.324Z",
+      "sunriseAt": "2026-12-12T13:07:00.000Z",
+      "predicted": {
+        "score": 56,
+        "photoStatus": "limited",
+        "sampleAt": "2026-12-12T13:00:00.000Z",
+        "tempF": 30,
+        "dewF": 23,
+        "windMph": 12.7
+      },
+      "verification": {
+        "status": "pending",
+        "reason": "Sunrise-time nearby station weather has not yet been retrieved."
+      },
+      "sourceGridUpdatedAt": "2026-12-11T07:41:15+00:00"
+    },
+    {
+      "siteId": "grand-rapids",
+      "date": "2026-12-12",
+      "issuedAt": "2026-12-11T08:03:30.324Z",
+      "sunriseAt": "2026-12-12T13:04:00.000Z",
+      "predicted": {
+        "score": 63,
+        "photoStatus": "possible",
+        "sampleAt": "2026-12-12T13:00:00.000Z",
+        "tempF": 34,
+        "dewF": 30,
+        "windMph": 8.1
+      },
+      "verification": {
+        "status": "pending",
+        "reason": "Sunrise-time nearby station weather has not yet been retrieved."
+      },
+      "sourceGridUpdatedAt": "2026-12-11T07:41:25+00:00"
+    },
+    {
+      "siteId": "ironwood",
+      "date": "2026-12-12",
+      "issuedAt": "2026-12-11T08:03:30.324Z",
+      "sunriseAt": "2026-12-12T13:35:00.000Z",
+      "predicted": {
+        "score": 60,
+        "photoStatus": "limited",
+        "sampleAt": "2026-12-12T14:00:00.000Z",
+        "tempF": 31,
+        "dewF": 29,
+        "windMph": 12.7
+      },
+      "verification": {
+        "status": "pending",
+        "reason": "Sunrise-time nearby station weather has not yet been retrieved."
+      },
+      "sourceGridUpdatedAt": "2026-12-11T07:42:00+00:00"
+    },
+    {
+      "siteId": "kalamazoo",
+      "date": "2026-12-12",
+      "issuedAt": "2026-12-11T08:03:30.324Z",
+      "sunriseAt": "2026-12-12T13:02:00.000Z",
+      "predicted": {
+        "score": 64,
+        "photoStatus": "possible",
+        "sampleAt": "2026-12-12T13:00:00.000Z",
+        "tempF": 34,
+        "dewF": 30,
+        "windMph": 9.2
+      },
+      "verification": {
+        "status": "pending",
+        "reason": "Sunrise-time nearby station weather has not yet been retrieved."
+      },
+      "sourceGridUpdatedAt": "2026-12-11T07:41:25+00:00"
+    },
+    {
+      "siteId": "lansing",
+      "date": "2026-12-12",
+      "issuedAt": "2026-12-11T08:03:30.324Z",
+      "sunriseAt": "2026-12-12T12:59:00.000Z",
+      "predicted": {
+        "score": 68,
+        "photoStatus": "possible",
+        "sampleAt": "2026-12-12T13:00:00.000Z",
+        "tempF": 32,
+        "dewF": 28,
+        "windMph": 10.4
+      },
+      "verification": {
+        "status": "pending",
+        "reason": "Sunrise-time nearby station weather has not yet been retrieved."
+      },
+      "sourceGridUpdatedAt": "2026-12-11T07:41:25+00:00"
+    },
+    {
+      "siteId": "marquette",
+      "date": "2026-12-12",
+      "issuedAt": "2026-12-11T08:03:30.324Z",
+      "sunriseAt": "2026-12-12T13:24:00.000Z",
+      "predicted": {
+        "score": 40,
+        "photoStatus": "low",
+        "sampleAt": "2026-12-12T13:00:00.000Z",
+        "tempF": 37,
+        "dewF": 35,
+        "windMph": 19.6
+      },
+      "verification": {
+        "status": "pending",
+        "reason": "Sunrise-time nearby station weather has not yet been retrieved."
+      },
+      "sourceGridUpdatedAt": "2026-12-11T07:42:00+00:00"
+    },
+    {
+      "siteId": "munising",
+      "date": "2026-12-12",
+      "issuedAt": "2026-12-11T08:03:30.324Z",
+      "sunriseAt": "2026-12-12T13:21:00.000Z",
+      "predicted": {
+        "score": 51,
+        "photoStatus": "low",
+        "sampleAt": "2026-12-12T13:00:00.000Z",
+        "tempF": 35,
+        "dewF": 32,
+        "windMph": 13.8
+      },
+      "verification": {
+        "status": "pending",
+        "reason": "Sunrise-time nearby station weather has not yet been retrieved."
+      },
+      "sourceGridUpdatedAt": "2026-12-11T07:42:00+00:00"
+    },
+    {
+      "siteId": "traverse-city",
+      "date": "2026-12-12",
+      "issuedAt": "2026-12-11T08:03:30.324Z",
+      "sunriseAt": "2026-12-12T13:10:00.000Z",
+      "predicted": {
+        "score": 55,
+        "photoStatus": "limited",
+        "sampleAt": "2026-12-12T13:00:00.000Z",
+        "tempF": 34,
+        "dewF": 27,
+        "windMph": 9.2
+      },
+      "verification": {
+        "status": "pending",
+        "reason": "Sunrise-time nearby station weather has not yet been retrieved."
+      },
+      "sourceGridUpdatedAt": "2026-12-11T07:41:15+00:00"
     }
   ],
-  "lastRunAt": "2026-12-10T06:14:41.270Z"
+  "lastRunAt": "2026-12-11T08:03:30.324Z"
 }
