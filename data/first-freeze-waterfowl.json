@@ -54,6 +54,18 @@
         [
           "2026-11-22",
           7700
+        ],
+        [
+          "2026-11-29",
+          6550
+        ],
+        [
+          "2026-12-06",
+          3250
+        ],
+        [
+          "2026-12-13",
+          1500
         ]
       ],
       "geese": [
@@ -99,15 +111,23 @@
         ],
         [
           "2026-11-15",
-          0
+          150
         ],
         [
           "2026-11-22",
-          0
+          100
         ],
         [
           "2026-11-29",
-          0
+          50
+        ],
+        [
+          "2026-12-06",
+          25
+        ],
+        [
+          "2026-12-13",
+          50
         ]
       ],
       "swans": [
@@ -154,16 +174,33 @@
         [
           "2026-11-15",
           0
+        ],
+        [
+          "2026-11-22",
+          0
+        ],
+        [
+          "2026-11-29",
+          0
+        ],
+        [
+          "2026-12-06",
+          0
+        ],
+        [
+          "2026-12-13",
+          0
         ]
       ],
       "species": {
-        "date": "2026-11-22",
+        "date": "2026-12-13",
         "kind": "ducks",
         "counts": {
-          "Mallard": 6500,
-          "Black duck": 200,
-          "Northern pintail": 500,
-          "Green-winged teal": 500
+          "Mallard": 1000,
+          "Black duck": 100,
+          "Northern shoveler": 50,
+          "Northern pintail": 150,
+          "Green-winged teal": 200
         }
       }
     },
@@ -226,6 +263,10 @@
         [
           "2026-12-06",
           16095
+        ],
+        [
+          "2026-12-13",
+          12940
         ]
       ],
       "geese": [
@@ -284,6 +325,10 @@
         [
           "2026-12-06",
           1500
+        ],
+        [
+          "2026-12-13",
+          850
         ]
       ],
       "swans": [
@@ -342,27 +387,31 @@
         [
           "2026-12-06",
           2100
+        ],
+        [
+          "2026-12-13",
+          520
         ]
       ],
       "species": {
-        "date": "2026-12-06",
+        "date": "2026-12-13",
         "kind": "ducks",
         "counts": {
-          "Mallard": 8750,
+          "Mallard": 7500,
           "Black duck": 1000,
-          "Wood duck": 20,
-          "American wigeon": 550,
-          "Gadwall": 1250,
-          "Northern shoveler": 800,
-          "Northern pintail": 650,
-          "Green-winged teal": 200,
+          "Wood duck": 10,
+          "American wigeon": 200,
+          "Gadwall": 900,
+          "Northern shoveler": 600,
+          "Northern pintail": 200,
+          "Green-winged teal": 100,
           "Canvasback": 50,
-          "Redhead": 550,
-          "Ring-necked duck": 1100,
+          "Redhead": 450,
+          "Ring-necked duck": 1000,
           "Scaup": 250,
           "Bufflehead": 200,
           "Goldeneye": 50,
-          "Hooded merganser": 25
+          "Hooded merganser": 30
         }
       }
     }
