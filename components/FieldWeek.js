@@ -1,4 +1,5 @@
-import React, { useContext, useEffect, useRef, useState } from "react";
+import { useFieldImage } from "./useFieldImage";
+import React, { useContext } from "react";
 import { FieldSelection } from "./FieldSelection";
 import { essayFor } from "../lib/almanac.mjs";
 import { fromGuide } from "../lib/almanac-route.mjs";
@@ -46,12 +47,8 @@ function destination(essay, area, period) {
 }
 
 function Plate({ essay }) {
-  const [failed, setFailed] = useState(false);
-  const image = useRef(null);
-  useEffect(() => {
-    const img = image.current;
-    if (img?.complete && !img.naturalWidth) setFailed(true);
-  }, []);
+  const src = "/almanac/" + essay.season.toLowerCase() + ".webp";
+  const { ref, unavailable: failed, onError } = useFieldImage(src);
   if (failed) return null;
   return (
     <figure className="al-plate">
@@ -60,12 +57,12 @@ function Plate({ essay }) {
         style={{ "--col": essay.slot % 3, "--row": Math.floor(essay.slot / 3) }}
       >
         <img
-          ref={image}
-          src={"/almanac/" + essay.season.toLowerCase() + ".webp"}
+          ref={ref}
+          src={src}
           width="1536"
           height="1024"
           alt={essay.illustration}
-          onError={() => setFailed(true)}
+          onError={onError}
         />
       </span>
       <figcaption>Field illustration · {essay.caption}</figcaption>

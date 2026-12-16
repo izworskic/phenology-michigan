@@ -1,3 +1,4 @@
+import { useFieldImage } from "../components/useFieldImage";
 import AlmanacLink from "../components/AlmanacLink";
 import Head from 'next/head';
 import { useEffect, useMemo, useState } from 'react';
@@ -190,12 +191,35 @@ function preferredPhoto(experience) {
 }
 
 function ExperienceThumbnail({ photo, eager = false }) {
-  if (!photo) return null;
+  const {ref, unavailable, onError} = useFieldImage(photo?.imageUrl);
+  if (!photo || unavailable) return null;
   return (
     <figure className="opportunity-thumb" title={`${photoFitLabel(photo.kind)} · file photo, not live`}>
-      <img src={photo.imageUrl} alt={photo.alt} loading={eager ? 'eager' : 'lazy'} decoding="async" referrerPolicy="no-referrer" />
+      <img ref={ref} onError={onError} src={photo.imageUrl} alt={photo.alt} loading={eager ? 'eager' : 'lazy'} decoding="async" referrerPolicy="no-referrer" />
       <figcaption>File photo</figcaption>
     </figure>
+  );
+}
+
+function FeaturedPhoto({featuredPhoto}) {
+  const {ref, unavailable, onError} = useFieldImage(featuredPhoto.imageUrl);
+  if (unavailable) return null;
+  return <figure className="featured-photo"><img ref={ref} onError={onError} src={featuredPhoto.imageUrl} alt={featuredPhoto.alt} loading="eager" decoding="async" referrerPolicy="no-referrer" /><figcaption>{photoFitLabel(featuredPhoto.kind)} · file photo</figcaption></figure>;
+}
+
+function GalleryPhoto({photo}) {
+  const {ref, unavailable, onError} = useFieldImage(photo.imageUrl);
+  return (
+        <figure className="trip-photo">
+          {!unavailable && <div className="trip-photo-frame">
+            <img ref={ref} onError={onError} src={photo.imageUrl} alt={photo.alt} loading="lazy" decoding="async" referrerPolicy="no-referrer" />
+            <span>{photoFitLabel(photo.kind)}</span>
+          </div>}
+          <figcaption>
+            <strong>File photo — not live.</strong> {photo.caption}
+            <a href={photo.sourceUrl} target="_blank" rel="noreferrer">{photo.creator} · {photo.license} <ArrowUpRight size={11} /></a>
+          </figcaption>
+        </figure>
   );
 }
 
@@ -205,16 +229,7 @@ function ExperienceGallery({ experience }) {
   return (
     <div className={`trip-gallery trip-gallery-${photos.length}`}>
       {photos.map((photo) => (
-        <figure className="trip-photo" key={photo.sourceUrl}>
-          <div className="trip-photo-frame">
-            <img src={photo.imageUrl} alt={photo.alt} loading="lazy" decoding="async" referrerPolicy="no-referrer" />
-            <span>{photoFitLabel(photo.kind)}</span>
-          </div>
-          <figcaption>
-            <strong>File photo — not live.</strong> {photo.caption}
-            <a href={photo.sourceUrl} target="_blank" rel="noreferrer">{photo.creator} · {photo.license} <ArrowUpRight size={11} /></a>
-          </figcaption>
-        </figure>
+        <GalleryPhoto key={photo.sourceUrl} photo={photo} />
       ))}
     </div>
   );
@@ -808,7 +823,7 @@ export default function BloomTracker({ initialSnapshot = null, fixtureName = nul
                     {featuredExperience?.headline && <p className="featured-experience">{featuredExperience.headline}</p>}
                     <div className="featured-bottom"><span><strong>{stageLabel(featured.decision?.currentStage)}</strong> now</span><span>·</span><span>{weekendCopy(featured.decision, generatedAt)}</span><span>·</span><EvidenceFreshness decision={featured.decision} /></div>
                   </div>
-                  {featuredPhoto && <figure className="featured-photo"><img src={featuredPhoto.imageUrl} alt={featuredPhoto.alt} loading="eager" decoding="async" referrerPolicy="no-referrer" /><figcaption>{photoFitLabel(featuredPhoto.kind)} · file photo</figcaption></figure>}
+                  {featuredPhoto && <FeaturedPhoto featuredPhoto={featuredPhoto} />}
                 </div>
               </section>
             ))}

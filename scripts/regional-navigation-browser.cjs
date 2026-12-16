@@ -141,6 +141,19 @@ async function check(browser,width){
   await guide.selectOption("detroit");
   await checkBird("detroit");
   console.log("PASS 36 distinct illustrations and essays, local actions and return to this week at",width);
+  await page.route("**/almanac/winter.webp",r=>r.abort());
+  await time.selectOption("December");
+  await page.locator(".al-plate").waitFor({state:"detached"});
+  assert.ok(await page.locator("#al-title").isVisible());
+  assert.ok(await page.locator(".fw-cta").isVisible());
+  await page.locator(".fw-cta").click({timeout:45000});
+  const berry=page.locator(".nytm-berry");
+  for (const day of [16,15,14,13]){
+    await berry.getByText(new RegExp("page says December "+day)).waitFor();
+    assert.equal(await berry.locator("time").getAttribute("datetime"),"2026-12-11");
+    if(day>13)await berry.locator("button").click();
+  }
+  console.log("PASS missing illustration and December archive through the real Detroit link at",width);
   assert.deepEqual(errors,[]);
   console.log("PASS guide, slow switch, Life, pins, empty, retry, archive, calendar and comparison at",width);
   await page.close();
