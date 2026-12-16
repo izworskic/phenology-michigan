@@ -1,4 +1,5 @@
-import {useEffect,useMemo,useRef,useState} from 'react';
+import {FieldSelection} from "./FieldSelection";
+import {useContext,useEffect,useMemo,useRef,useState} from 'react';
 import Script from 'next/script';
 import {MapPin,Leaf,Flower2,Bug,Bird,ExternalLink,CalendarDays,Info,AlertCircle} from 'lucide-react';
 
@@ -14,30 +15,37 @@ const pinHtml=(i,tone,selected)=>'<span class="nygeo-pin '+tone+(selected?' sele
 
 export default function MichiganPhenophaseMap({data,historical=false}){
  const node=useRef(null),leaflet=useRef(null),tile=useRef(null),points=useRef(new Map()),selection=useRef(null);
- const [ready,setReady]=useState(false),[error,setError]=useState(''),[selected,setSelected]=useState('saginaw-bay'),[phaseFilter,setPhaseFilter]=useState('all');
+ const [ready,setReady]=useState(false),[error,setError]=useState(''),[archiveArea,setArchiveArea]=useState('saginaw-bay'),[phaseFilter,setPhaseFilter]=useState('all');
  const [tileMode,setTileMode]=useState('voyager');
  const valid=data?.schema==='michigan-phenophase-geography-v1'&&data?.regions?.length===9;
  const regions=valid?data.regions:[];
- const active=regions.find(r=>r.id===selected)||regions[0];
- const phases=useMemo(()=>((active?.phases)||[]).filter(p=>phaseFilter==='all'||p.group===phaseFilter),[active,phaseFilter]);
  const sourceState=data?.sourceStatus;
  const isHistorical=historical||data?.status==='historical';
+ const shared=useContext(FieldSelection);
+ const selected=isHistorical||!shared?archiveArea:shared.area;
+ const setSelected=isHistorical||!shared?setArchiveArea:shared.setArea;
+ const active=regions.find(r=>r.id===selected)||regions[0];
+ const phases=useMemo(()=>((active?.phases)||[]).filter(p=>phaseFilter==='all'||p.group===phaseFilter),[active,phaseFilter]);
  const archiveStale=!isHistorical&&data?.status==='stale';
  const sourcePending=!valid||sourceState?.usaNpn==='pending';
  selection.current=setSelected;
  useEffect(()=>{
   if(!ready||!window.L||!node.current||leaflet.current||!regions.length)return;
+  node.current.style.backgroundColor='#f0eddf';
   const L=window.L,m=L.map(node.current,{zoomControl:false,scrollWheelZoom:false,minZoom:5,maxZoom:11,zoomSnap:.25,tap:false});
   leaflet.current=m;
-  L.control.zoom({position:'bottomright'}).addTo(m);
+  L.control.zoom({position:'topright'}).addTo(m);
   m.fitBounds(BOUNDS,{padding:[18,18],animate:false});
-  // CARTO tiles sometimes fail. Keep the existing US Census derived land outline
-  // as a geographic fallback; the accessible region selector always works.
-  m.createPane('nygeo-land').style.zIndex='180';
-  let alive=true,geo=null;
-  fetch('/maps/great-lakes-context.geojson').then(x=>x.ok?x.json():Promise.reject(Error('No outline'))).then(j=>{
-   if(alive)geo=L.geoJSON(j,{pane:'nygeo-land',interactive:false,
-    style:()=>({color:'#6c947b',weight:1,fillColor:'#afd0b7',fillOpacity:.7})}).addTo(m);
+  // Use shoreline polygons under the tile pane. State boundaries alone extend
+  // into the lakes and cannot show where the land ends during a tile outage.
+  m.createPane('nygeo-water').style.zIndex='180';
+  let alive=true;
+  import('../lib/lakeSmokeGeography.mjs').then(({GREAT_LAKES})=>{
+    if (!alive) return;
+    for (const lake of GREAT_LAKES) {
+      L.geoJSON({type:'Polygon',coordinates:lake.rings},{pane:'nygeo-water',interactive:false,
+        style:{color:'#618f98',weight:1,fillColor:'#a3cbd6',fillOpacity:1}}).addTo(m);
+    }
   }).catch(()=>{});
   regions.forEach((r,i)=>{
    const hasMulti=r.phases?.some(p=>p.coverage==='multiple-reporters-or-sites');
@@ -62,7 +70,7 @@ export default function MichiganPhenophaseMap({data,historical=false}){
    {attribution:ATTR,maxZoom:19,updateWhenIdle:true,keepBuffer:1});
   layer.on('tileload',()=>{success++;setError('');});
   layer.on('tileerror',()=>errors++);
-  layer.on('load',()=>{if(errors&&!success)setError('Map tiles unavailable. Choose a region from the list below.');});
+  layer.on('load',()=>{if(errors&&!success)setError('Map tiles unavailable. Choose a region by number or from the list.');});
   layer.addTo(leaflet.current);tile.current=layer;
   return ()=>{layer.off();};
  },[ready,tileMode,valid]);
@@ -116,7 +124,7 @@ export default function MichiganPhenophaseMap({data,historical=false}){
       </select>
      </div>
      <div className="nygeo-summary"><h4>{active?.name||'Regional evidence unavailable'}</h4>
-      <p>{isHistorical?'Archive report window '+dateLabel(data?.windowStart)+' – '+dateLabel(data?.windowEnd):'Observation dates from the last 14 days · '+(archiveStale?'archive stale; reports withheld':sourcePending?'collection not yet complete':'sampled observational reports')}</p></div>
+      <p>{isHistorical?'Archive report window '+dateLabel(data?.windowStart)+' – '+dateLabel(data?.windowEnd):'Sample '+dateLabel(data?.windowStart)+' – '+dateLabel(data?.windowEnd)+' · '+(archiveStale?'archive stale; reports withheld':sourcePending?'collection not yet complete':'sampled observational reports')}</p></div>
      {phases.length? <div className="nygeo-phases">
        {phases.map(p=>{
         const I=ICONS[p.group]||Leaf;

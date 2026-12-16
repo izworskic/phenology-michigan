@@ -1,3 +1,6 @@
+import FieldWeek from "../components/FieldWeek";
+import { FieldSelection } from "../components/FieldSelection";
+import { validRegion, months } from "../lib/field-week.mjs";
 import { bayEvidence, sevenDayFrostClear } from "../lib/bay-evidence.mjs";
 import Head from "next/head";
 import { civilDateLabel } from "../lib/civil-date.mjs";
@@ -87,13 +90,13 @@ function Wheel({ doy, accent, onSelect, activeTags }) {
   );
 }
 
-function Instrument({ Icon, label, value, unit, sub, live, accent }) {
+function Instrument({ Icon, label, value, unit, sub, live, badge, accent }) {
   return (
     <div style={{ border: "1px solid #e4dcc8", borderRadius: 14, padding: "14px 16px", background: "rgba(255,255,255,0.55)", minWidth: 0 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
         <Icon size={16} color={accent} />
         <span style={{ fontSize: 11.5, letterSpacing: "0.06em", textTransform: "uppercase", color: "#8a7d62", fontFamily: "Georgia, serif" }}>{label}</span>
-        <span style={{ marginLeft: "auto", fontSize: 9.5, letterSpacing: "0.08em", textTransform: "uppercase", color: live ? "#5a8a4a" : "#b08828", border: `1px solid ${live ? "#bcd3ad" : "#e3d2a6"}`, borderRadius: 6, padding: "1px 6px", whiteSpace: "nowrap" }}>{value === "n/a" ? "unavailable" : live ? "live" : "modeled"}</span>
+        <span style={{ marginLeft: "auto", fontSize: 9.5, letterSpacing: "0.08em", textTransform: "uppercase", color: live ? "#5a8a4a" : "#b08828", border: `1px solid ${live ? "#bcd3ad" : "#e3d2a6"}`, borderRadius: 6, padding: "1px 6px", whiteSpace: "nowrap" }}>{value === "n/a" ? "unavailable" : badge || (live ? "live" : "modeled")}</span>
       </div>
       <div><span style={{ fontSize: 28, color: "#2b2a1f", fontWeight: 600, fontFamily: "Fraunces, Georgia, serif" }}>{value}</span><span style={{ fontSize: 13, color: "#8a7d62", marginLeft: 4 }}>{unit}</span></div>
       <div style={{ fontSize: 11.5, color: "#9a8f76", marginTop: 2, overflowWrap: "anywhere" }}>{sub}</div>
@@ -182,7 +185,17 @@ const SIGNAL_CHECKS = {
   "First hard frost": { kind: "frost" },
 };
 
-export default function Home({ almanac, archivedAlmanac, regional, rivers, gddActual, birds, stats, forecast, gddHistory, history, riverForecast, sky, aurora, springIndex, observations, bay, inat, drought, alerts, doy, season, normToday, dateStr, generatedAt, fieldRead, speciesTrials, naturalYear, geographyEvidence, firstFreeze, firstFreezeFocused }) {
+export default function Home({ almanac, archivedAlmanac, regional, rivers, gddActual, birds, stats, forecast, gddHistory, history, riverForecast, sky, aurora, springIndex, observations, bay, inat, drought, alerts, doy, season, normToday, dateStr, generatedAt, fieldRead, speciesTrials, naturalYear, geographyEvidence, firstFreeze, firstFreezeFocused, initialArea, initialPeriod }) {
+  const [area,setArea] = useState(initialArea);
+  const [lens,setLens] = useState("now");
+  function openReportsMap() {
+    setLens("map");
+    requestAnimationFrame(() => {
+      const target=document.getElementById("field-map");
+      target?.focus({preventScroll:true});
+      target?.scrollIntoView({block:"start"});
+    });
+  }
   const [mounted, setMounted] = useState(false);
   const [riverId, setRiverId] = useState("ausable");
   const [sel, setSel] = useState(null);
@@ -193,8 +206,7 @@ export default function Home({ almanac, archivedAlmanac, regional, rivers, gddAc
   const thresholds = useMemo(() => hatchThresholds(), []);
   const river = rivers.find((r) => r.id === riverId) || rivers[0];
   // How far this year is running from normal, read out of the banked record. This is the whole
-  // point of keeping the record: the calendar says what usually happens, the record says whether
-  // this year is early or late, and the event lists below are shifted accordingly.
+  // reference for the regional heat estimate only. Observations and the calendar stay independent.
   const seasonOffset = useMemo(() => seasonOffsetDays(gddActual?.total ?? null, doy), [gddActual, doy]);
   const seasonPhrase = seasonOffsetPhrase(seasonOffset);
   const year = useMemo(() => turningYear(), []);
@@ -402,15 +414,15 @@ export default function Home({ almanac, archivedAlmanac, regional, rivers, gddAc
     a.push({ tab: "water", Icon: Droplets, label: `${river ? river.name : "River"} flow`, value: river && river.flow != null ? river.flow : "n/a", unit: "cfs", sub: river && river.flow != null ? `USGS gauge${river.trend && river.trend !== "steady" ? ", " + river.trend : ""}` : "no live reading", live: !!(river && river.flow != null), accent: CAT.water.color });
     a.push({ tab: "water", Icon: Fish, label: "River water", value: river && river.temp != null ? Math.round(cToF(river.temp)) : "n/a", unit: "deg F", sub: river && river.temp != null ? `${river.name}, USGS` : "no temperature sensor on this gauge", live: !!(river && river.temp != null), accent: CAT.fish.color });
     a.push({ tab: "water", Icon: Waves, label: "Lake Huron level", value: regional.level != null ? regional.level.toFixed(2) : "n/a", unit: "m IGLD", sub: regional.level != null ? "Saginaw Bay, NOAA" : "reading unavailable", live: regional.level != null, accent: CAT.water.color });
-    if (bay && bay.windMph != null) a.push({ tab: "water", Icon: Compass, label: "Saginaw Bay wind", value: bay.windMph, unit: "mph", sub: `out of the ${degToCompass(bay.windDirDeg)}, buoy 45203${bay.waveFt != null ? `, ${bay.waveFt} ft seas` : ""}`, live: true, accent: CAT.water.color });
+    if (bay && bay.windMph != null) a.push({ tab: "water", Icon: Compass, label: "Saginaw Bay wind", value: bay.windMph, unit: "mph", sub: `${bay.windDirDeg == null ? "" : degToCompass(bay.windDirDeg) + " · "}buoy 45203${bay.waveFt != null ? `, ${bay.waveFt} ft seas` : ""}`, live: true, accent: CAT.water.color });
     if (bay?.waterTempF == null) a.push({ tab:"water", Icon:Waves, label:"Bay water, buoy", value:"n/a", unit:"", sub:"No verified reading from buoy 45203 in the past three hours.", live:false, accent:CAT.fish.color });
     if (bay && bay.waterTempF != null) a.push({ tab: "water", Icon: Waves, label: "Bay water, buoy", value: bay.waterTempF, unit: "deg F", sub: `45203 · ${bay.observedAt.slice(0,16).replace("T"," ")} UTC`, live: true, accent: CAT.fish.color });
-    if (bay && bay.iceConc != null && bay.iceConc >= 1) a.push({ tab: "water", Icon: Snowflake, label: "Offshore ice grid", value: Math.round(bay.iceConc), unit: "percent", sub: `GLERL offshore cell${bay.iceDate ? `, ${bay.iceDate}` : ""}`, live: true, accent: CAT.water.color });
-    else if (bay && bay.glseaF != null) a.push({ tab: "water", Icon: Thermometer, label: "Lake surface, satellite", value: bay.glseaF, unit: "deg F", sub: `GLSEA offshore cell${bay.glseaDate ? `, ${bay.glseaDate}` : ""}`, live: true, accent: CAT.fish.color });
+    if (bay && bay.iceConc != null && bay.iceConc >= 1) a.push({ tab: "water", Icon: Snowflake, label: "Offshore ice grid", value: Math.round(bay.iceConc), unit: "percent", sub: `GLERL offshore cell${bay.iceDate ? `, ${bay.iceDate}` : ""}`, live: false, badge: "daily", accent: CAT.water.color });
+    else if (bay && bay.glseaF != null) a.push({ tab: "water", Icon: Thermometer, label: "Lake surface, satellite", value: bay.glseaF, unit: "deg F", sub: `GLSEA offshore cell${bay.glseaDate ? `, ${bay.glseaDate}` : ""}`, live: false, badge: "daily", accent: CAT.fish.color });
     a.push({ tab: "garden", Icon: Sprout, label: "Soil, 6 cm", value: forecast?.soilF != null ? forecast.soilF : "n/a", unit: "deg F", sub: forecast?.soilF != null ? (forecast.soilF >= 50 ? "modeled near Bay City" : "still cold for warm-season crops") : "unavailable", live: false, accent: CAT.garden.color });
     a.push({ tab: "garden", Icon: Snowflake, label: "Frost watch", value: forecast?.frost?.length ? forecast.frost[0].low : (forecast?.coldest != null ? forecast.coldest : "n/a"), unit: "deg F low", sub: forecast?.frost?.length ? `frost ${civilDateLabel(forecast.frost[0].date, { weekday: "short" })} night; protect tender plants` : (sevenDayFrostClear(forecast) ? "no frost in the 7-day outlook" : "incomplete outlook"), live: false, accent: CAT.water.color });
-    if (forecast && forecast.snowDepthIn != null && forecast.snowDepthIn >= 0.5) a.push({ tab: "garden", Icon: Snowflake, label: "Snow on ground", value: forecast.snowDepthIn, unit: "in", sub: "modeled, Open-Meteo", live: true, accent: CAT.water.color });
-    a.push({ tab: "sky", Icon: Sunrise, label: "Daylight", value: forecast?.daylightH != null ? `${Math.floor(forecast.daylightH)}h ${Math.round((forecast.daylightH - Math.floor(forecast.daylightH)) * 60)}m` : "n/a", unit: "", sub: forecast?.daylightH != null ? `${forecast.daylightDeltaMin > 0 ? "+" : ""}${forecast.daylightDeltaMin} min/day${forecast.sunrise ? `, ${forecast.sunrise} to ${forecast.sunset}` : ""}` : "unavailable", live: forecast?.daylightH != null, accent: season.color });
+    if (forecast && forecast.snowDepthIn != null && forecast.snowDepthIn >= 0.5) a.push({ tab: "garden", Icon: Snowflake, label: "Snow on ground", value: forecast.snowDepthIn, unit: "in", sub: "modeled, Open-Meteo", live: false, accent: CAT.water.color });
+    a.push({ tab: "sky", Icon: Sunrise, label: "Daylight", value: forecast?.daylightH != null ? `${Math.floor(forecast.daylightH)}h ${Math.round((forecast.daylightH - Math.floor(forecast.daylightH)) * 60)}m` : "n/a", unit: "", sub: forecast?.daylightH != null ? `${forecast.daylightDeltaMin > 0 ? "+" : ""}${forecast.daylightDeltaMin} min/day${forecast.sunrise ? `, ${forecast.sunrise} to ${forecast.sunset}` : ""}` : "unavailable", live: false, badge: "calculated", accent: season.color });
     a.push({ tab: "trends", Icon: Thermometer, label: "Bay City air, now", value: airF ?? "n/a", unit: "deg F", sub: airF != null ? `current observation${regional.air.forecast ? ", " + regional.air.forecast.toLowerCase() : ""}` : "reading unavailable", live: airF != null, accent: season.color });
     a.push({ tab: "trends", Icon: Sprout, label: "Grayling heat estimate", value: actualTotal ?? "n/a", unit: "GDD50", sub: actualTotal != null ? "gridded estimate since Jan 1, Open-Meteo" : "estimate unavailable", live: false, accent: CAT.garden.color });
     a.push({ tab: "trends", Icon: TreePine, label: "Season anomaly", value: gddAnom != null ? (gddAnom >= 0 ? "+" : "") + gddAnom : "n/a", unit: "GDD vs normal", sub: gddAnom != null ? "heat-sum difference; not a calendar-day shift" : "gridded degree days pending", live: false, accent: CAT.bird.color });
@@ -421,7 +433,7 @@ export default function Home({ almanac, archivedAlmanac, regional, rivers, gddAc
     if (!items.length) return null;
     return (
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 12, marginBottom: 18 }}>
-        {items.map((x, i) => <Instrument key={i} Icon={x.Icon} label={x.label} value={x.value} unit={x.unit} sub={x.sub} live={x.live} accent={x.accent} />)}
+        {items.map((x, i) => <Instrument key={i} Icon={x.Icon} label={x.label} value={x.value} unit={x.unit} sub={x.sub} badge={x.badge} live={x.live} accent={x.accent} />)}
       </div>
     );
   };
@@ -581,6 +593,7 @@ export default function Home({ almanac, archivedAlmanac, regional, rivers, gddAc
         <meta name="description" content="An interpreted real-time read on the natural year across Saginaw Bay and northeastern Michigan: live river conditions, projected hatches, bird movement, and growing degree days, by Chris Izworski." />
         <link rel="canonical" href={SITE + "/"} />
         <link rel="stylesheet" href="/natural-year-dispatch.css" />
+        <link rel="stylesheet" href="/field-week.css" />
         <link rel="stylesheet" href="/first-freeze.css" />
         <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
         <link rel="stylesheet" href="/michigan-phenophase-geography.css" />
@@ -599,14 +612,9 @@ export default function Home({ almanac, archivedAlmanac, regional, rivers, gddAc
       </Head>
 
       <div style={{ maxWidth: 1080, margin: "0 auto", padding: "0 20px" }}>
-        <header style={{ paddingTop: 34, paddingBottom: 18, borderBottom: `2px solid ${season.color}` }}>
-          <div style={{ display: "flex", alignItems: "baseline", flexWrap: "wrap", gap: 12 }}>
-            <Compass size={22} color={season.color} style={{ position: "relative", top: 3 }} />
-            <h1 style={{ margin: 0, fontSize: 32, letterSpacing: "0.01em", fontWeight: 600 }}>Michigan Phenology</h1>
-            <span style={{ fontSize: 13, color: "#9a8f76", letterSpacing: "0.04em" }}>Saginaw Bay to the AuSable</span>
-            <span style={{ marginLeft: "auto", fontSize: 12.5, color: season.color, textTransform: "uppercase", letterSpacing: "0.1em", border: `1px solid ${season.color}`, borderRadius: 8, padding: "3px 10px" }}>{season.name}</span>
-          </div>
-          <p style={{ margin: "10px 0 0", fontSize: 14.5, color: "#7a7058", fontStyle: "italic" }}>{dateStr}.</p>
+        <header className="fw-header">
+          <h1>Michigan Phenology</h1>
+          <p>{dateStr} · By <a href="https://chrisizworski.com/chris-izworski/">Chris Izworski</a></p>
         </header>
 
         {alerts && alerts.length > 0 && (
@@ -620,17 +628,25 @@ export default function Home({ almanac, archivedAlmanac, regional, rivers, gddAc
           </div>
         )}
 
+        <FieldSelection.Provider value={{area,setArea,lens,setLens}}>
+          <FieldWeek today={firstFreeze.asOf} geography={geographyEvidence} countyBirds={firstFreeze.birds}
+            region={area} onRegion={setArea} initialPeriod={initialPeriod}
+            openMap={geographyEvidence ? openReportsMap : null} />
+          <NaturalYearDispatch read={naturalYear} geography={geographyEvidence} />
+        </FieldSelection.Provider>
+
+        <h2 className="fw-local">Saginaw Bay to the AuSable · {season.name}</h2>
         {moment && moment.chips.length > 0 && (
           <section style={{ marginTop: 18 }}>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
               {moment.chips.map((c, i) => {
                 const dest = { river: "water", water: "water", heat: "trends", moon: "sky", frost: "garden", day: "sky" }[c.k] || "water";
                 return (
-                <div key={i} onClick={() => pickTab(dest)} style={{ flex: "1 1 auto", minWidth: 90, border: "1px solid #e4dcc8", borderRadius: 12, padding: "8px 12px", background: "rgba(255,255,255,0.62)", textAlign: "center", cursor: "pointer" }}>
-                  <div style={{ fontSize: 9.5, letterSpacing: "0.08em", textTransform: "uppercase", color: "#9a8f76", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{c.label}</div>
-                  <div style={{ fontFamily: "Newsreader, Georgia, serif", fontSize: 19, color: "#2b2a1f", lineHeight: 1.2, whiteSpace: "nowrap" }}>{c.value}{c.unit ? <span style={{ fontSize: 11, color: "#7a7058" }}> {c.unit}</span> : null}</div>
-                  <div style={{ fontSize: 10.5, color: "#8a7d62", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{c.sub}</div>
-                </div>
+                <button className="fw-chip" type="button" key={i} onClick={() => pickTab(dest)} style={{ flex: "1 1 auto", minWidth: 90, border: "1px solid #e4dcc8", borderRadius: 12, padding: "8px 12px", background: "rgba(255,255,255,0.62)", textAlign: "center", cursor: "pointer" }}>
+                  <span style={{ display:"block", fontSize: 9.5, letterSpacing: "0.08em", textTransform: "uppercase", color: "#9a8f76", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{c.label}</span>
+                  <span style={{ display:"block", fontFamily: "Newsreader, Georgia, serif", fontSize: 19, color: "#2b2a1f", lineHeight: 1.2, whiteSpace: "nowrap" }}>{c.value}{c.unit ? <span style={{ fontSize: 11, color: "#7a7058" }}> {c.unit}</span> : null}</span>
+                  <span style={{ display:"block", fontSize: 10.5, color: "#625a46", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{c.sub}</span>
+                </button>
                 );
               })}
             </div>
@@ -653,7 +669,6 @@ export default function Home({ almanac, archivedAlmanac, regional, rivers, gddAc
           </div>
           <a className="ff-invite-link" href="/?experience=first-freeze#first-freeze">Explore the journey <span aria-hidden="true">→</span></a>
         </aside>
-        <NaturalYearDispatch read={naturalYear} geography={geographyEvidence} />
         <SeasonalFieldRead read={fieldRead} />
 
         {read && (
@@ -1200,6 +1215,8 @@ export async function getServerSideProps({ res, query }) {
       almanac: recentAlmanac,
       archivedAlmanac: recentAlmanac ? null : latestAlmanac,
       regional, rivers, gddActual, birds, stats, forecast, gddHistory, history, riverForecast, sky, aurora, fieldRead, speciesTrials, naturalYear, geographyEvidence, firstFreeze,
+      initialArea: validRegion(query?.region),
+      initialPeriod: query?.period === "next" || months.includes(query?.period) ? query.period : "now",
       firstFreezeFocused: query?.experience === "first-freeze",
       springIndex: sig.springIndex || emptySignals().springIndex,
       observations: sig.observations || [], inat: sig.inat || [], drought: sig.drought || null,

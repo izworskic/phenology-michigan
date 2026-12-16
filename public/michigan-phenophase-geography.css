@@ -51,3 +51,15 @@
 @media(max-width:850px){.nygeo-layout{grid-template-columns:1fr}.nygeo-map{height:350px}.nygeo-phases{max-height:none}}
 @media(max-width:520px){.nygeo-intro h4{font-size:20px!important}.nygeo-map{height:320px}.nygeo-map-actions{top:7px;left:7px}.nygeo-map-actions button{padding:8px}.nygeo-evidence{padding:12px}.nygeo-sourcebar{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.nygeo-root *{transition:none!important}}
+
+/* Keep messages clear of the southern markers and tile attribution. */
+.nygeo-map-message{position:static;margin:8px;font:12px/1.45 Arial,sans-serif;color:#634a22}
+.nygeo-map-caption,.nygeo-sourcebar,.nygeo-intro p,.nygeo-summary p,.nygeo-kicker,.nygeo-phase-heading small{color:#455c4e}
+.nygeo-key.limited,.nygeo-pin.limited{background:#89602e}
+.nygeo-pin.multiple{background:#2f714d}
+.nygeo-pickers select,.nygeo-map-actions button{min-height:44px;font-size:13px}
+.nygeo-map-actions{position:static;box-shadow:none;border-radius:0}
+.nygeo-map-actions button{flex:1}
+.nygeo-pin{box-sizing:border-box;width:26px;height:26px;margin:5px}
+.nygeo-pin.selected{box-shadow:0 0 0 2px #93500c,0 0 0 3px #fff;transform:none}
+@media(min-width:1100px){.nygeo-pin{width:31px;height:31px;margin:2px}}

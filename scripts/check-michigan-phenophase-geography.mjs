@@ -21,10 +21,17 @@ const off=normalizeGeographyArchive(ARCHIVE,new Date(Date.parse(ARCHIVE.asOfDate
 assert.ok(off===null||off.status==='stale','Old archival reports never look current');
 if(off)assert.ok(off.regions.every(x=>x.phases.length===0),'Suppress stale positive stages when upstream is late');
 const bad=JSON.parse(JSON.stringify(ARCHIVE));
-bad.regions[0].phases=[{id:'leaf-color',group:'plants',latest:'2026-11-02',coverage:'limited-sample',
+bad.regions[0].phases=[{id:'leaf-color',group:'plants',latest:ARCHIVE.asOfDate,coverage:'limited-sample',
     reportingSites:1,reportingObservers:0,uniqueReportingDays:1,sourceReports:{'usa-npn':1,inaturalist:0},
-    species:[{name:'red maple',date:'2026-11-02',source:'usa-npn'}]}];
+    species:[{name:'red maple',date:ARCHIVE.asOfDate,source:'usa-npn'}]}];
 assert.ok(normalizeGeographyArchive(bad,h));
+assert.equal(normalizeGeographyArchive({...bad,windowEnd:bad.windowStart},h),null);
+assert.equal(normalizeGeographyArchive({...bad,windowStart:bad.windowEnd},h),null);
+const outside=structuredClone(bad);
+outside.regions[0].phases[0].species[0].date='2000-01-01';
+assert.equal(normalizeGeographyArchive(outside,h),null);
+outside.regions[0].phases[0].latest='2000-01-01';
+assert.equal(normalizeGeographyArchive(outside,h),null);
 bad.regions[0].phases[0].species[0].source='untrusted';
 assert.equal(normalizeGeographyArchive(bad,h),null,'Species example citations must come from one of two approved networks');
 
