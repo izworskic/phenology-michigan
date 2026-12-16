@@ -91,3 +91,4 @@
 .nytm-health--overdue small,.nytm-health--stale small{color:#7d6b50}
 .nytm-health--partial{background:#fcf7e8;color:#785f36}
 @media(max-width:520px){.nytm-health{padding:10px 13px}.nytm-focus-link{max-width:100%;font-size:11px}}
+.nytm-berry{padding:15px 18px;background:#fff5dd;border-left:3px solid #a54528;font:17px/1.45 Georgia,serif;color:#362e21}.nytm-berry strong{display:block;color:#63311d}.nytm .nytm-berry button{display:block;color:#155747;font:600 15px/1.4 system-ui,sans-serif;text-decoration:underline;text-underline-offset:4px;background:none;border:none;cursor:pointer;min-height:44px;padding:6px 0}

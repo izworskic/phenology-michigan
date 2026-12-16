@@ -1,3 +1,4 @@
+import AlmanacLink from "../components/AlmanacLink";
 import { currentSingleRegion } from "../lib/spring-response-admission.mjs";
 import Head from 'next/head';
 import {useEffect,useMemo,useState} from 'react';
@@ -46,10 +47,10 @@ function JumpNav(){
 function ForecastTeaser({loading,offSeason,region,best,selectedNight,hasWeather,opening}){
   const night=best||selectedNight;
   let k,main,sub;
-  if(loading){k='YOUR FORECAST';main='Checking '+region.name+'…';sub='Sunset timing and NWS evening weather';}
+  if(loading){k='THIS EVENING';main='Checking '+region.name+'…';sub='Sunset timing and NWS evening weather';}
   else if(offSeason){k='OFF SEASON · '+region.name.toUpperCase();main='Next spring, from about '+opening;sub='Typical window '+monthName(region.window[0])+' – '+monthName(region.window[1])+'. Learn the sounds now.';}
   else if(night&&hasWeather){k='BEST EVENING · '+region.name.toUpperCase();main=formatDate(night.date)+(night.startLabel?' · listen from '+night.startLabel:'');sub=(night.label||'')+(night.score!=null?' · weather fit '+night.score+'/100':'');}
-  else{k='YOUR FORECAST · '+region.name.toUpperCase();main=night?.startLabel?'Listen from '+night.startLabel:'Sunset listening window';sub='Seven-night weather outlook below';}
+  else{k='THIS EVENING · '+region.name.toUpperCase();main=night?.startLabel?'Listen from '+night.startLabel:'Sunset listening window';sub='Seven-night weather outlook below';}
   return <a className="wsx-teaser" href="#forecast"><span className="wsx-teaser-k"><CalendarDays size={14}/> {k}</span><strong>{main}</strong><small>{sub}</small><span className="wsx-teaser-go">Plan your evening ↓</span></a>;
 }
 function Rating({tone,children}){return <span className={'woodcock-status '+(tone||'unknown')}>{children}</span>;}
@@ -69,6 +70,10 @@ export default function WoodcockPage(){
   const [selection,setSelection]=useState('saginaw-bay');
   const [selectedSite,setSelectedSite]=useState('lame-duck');
   const setForecastRegion=id=>{setSelection(id);const next=REGIONS.find(r=>r.id===id);if(next){const nearest=[...WOODCOCK_SITES].sort((a,b)=>distanceMiles(next,a)-distanceMiles(next,b))[0];if(nearest)setSelectedSite(nearest.id);}};
+  useEffect(()=>{
+    const id=new URLSearchParams(window.location.search).get("region");
+    if(REGIONS.some(r=>r.id===id))setForecastRegion(id);
+  },[]);
   const chooseSite=id=>{const site=WOODCOCK_SITES.find(s=>s.id===id);if(site){setSelectedSite(id);setSelection(site.regionId);}};
   const [result,setResult]=useState(null);
   const [loading,setLoading]=useState(true);
@@ -101,7 +106,7 @@ export default function WoodcockPage(){
       <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
     </Head>
     <header className="woodcock-nav woodcock-container">
-      <a className="woodcock-mark" href="/">MICHIGAN <span>PHENOLOGY</span></a>
+      <AlmanacLink className="woodcock-mark">MICHIGAN <span>PHENOLOGY</span></AlmanacLink>
       <nav aria-label="Related tools"><a href="/hummingbird-tracker">Hummingbirds</a><a href="/firefly-tracker">Fireflies</a><a href="/bloom-tracker">Bloom Tracker</a></nav>
     </header>
     <main>
@@ -111,7 +116,7 @@ export default function WoodcockPage(){
             <div className="woodcock-kicker"><Feather size={16}/> GREAT LAKES · SPRING FIELD GUIDE</div>
             <h1 id="woodcock-title">When the woods <i>begin to dance.</i></h1>
             <p className="woodcock-subtitle">Michigan Woodcock Sky Dance Forecast</p>
-            <p className="woodcock-description">Hear the timberdoodle’s <em>peent</em>, twittering climb and chirping fall, then find the spring evening, the twilight moment and the edge of the woods to hear it yourself.</p>
+            <p className="woodcock-description">Learn the little <em>peent</em> on the ground. When it stops, keep your place and listen overhead. The woodcock has a second instrument, and it takes a little sky to play it.</p>
             <ForecastTeaser loading={loading} offSeason={offSeason} region={region} best={current?.best} selectedNight={selectedNight} hasWeather={hasWeather} opening={opening}/>
             <div className="woodcock-hero-tags"><span><Clock size={15}/> Sunset-timed</span><span><Wind size={15}/> NWS evening weather</span><span><Compass size={15}/> Nine Michigan regions</span><span><Volume2 size={15}/> Real recordings</span></div><a className="woodcock-hero-location-link" href="#woodcock-access-atlas">Explore six documented viewing areas <ArrowUpRight size={16}/></a>
           </div>
@@ -121,7 +126,7 @@ export default function WoodcockPage(){
       </section>
       <JumpNav/>
       <section className="woodcock-container woodcock-decision" id="forecast">
-        <div className="woodcock-section-head"><div><span className="woodcock-eyebrow">YOUR EVENING PLAN</span><h2>When should you go?</h2></div><p>Choose a Michigan region. The tool measures conditions for listening, not the probability of a woodcock sighting.</p></div>
+        <div className="woodcock-section-head"><div><span className="woodcock-eyebrow">THE LAST LIGHT OF DAY</span><h2>When should you go?</h2></div><p>Choose a Michigan region. The tool measures conditions for listening, not the probability of a woodcock sighting.</p></div>
         <div className="woodcock-select-row">
           <label htmlFor="woodcock-region">Forecast region</label>
           <select id="woodcock-region" value={selection} onChange={e=>setForecastRegion(e.target.value)}>{REGIONS.map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select>
@@ -144,7 +149,7 @@ export default function WoodcockPage(){
             <div className="woodcock-mini-card"><span><Cloud size={17}/> Sky cover</span><strong>{!offSeason&&selectedNight?.clouds!=null?selectedNight.clouds+'%':'—'}</strong><small>USFWS 15/22-minute timing rule</small></div>
           </div>
         </div>
-        <div className="woodcock-method-note"><Info size={16}/><span>USFWS survey rule: do not conduct listening surveys below <strong>40°F</strong>, in strong wind or heavy precipitation. Our index is a planning heuristic, not a species observation. Sunset times are regional astronomical estimates.</span></div>
+        <div className="woodcock-method-note"><Info size={16}/><span>USFWS survey rule: do not conduct listening surveys below <strong>40°F</strong>, in strong wind or heavy precipitation. The index weighs the weather for listening. A good score can still mean a quiet field. Sunset times are estimates for the region.</span></div>
       </section>
       <section className="woodcock-container woodcock-section" id="seven-nights">
         <div className="woodcock-section-head"><div><span className="woodcock-eyebrow">THE SEVEN-EVENING OUTLOOK</span><h2>Find the quieter, milder night.</h2></div><p>Compare the evening temperature, wind and rain around the actual dusk window — not arbitrary 8–11 p.m. conditions.</p></div>
@@ -186,7 +191,7 @@ export default function WoodcockPage(){
               <li><b>Young, damp forest edges.</b> Nearby alder, poplar, aspen and other early-growth shrubs, with moist soils that support earthworms.</li>
               <li><b>Dark, quiet access.</b> Scout parking and legal access during daylight. Keep to approved roads or trails, observe from the perimeter and avoid bright lights.</li>
             </ol></div>
-          <div id="how-to"><h3>Make your evening count</h3>
+          <div id="how-to"><h3>What to listen for at dusk</h3>
             <ul className="woodcock-fieldgrid">
               <li><CheckCircle2 size={18}/><span>Arrive 15–20 minutes <strong>before sunset</strong>. Check the trail and exit while it is light.</span></li>
               <li><CheckCircle2 size={18}/><span>Stand or sit on the eastern side of a clearing when possible, so birds silhouette against the western sky.</span></li>
@@ -196,7 +201,7 @@ export default function WoodcockPage(){
         </div>
       </WoodcockFieldGuide>
       <section className="woodcock-container woodcock-section woodcock-faq" id="faq"><span className="woodcock-eyebrow">QUESTIONS FROM THE FIELD</span><h2>Woodcock sky dance FAQ</h2>{FAQ.map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</section>
-      <section className="woodcock-container woodcock-sources"><h2>Sources & forecast integrity</h2><p>Woodcock calls, courtship habitat and observation guidance are from the USFWS, Michigan DNR, Audubon and Cornell. Forecast weather comes from the National Weather Service. The season ranges and 0–100 weather-fit index are this tool’s explicitly non-validated planning heuristics. No real-time woodcock observation feed is connected.</p>
+      <section className="woodcock-container woodcock-sources"><h2>What the weather can tell a listener</h2><p>Woodcock calls, courtship habitat and observation guidance are from the USFWS, Michigan DNR, Audubon and Cornell. Forecast weather comes from the National Weather Service. The usual weeks and the 0–100 index help choose an evening to listen. Neither has been validated against field visits. This page has no live woodcock sightings.</p>
         <div><a href="https://migbirdapps.fws.gov/woodcock/survey_instructions.htm" target="_blank" rel="noopener noreferrer">USFWS survey timing and weather rules ↗</a><a href="https://www.dnr.state.mi.us/publications/pdfs/huntingwildlifehabitat/landowners_guide/Resource_Dir/Acrobat/Woodcock.PDF" target="_blank" rel="noopener noreferrer">Michigan DNR woodcock habitat guidance ↗</a><a href="https://www.weather.gov/documentation/services-web-api" target="_blank" rel="noopener noreferrer">NWS forecast API ↗</a><a href="https://www.audubon.org/magazine/do-yourself-favor-spring-go-see-american-woodcocks-sky-dance" target="_blank" rel="noopener noreferrer">Audubon viewing guide ↗</a></div>
       </section>
     </main>

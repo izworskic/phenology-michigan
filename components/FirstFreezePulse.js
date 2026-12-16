@@ -61,7 +61,7 @@ function SurveyDetail({area,kind}){
 function ColdClock({weather}){
  if(!weather)return null;
  return <section className="ffp-clock" aria-label="Seven-day weather context">
-  <div className="ffp-section-head"><div><p className="ffp-kicker">02 / The cold clock</p><h3>Seven nights ahead at Bay City</h3></div>
+  <div className="ffp-section-head"><div><p className="ffp-kicker">02 / A run of cold nights</p><h3>Seven nights ahead at Bay City</h3></div>
    <p>{weather.availableDays?weather.below32+" of "+weather.availableDays+" forecast nights at or below freezing.":"Daily forecasts not available."} This does not predict ice on Saginaw Bay.</p>
   </div>
   <ol className="ffp-week">
@@ -87,12 +87,12 @@ export default function FirstFreezePulse({read,evidence}){
  const surfaceAvailable=evidence?.surface?.kind==="recent-reference";
  return <section className="ffp" aria-labelledby="ffp-title">
   <div className="ffp-title">
-    <div><p className="ffp-kicker">01 / The documented migration</p><h3 id="ffp-title">What is actually moving through the marsh?</h3>
-      <p>Start with weekly counts collected by Michigan DNR staff, rather than a weather proxy for bird migration. The surveys tell us what was counted in an entire management area on a date, not what is visible from the viewing platform today.</p></div>
+    <div><p className="ffp-kicker">01 / Counting the birds</p><h3 id="ffp-title">Who stopped in the marsh?</h3>
+      <p>A week can bring a different company of birds. Michigan DNR staff count a whole management area on the survey date. Your view from the platform today will take in only a corner of it.</p></div>
     <div className="ffp-season">Field season <strong>{read.waterfowl?.season||"Unknown"}</strong></div>
   </div>
   <div className="ffp-choices">
-    <fieldset><legend>Compare wildlife area</legend>
+    <fieldset><legend>Choose a marsh</legend>
      <button type="button" onClick={()=>setAreaId("nayanquing")} aria-pressed={areaId==="nayanquing"}>Nayanquing Point</button>
      <button type="button" onClick={()=>setAreaId("fish-point")} aria-pressed={areaId==="fish-point"}>Fish Point</button>
     </fieldset>

@@ -45,12 +45,12 @@ function SequenceSpark({snapshots,selected,regionId}){
   value:s.regions?.find(r=>r.id===regionId)?.sampledReports||0}));
  const highest=Math.max(1,...points.map(p=>p.value));
  return <div className="nytm-spark">
-  <div className="nytm-spark-heading"><strong>Reporting-sample ledger</strong><span>{snapshots.length} actual captures · no interpolation</span></div>
+  <div className="nytm-spark-heading"><strong>Reports in each entry</strong><span>{snapshots.length} dated entries</span></div>
   <svg viewBox="0 0 570 90" role="img" aria-label={`Sample count over ${snapshots.length} real archive collection days. The dots are not independent daily biological event totals.`} preserveAspectRatio="xMidYMid meet">
    <path d="M14 75 H556" stroke="#b7c7b4" strokeWidth="1"/>
    {points.map((p,i)=><circle key={snapshots[i].asOfDate} cx={p.x} cy={75-(p.value/highest)*60} r={i===selected?5.5:3.5} fill={i===selected?'#b48a48':'#538063'} stroke="#fff" strokeWidth={i===selected?2:1}/>)}
   </svg>
-  <small>Each point counts reports from a heavily overlapping 15-date sample. A higher dot does not prove more species, a first emergence, or faster seasonal progression.</small>
+  <small>Each entry looks back 15 days. A sighting can appear on several pages. A higher dot means more reports in view. It cannot tell us how many birds or flowers were there.</small>
  </div>;
 }
 
@@ -78,6 +78,8 @@ export default function PhenophaseTimeMachine(){
  const snapshots=archive?.snapshots||[];
  const snapshot=snapshots[selectedIndex]||null;
  const previous=selectedIndex>0?snapshots[selectedIndex-1]:null;
+ const berryIn=record=>region==="detroit" && record?.asOfDate>="2026-12-13" && record.asOfDate<="2026-12-16" && record.regions.find(r=>r.id===region)?.phases
+   ?.some(p=>p.species?.some(s=>s.name==="winterberry holly"&&s.date==="2026-12-11"));
  const mapped=useMemo(()=>archiveToMap(snapshot),[snapshot]);
  const comparison=useMemo(()=>previous&&snapshot?compareCaptures(previous,snapshot,region):null,[previous,snapshot,region]);
  const yearRecord=index?.years?.find(x=>x.year===year)||null;
@@ -149,23 +151,23 @@ export default function PhenophaseTimeMachine(){
  const gap=previous&&snapshot?betweenCaptureDays(previous.asOfDate,snapshot.asOfDate):0;
  return <section className="nytm" aria-labelledby="nytm-title">
   <div className="nytm-hero">
-   <div><span className="nytm-eyebrow"><History size={15}/> Field Archive / The Living Season</span>
-    <h3 id="nytm-title">Watch Michigan's natural year unfold.</h3>
-    <p>Step through real collected observation snapshots across nine Michigan regions. Every frame is an actual archived reporting sample, not a simulated season or an invented day.</p>
-    <a className="nytm-focus-link" href={focusMode?standardUrl:focusUrl}>{focusMode?<Minimize2 size={15}/>:<Maximize2 size={15}/>} {focusMode?'Return to standard site view':'Open uninterrupted field viewer'}</a>
+   <div><span className="nytm-eyebrow"><History size={15}/> Michigan field notes</span>
+    <h3 id="nytm-title">What did we notice that day?</h3>
+    <p>Choose a date and a place. Look for a bird, a flower or a patch of fruit. Then turn back one page. Did the date beside it change?</p>
+    <a className="nytm-focus-link" href={focusMode?standardUrl:focusUrl}>{focusMode?<Minimize2 size={15}/>:<Maximize2 size={15}/>} {focusMode?'Back to the almanac':'Read the archive on its own'}</a>
    </div>
    <div className="nytm-ledger" aria-label="Verified archive coverage">
-    <span>Archived collection days</span><strong>{index?.snapshotCount??'—'}</strong>
-    <small>First recording: {index?.years?.[0]?.firstSnapshot?formatDay(index.years[0].firstSnapshot):'Not available'}</small>
+    <span>Days on file</span><strong>{index?.snapshotCount??'—'}</strong>
+    <small>First entry · {index?.years?.[0]?.firstSnapshot?formatDay(index.years[0].firstSnapshot):'Not available'}</small>
    </div>
   </div>
-  {loadingIndex?<p className="nytm-notice" role="status">Opening the verified annual field ledger…</p>:error&&!index?<p className="nytm-notice" role="alert">{error} The live map remains available in the “Region map” view.</p>:null}
+  {loadingIndex?<p className="nytm-notice" role="status">Opening the notebook…</p>:error&&!index?<p className="nytm-notice" role="alert">{error} The live map remains available in the “Region map” view.</p>:null}
   {health&&<div className={'nytm-health nytm-health--'+health.state} role={health.state==='stale'||health.state==='overdue'?'alert':'status'}>
     {health.state==='stale'||health.state==='overdue'||health.state==='invalid'?<AlertTriangle size={17}/>:<ShieldCheck size={17}/>}
-    <span><strong>{archiveHealthLabel(health)}</strong> · Last stored collection: {health.asOf?formatDay(health.asOf):'unavailable'}.
-     {health.daysSince>=2?' No new capture has been recorded recently; this is not evidence that the seasonal activity stopped.':''}
+    <span><strong>{archiveHealthLabel(health)}</strong> · Last entry · {health.asOf?formatDay(health.asOf):'unavailable'}.
+     {health.daysSince>=2?' The latest entry is late. A gap in the record tells us nothing about activity outdoors.':''}
      {health.missingCollectionDays>0?' '+health.missingCollectionDays+' missing capture day(s) between archived dates.':''}
-     <small>Source check is based on the dated archive, not an independent live network probe. No visitor reports are required.</small></span>
+     <small>These dates come from our saved pages. No visitor reports are required.</small></span>
    </div>}
   {index&&<div className="nytm-controls">
    <div className="nytm-topline">
@@ -176,40 +178,46 @@ export default function PhenophaseTimeMachine(){
    </div>
    {loadingYear?<p className="nytm-notice" role="status">Loading only the days actually collected in {year}…</p>:error?<p className="nytm-notice" role="alert">{error}</p>:null}
    {archive&&snapshots.length>0&&<div className="nytm-timeline">
-    <div className="nytm-timeline-heading"><div><span>COLLECTION DAY</span><strong>{formatDay(snapshot.asOfDate)}</strong></div>
-     <div className="nytm-timeline-count"><b>Frame {selectedIndex+1} / {snapshots.length}</b><span>Observation window {formatDay(snapshot.windowStart)} – {formatDay(snapshot.windowEnd)}</span></div>
+    <div className="nytm-timeline-heading"><div><span>PAGE DATED</span><strong>{formatDay(snapshot.asOfDate)}</strong></div>
+     <div className="nytm-timeline-count"><b>Entry {selectedIndex+1} / {snapshots.length}</b><span>Observation window {formatDay(snapshot.windowStart)} – {formatDay(snapshot.windowEnd)}</span></div>
     </div>
     <div className="nytm-buttons" role="group" aria-label="Play recorded collection dates">
-     <button type="button" aria-label="Previous recorded day" disabled={selectedIndex===0} onClick={()=>jump(selectedIndex-1)}><ChevronLeft size={20}/></button>
+     <button type="button" aria-label="Previous entry" disabled={selectedIndex===0} onClick={()=>jump(selectedIndex-1)}><ChevronLeft size={20}/></button>
      <button className="nytm-play" type="button" disabled={snapshots.length<2} aria-label={playing?'Pause historical playback':'Play historical playback'} onClick={()=>{
       if(selectedIndex>=snapshots.length-1){setSelectedIndex(0);setPlaying(true);}
       else setPlaying(v=>!v);
      }}>{playing?<Pause size={15}/>:<Play size={15}/>} {playing?'Pause':'Play'}</button>
-     <button type="button" aria-label="Next recorded day" disabled={selectedIndex>=snapshots.length-1} onClick={()=>jump(selectedIndex+1)}><ChevronRight size={20}/></button>
+     <button type="button" aria-label="Next entry" disabled={selectedIndex>=snapshots.length-1} onClick={()=>jump(selectedIndex+1)}><ChevronRight size={20}/></button>
      <button type="button" aria-label="Restart historical playback" disabled={snapshots.length<2} onClick={()=>jump(0)}><RotateCcw size={17}/></button>
     </div>
-    <label className="nytm-scrub-label" htmlFor="nytm-scrubber">Browse actual captures</label>
+    <label className="nytm-scrub-label" htmlFor="nytm-scrubber">Turn to another entry</label>
     <input id="nytm-scrubber" aria-label="Choose a recorded observation day" type="range" min="0" max={Math.max(0,snapshots.length-1)} step="1" disabled={snapshots.length<2} value={selectedIndex} onChange={e=>jump(Number(e.target.value))}/>
     <div className="nytm-range-ends"><time>{formatDay(snapshots[0].asOfDate)}</time><time>{formatDay(snapshots.at(-1).asOfDate)}</time></div>
     {snapshots.length===1?<p className="nytm-one"><BookOpen size={17}/> The archive currently contains just one real capture. Playback becomes available automatically after a second collection day. No earlier days are fabricated.</p>:null}
     {missed>0?<p className="nytm-gap-warning"><AlertTriangle size={15}/> {missed} calendar day{missed===1?'':'s'} without recorded capture between the first and last stored dates this year. The scrubber skips them; they are not zero-activity frames.</p>:null}
-    {gap>0?<p className="nytm-gap-warning"><AlertTriangle size={15}/> This frame follows a {gap}-day collection gap. No observations are interpolated across it.</p>:null}
+    {gap>0?<p className="nytm-gap-warning"><AlertTriangle size={15}/> There’s a gap of {gap} days before this page. We’ve left those days blank.</p>:null}
    </div>}
   </div>}
   {archive&&snapshot&&mapped&&<div className="nytm-presentation">
-   <div className="nytm-frame-note"><div><span className="nytm-kicker"><Layers3 size={14}/> Actual archived frame</span><strong>{formatDay(snapshot.asOfDate)}</strong><p>The observations below were dated within {formatDay(snapshot.windowStart)} – {formatDay(snapshot.windowEnd)}. This is what the reporting sample contained when captured.</p></div>
+   <div className="nytm-frame-note"><div><span className="nytm-kicker"><Layers3 size={14}/> From the archive</span><strong>{formatDay(snapshot.asOfDate)}</strong><p>Reports dated {formatDay(snapshot.windowStart)} – {formatDay(snapshot.windowEnd)}. The date beside each species is the day someone saw or heard it.</p></div>
     <button type="button" className="nytm-share" onClick={share}><Share2 size={15}/>{copied?'Link copied':'Share this day'}</button>
    </div>
+   {berryIn(snapshot)&&<div className="nytm-berry">
+    <strong>Winterberry holly · <time dateTime="2026-12-11">Dec 11, 2026</time></strong>
+    <span aria-live="polite">The page says December {Number(snapshot.asOfDate.slice(-2))}. The fruit was recorded on December 11 in the Detroit and Ann Arbor region. </span>
+    {berryIn(previous)?<button type="button" onClick={()=>jump(selectedIndex-1)}>Turn back to December {Number(previous.asOfDate.slice(-2))}</button>:
+      <span>Four pages, one date on the twig.</span>}
+   </div>}
    <MichiganPhenophaseMap data={mapped} historical region={region} onRegion={chooseRegion}/>
    <div className="nytm-comparison">
-    <div className="nytm-comparison-head"><div><span className="nytm-kicker">THE RECORDED FIELD LEDGER</span><h5>{place} · report history</h5></div>
+    <div className="nytm-comparison-head"><div><span className="nytm-kicker">ACROSS THE SEASON</span><h5>{place} · report history</h5></div>
      <label>Focus region <select value={region} onChange={e=>chooseRegion(e.target.value)}>{REGION_CONFIG.regions.map(r=><option value={r.id} key={r.id}>{r.name}</option>)}</select></label></div>
     <SequenceSpark snapshots={snapshots} selected={selectedIndex} regionId={region}/>
     {comparison?<div className="nytm-comparison-values">
-      <div><span>Prior sample</span><strong>{comparison.oldSampledReports}</strong><small>{formatDay(comparison.oldDate)} · overlapping 15-day window</small></div>
-      <div><span>This sample</span><strong>{comparison.newSampledReports}</strong><small>{formatDay(comparison.newDate)} · overlapping 15-day window</small></div>
-      <div className="nytm-comparison-comment">{comparison.newlyVisibleInSample.length?<p>In this sample, but not listed in the preceding capture: <strong>{comparison.newlyVisibleInSample.join(', ')}</strong>.</p>:<p>No biological phases newly appeared in this sampled record.</p>}
-       {comparison.notVisibleInNewSample.length?<p>Not listed in this sample: {comparison.notVisibleInNewSample.join(', ')}. This does not prove that any stage ended.</p>:null}
+      <div><span>Previous entry</span><strong>{comparison.oldSampledReports}</strong><small>{formatDay(comparison.oldDate)} · overlapping 15-day window</small></div>
+      <div><span>This entry</span><strong>{comparison.newSampledReports}</strong><small>{formatDay(comparison.newDate)} · overlapping 15-day window</small></div>
+      <div className="nytm-comparison-comment">{comparison.newlyVisibleInSample.length?<p>New to this page · <strong>{comparison.newlyVisibleInSample.join(', ')}</strong>.</p>:<p>Both entries cover the same kinds of seasonal change.</p>}
+       {comparison.notVisibleInNewSample.length?<p>Missing from this page · {comparison.notVisibleInNewSample.join(', ')}. A report can simply grow too old to appear here.</p>:null}
        <p>{comparison.interpretation}</p></div>
      </div>:<p className="nytm-first-note">This is the first captured day in the selected year. There is no preceding archived snapshot to compare. Map labels identify regions. Counts cover the full 15-day reporting window.</p>}
    </div>

@@ -1,3 +1,4 @@
+import AlmanacLink from "../components/AlmanacLink";
 import FieldWeek from "../components/FieldWeek";
 import { FieldSelection } from "../components/FieldSelection";
 import {readRegionBirds} from "../lib/region-birds.mjs";
@@ -196,6 +197,7 @@ export default function Home({ almanac, archivedAlmanac, regional, rivers, gddAc
   const sample=useRegionalBirds(area,firstFreeze.asOf,firstFreeze.birds,initialBirdSample,!firstFreezeFocused&&period==="now");
   const reports={
     ...fieldReports(geographyEvidence, null, area, firstFreeze.asOf),
+    today:firstFreeze.asOf,
     place:regions.find(r=>r.id===area).name,
     sample,
     window:geographyEvidence?.status==="current" ? shortDate(geographyEvidence.windowStart)+" – "+shortDate(geographyEvidence.windowEnd) : null,
@@ -606,11 +608,11 @@ export default function Home({ almanac, archivedAlmanac, regional, rivers, gddAc
         </Head>
         <main className="ff-focus-main">
           <nav className="ff-focus-return" aria-label="Return to Michigan Phenology">
-            <a href="/">← Michigan Phenology</a>
-            <span>One landscape, one seasonal journey</span>
+            <AlmanacLink>← Michigan Phenology</AlmanacLink>
+            <span>A year on Saginaw Bay</span>
           </nav>
           <FirstFreezeJourney evidence={firstFreeze} />
-          <p className="ff-focus-bottom"><a href="/">Return to the full Michigan Phenology field desk</a></p>
+          <p className="ff-focus-bottom"><AlmanacLink>Back to Michigan Phenology</AlmanacLink></p>
         </main>
       </div>
     );
@@ -695,17 +697,17 @@ export default function Home({ almanac, archivedAlmanac, regional, rivers, gddAc
 
         <aside className="ff-invite" id="first-freeze" aria-label="The First Freeze seasonal experience">
           <div className="ff-invite-copy">
-            <span className="ff-invite-eyebrow">Saginaw Bay · {firstFreeze?.inSeason ? "Seasonal field journey" : "Explore the winter season"}</span>
+            <span className="ff-invite-eyebrow">Saginaw Bay · {firstFreeze?.inSeason ? "Watching the marsh" : "Explore the winter season"}</span>
             <strong>The First Freeze</strong>
-            <span>Follow the changing marsh, dated evidence and public wildlife viewing sites.</span>
+            <span>Where do the ducks go when the shallows freeze?</span>
           </div>
-          <a className="ff-invite-link" href="/?experience=first-freeze#first-freeze">Explore the journey <span aria-hidden="true">→</span></a>
+          <a className="ff-invite-link" href="/?experience=first-freeze#first-freeze">Read the marsh notes <span aria-hidden="true">→</span></a>
         </aside>
         <SeasonalFieldRead read={fieldRead} />
 
         {read && (
           <section style={{ marginTop: 18, background: "rgba(255,255,255,0.5)", border: "1px solid #e4dcc8", borderLeft: `4px solid ${season.color}`, borderRadius: 14, padding: "16px 20px" }}>
-            <div style={{ fontSize: 11.5, letterSpacing: "0.14em", textTransform: "uppercase", color: "#8a7d62", marginBottom: 6 }}>The read</div>
+            <div style={{ fontSize: 11.5, letterSpacing: "0.14em", textTransform: "uppercase", color: "#8a7d62", marginBottom: 6 }}>Notes from the bay</div>
             <p style={{ margin: 0, fontSize: 16, lineHeight: 1.6, color: "#3a3527", fontFamily: "Newsreader, Georgia, serif" }}>{read}</p>
             {birds.length > 0 && <p style={{ margin: "9px 0 0", fontSize: 12, lineHeight: 1.5, color: "#786e58" }}>Bird-report source: <a href="https://ebird.org/region/US-MI-017/recent" target="_blank" rel="noopener noreferrer">eBird, Bay County notable observations</a> (recent 10-day reports). A submitted eBird report is not an independently verified local sighting. {monthOfDoy(doy) === 11 && birds.some((b) => b.comName === "American Redstart" && !b.obsReviewed) ? "The unusually late American Redstart report is unverified here; check its original eBird record and review status before treating it as confirmed." : ""}</p>}
             {correlations && <p style={{ margin: "12px 0 0", fontSize: 14, lineHeight: 1.5, color: "#6a5f4a", fontFamily: "Newsreader, Georgia, serif", fontStyle: "italic", borderTop: "1px solid #e4dcc8", paddingTop: 12 }}>Calendar overlap: {correlations}</p>}
@@ -715,8 +717,8 @@ export default function Home({ almanac, archivedAlmanac, regional, rivers, gddAc
         </details>
 
         <details className="ny-science-disclosure">
-          <summary>Explore the science: two species, two biological clocks</summary>
-          <p>Open the full historical-model experiment, compare independently tested calendar and temperature predictions, and replay the observed reporting years. This remains separate from local observations.</p>
+          <summary>Who keeps better time, a flower or a bird?</summary>
+          <p>Lay one spring beside another. See how well the calendar and the accumulated warmth of the year explain when each was reported.</p>
           <SpeciesTrialObservatory data={speciesTrials} />
         </details>
 
@@ -766,7 +768,7 @@ export default function Home({ almanac, archivedAlmanac, regional, rivers, gddAc
               <div style={{ margin: "0 0 22px", padding: "16px 18px", background: "#fbf9f4", border: "1px solid #e6e0d2", borderRadius: 8 }}>
                 <h2 style={{ fontSize: 17, margin: "0 0 2px", color: season.color }}>The almanac</h2>
                 <p style={{ fontSize: 11.5, margin: "0 0 10px", color: "#9a8f76", letterSpacing: ".02em" }}>
-                  Where the year stands, read from the day&apos;s numbers and the calendar. Kept as a record. Not a field report. {almanac.mode === "source-fallback" ? "Source-based entry." : ""}
+                  A reading of the day’s weather and the seasonal calendar. The field reports above are the record of what people saw.
                 </p>
                 <p style={{ fontSize: 15, lineHeight: 1.62, margin: 0, color: "#3c3a33" }}>{almanac.text}</p>
                 <p style={{ fontSize: 11.5, margin: "10px 0 0", color: "#9a8f76" }}>{almanac.date}{almanac.mode === "source-fallback" ? " · Source-based summary" : ""}</p>
@@ -779,11 +781,11 @@ export default function Home({ almanac, archivedAlmanac, regional, rivers, gddAc
                 <p style={{ fontSize: 14, lineHeight: 1.6, color: "#5a5240" }}>{archivedAlmanac.text}</p>
               </details>
             )}
-            <h2 style={{ fontSize: 17, margin: "2px 0 8px", color: season.color }}>In the usual seasonal window</h2>
-            <p style={{ fontSize: 11.5, color: "#786e58", margin: "0 0 8px" }}>Calendar guidance only. A window is not a verified local sighting, flowering date, hatch or migration arrival.</p>
+            <h2 style={{ fontSize: 17, margin: "2px 0 8px", color: season.color }}>Around this time of year</h2>
+            <p style={{ fontSize: 11.5, color: "#786e58", margin: "0 0 8px" }}>These are the usual dates around Saginaw Bay and the AuSable. Look to the dated notes above for signs people have seen.</p>
             {active.length ? active.map((ev, i) => <EventRow key={i} ev={ev} doy={doy} state="active" onSelect={setSel} />) : <div style={{ fontSize: 13, color: "#9a8f76", padding: "8px 0" }}>A quiet stretch on the calendar.</div>}
             {imminent.length > 0 && <><h2 style={{ fontSize: 17, margin: "20px 0 8px", color: "#b08828" }}>Next three weeks</h2>{imminent.map((ev, i) => <EventRow key={i} ev={ev} doy={doy} state="imminent" onSelect={setSel} />)}</>}
-            {recent.length > 0 && <><h2 style={{ fontSize: 17, margin: "20px 0 8px", color: "#a89c83" }}>Just past on the usual calendar</h2><p style={{ fontSize: 11.5, color: "#786e58", margin: "0 0 8px" }}>Days ago count from the usual reference date, not a verified event this year. For example, first hard frost has an October 10 calendar reference; no 2026 local frost observation is asserted.</p>{recent.map((ev, i) => <EventRow key={i} ev={ev} doy={doy} state="recent" onSelect={setSel} />)}</>}
+            {recent.length > 0 && <><h2 style={{ fontSize: 17, margin: "20px 0 8px", color: "#a89c83" }}>A little earlier in the year</h2><p style={{ fontSize: 11.5, color: "#786e58", margin: "0 0 8px" }}>Days ago count from the usual reference date, not a verified event this year. For example, first hard frost has an October 10 calendar reference; no 2026 local frost observation is asserted.</p>{recent.map((ev, i) => <EventRow key={i} ev={ev} doy={doy} state="recent" onSelect={setSel} />)}</>}
           </div>
         </section>
 
@@ -855,7 +857,7 @@ export default function Home({ almanac, archivedAlmanac, regional, rivers, gddAc
             <span style={{ marginLeft: "auto", fontSize: 9.5, letterSpacing: "0.08em", textTransform: "uppercase", color: "#7a7058", border: "1px solid #d8cca8", borderRadius: 6, padding: "1px 6px", whiteSpace: "nowrap" }}>the usual year</span>
           </div>
           <p style={{ fontSize: 12.5, color: "#9a8f76", margin: "0 0 16px", fontStyle: "italic" }}>
-            All seventy-one events, filed under the month each one peaks in. These are the ordinary dates, the year as it usually runs here.
+            The year along Saginaw Bay and the AuSable, sorted by the usual peak of each event.
             {seasonPhrase && seasonOffset !== null && Math.abs(seasonOffset) >= 3
               ? ` The spring heat curve is estimated as ${seasonPhrase}; calendar windows are not moved without species-specific evidence.`
               : ""}
@@ -1115,7 +1117,7 @@ export default function Home({ almanac, archivedAlmanac, regional, rivers, gddAc
         </section>
         )}
 
-        {tab === "life" && fallColorNow && (
+        {tab === "life" && inBay && period==="now" && fallColorNow && (
           <section style={{ marginTop: 18, background: "linear-gradient(180deg, rgba(60,30,12,0.05), rgba(140,75,20,0.10))", border: "1px solid #d8b98f", borderLeft: "4px solid #b5651d", borderRadius: 14, padding: "16px 20px" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
               <Leaf size={16} color="#b5651d" />
@@ -1168,7 +1170,8 @@ export default function Home({ almanac, archivedAlmanac, regional, rivers, gddAc
         )}
 
         <footer style={{ marginTop: 28, paddingTop: 16, borderTop: "1px solid #e4dcc8", fontSize: 12, color: "#9a8f76", lineHeight: 1.55 }}>
-          One clock for the whole natural year, drawing on the <a href="https://michigantroutreport.com">Michigan Trout Report</a>, the <a href="https://michiganbirdingreport.com">Michigan Birding Report</a>, <a href="https://greatlakeslevels.org">Great Lakes Lake Levels</a>, and <a href="https://freighterviewfarms.com">Freighter View Farms</a>. Live data from USGS, NWS, NOAA CO-OPS and NDBC, GLERL CoastWatch, NOAA SWPC, eBird, iNaturalist, USA-NPN, US Drought Monitor, and Open-Meteo. Built and maintained by <a href="https://chrisizworski.com/chris-izworski/">Chris Izworski</a>. Updated {generatedAt}.
+          <p style={{color:"#5b503c"}}>The opening illustrations were made with AI. They picture the subject of each essay. Dates and places for field observations appear with the reports.</p>
+          This almanac draws on the <a href="https://michigantroutreport.com">Michigan Trout Report</a>, the <a href="https://michiganbirdingreport.com">Michigan Birding Report</a>, <a href="https://greatlakeslevels.org">Great Lakes Lake Levels</a>, and <a href="https://freighterviewfarms.com">Freighter View Farms</a>. Live data from USGS, NWS, NOAA CO-OPS and NDBC, GLERL CoastWatch, NOAA SWPC, eBird, iNaturalist, USA-NPN, US Drought Monitor, and Open-Meteo. Built and maintained by <a href="https://chrisizworski.com/chris-izworski/">Chris Izworski</a>. Updated {generatedAt}.
         </footer>
       </div>
 

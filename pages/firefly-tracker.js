@@ -1,3 +1,4 @@
+import AlmanacLink from "../components/AlmanacLink";
 import { currentRegionalEnvelope } from "../lib/spring-response-admission.mjs";
 import Head from 'next/head';
 import {useEffect,useState} from 'react';
@@ -29,8 +30,8 @@ function NightPanel({row,loading}){
   const nights=row?.nights||[];
   return <section className='firefly-section' id='seven-night'>
     <div className='firefly-section-head'>
-      <div><div className='firefly-eyebrow'>Evening conditions</div><h2>Best nights in the next seven days</h2></div>
-      <p>A practical 8–11 p.m. temperature, wind and precipitation outlook. Scores are weather-fit heuristics, not the chance of seeing fireflies.</p>
+      <div><div className='firefly-eyebrow'>Evening conditions</div><h2>Which evenings are worth a look?</h2></div>
+      <p>Between 8 and 11 p.m., will it stay warm and still? The score compares temperature, wind and rain. It can’t tell you how many lights will come on.</p>
     </div>
     {loading?<div className='firefly-panel'><div className='firefly-loading'/><p>Checking National Weather Service outlooks…</p></div>
     :nights.length?<div className='firefly-panel'>
@@ -102,7 +103,7 @@ export default function FireflyTracker(){
       <script type='application/ld+json' dangerouslySetInnerHTML={{__html:JSON.stringify(schema)}}/>
     </Head>
     <header className='firefly-shell firefly-top'>
-      <a href='/'>MICHIGAN PHENOLOGY <span style={{color:'#a1c786'}}> / FIREFLIES</span></a>
+      <AlmanacLink>MICHIGAN PHENOLOGY <span style={{color:'#a1c786'}}> / FIREFLIES</span></AlmanacLink>
       <nav className='firefly-nav' aria-label='Site navigation'><a href='#regions'>Regions</a><a href='#seven-night'>7-night outlook</a><a href='#field-guide'>Field guide</a><a href='/bloom-tracker'>Bloom tracker</a></nav>
     </header>
     <main>
@@ -111,22 +112,22 @@ export default function FireflyTracker(){
           <div>
             <div className='firefly-eyebrow'>Michigan's living calendar · Summer light</div>
             <h1>When will the fireflies glow?</h1>
-            <p className='firefly-dek'>A Michigan firefly emergence and evening-viewing tracker. Follow the season north, compare regional conditions, and find the kind of night worth stepping outside for.</p>
+            <p className='firefly-dek'>Wait until you can barely tell the long grass from the woods behind it. Watch one light. Can you guess where the next flash will come? Find a likely evening near home.</p>
             <div className='firefly-season-strip'><span className='firefly-chip light'>9 Michigan forecast regions</span><span className='firefly-chip'>NWS evening forecast</span><span className='firefly-chip'>Michigan field research</span></div>
           </div>
           <aside className='firefly-hero-card'>
             <div className='firefly-micro'>{region.name} · Seasonal status</div>
-            <div className='firefly-big'>{off?(season.status==='before'?'Not active yet':'Season has passed'):current.title}</div>
-            <p className='firefly-note'>{off?'Typical viewing window: '+seasonWindowText+'. The outlook does not manufacture sightings during autumn or winter.':current.context}</p>
+            <div className='firefly-big'>{off?(season.status==='before'?'Before the usual season':'Past the usual season'):current.title}</div>
+            <p className='firefly-note'>{off?'Typical viewing window: '+seasonWindowText+'. Mark the first evening you see a flash. Next year you’ll have a date of your own.':current.context}</p>
             <div className='firefly-divider'/>
             <Badge tone={current.tone}>{off?'Off-season planning':(night?.label||'Seasonal watch')}</Badge>
-            <p className='firefly-note' style={{marginTop:13}}>{off?'Plan for '+nextYear+' and watch regional conditions change next spring.':'Weather signals are not verified firefly observations.'}</p>
+            <p className='firefly-note' style={{marginTop:13}}>{off?'Plan for '+nextYear+' and watch regional conditions change next spring.':'The forecast describes the evening. The first flash is yours to find.'}</p>
           </aside>
         </div>
       </div>
       <div className='firefly-shell'>
         <section id='regions' className='firefly-section'>
-          <div className='firefly-section-head'><div><div className='firefly-eyebrow'>One state · Different timing</div><h2>Explore the Michigan firefly map</h2></div><p>Select a region to change the status, degree-day context and evening forecast. Map points are representative weather locations—not proven viewing sites.</p></div>
+          <div className='firefly-section-head'><div><div className='firefly-eyebrow'>One state · Different timing</div><h2>Explore the Michigan firefly map</h2></div><p>Choose your part of Michigan to see how much warmth has accumulated and what the evening may bring. The dots mark weather locations. A firefly could be closer to your back door.</p></div>
           <div className='firefly-desk'>
             <div className='firefly-panel'>
               <FireflyCartoMap selected={selected} onSelect={choose} results={data?.regions}/>
@@ -142,7 +143,7 @@ export default function FireflyTracker(){
               <p>{region.place} · {seasonWindowText} is a broad seasonal planning window, not a verified emergence date.</p>
               <div style={{margin:'20px 0'}}><Badge tone={current.tone}>{off?season.label:current.title}</Badge></div>
               {loading&&<div className='firefly-loading'/>}
-              {error&&<p role='status' style={{color:'#e2b1a0'}}>Live feed unavailable: {error}. Seasonal information remains available.</p>}
+              {error&&<p role='status' style={{color:'#e2b1a0'}}>The weather report hasn’t come through. You can still check the usual weeks for fireflies.</p>}
               <div className='firefly-readout'>
                 <div className='firefly-reading'><span>Evening temp</span><strong>{!off&&night?.temp!=null?night.temp+'°':'—'}</strong></div>
                 <div className='firefly-reading'><span>Wind</span><strong>{!off&&night?.wind!=null?night.wind+' mph':'—'}</strong></div>
@@ -193,6 +194,6 @@ export default function FireflyTracker(){
         </section>
       </div>
     </main>
-    <footer className='firefly-shell firefly-foot'>Built by <a href='https://chrisizworski.com/chris-izworski/'>Chris Izworski</a> · <a href='/'>Michigan Phenology</a> · <a href='/bloom-tracker'>Michigan Bloom Tracker</a>. Interpretive nature forecast; not an official NOAA product.</footer>
+    <footer className='firefly-shell firefly-foot'>Built by <a href='https://chrisizworski.com/chris-izworski/'>Chris Izworski</a> · <AlmanacLink>Michigan Phenology</AlmanacLink> · <a href='/bloom-tracker'>Michigan Bloom Tracker</a>. Interpretive nature forecast; not an official NOAA product.</footer>
   </div>;
 }

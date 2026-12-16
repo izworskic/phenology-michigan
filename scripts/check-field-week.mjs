@@ -10,6 +10,10 @@ import {
 import { REGIONS as frogs } from "../lib/frogs.js";
 import { REGIONS as fireflies } from "../lib/fireflies.js";
 import { REGIONS as birds } from "../lib/hummingbirds.js";
+import { SITES as frostSites } from "../lib/frostMorning.mjs";
+import { REGIONS as salamanders } from "../lib/salamanders.mjs";
+import { REGIONS as trilliums } from "../lib/trillium.mjs";
+import { REGIONS as woodcock } from "../lib/woodcock.js";
 import { SITES } from "../lib/lakeSmoke.mjs";
 import calendar from "../data/natural-year-connections.json" with { type: "json" };
 import { readFileSync } from "node:fs";
@@ -52,8 +56,17 @@ for (const entry of calendar.experiences) {
       assert.equal(url.searchParams.get("region"), r.id);
       assert.ok(links[entry.id].some((x) => x.id === r.id));
     }
-    if (url.searchParams.has("location"))
-      assert.ok(SITES.some((x) => x.id === url.searchParams.get("location")));
+    const areas = { salamanders, woodcock, trillium: trilliums }[entry.id];
+    if (areas) {
+      assert.ok(
+        areas.some((x) => x.id === url.searchParams.get("region")),
+        entry.id + " " + r.id,
+      );
+    }
+    if (url.searchParams.has("location")) {
+      const sites = entry.id === "frost" ? frostSites : SITES;
+      assert.ok(sites.some((x) => x.id === url.searchParams.get("location")));
+    }
   }
 }
 const today = "2026-12-16";
@@ -110,4 +123,98 @@ assert.equal(read(null, "saginaw-bay").rows.length, 1);
 assert.equal(read().rows.length, 1);
 console.log(
   "All annual windows, supported tracker links, regional isolation, gaps and recovery passed",
+);
+
+import { essayFor, places, seasonNames } from "../lib/almanac.mjs";
+import { backToGuide, fromGuide } from "../lib/almanac-route.mjs";
+assert.deepEqual(new Set(places), new Set(regions.map((r) => r.id)));
+assert.equal(essayFor("bogus", 1), null);
+assert.equal(essayFor("detroit", 13), null);
+assert.equal(fieldWindow("2028-02-23", "next").month, 3);
+assert.equal(fieldWindow("2026-12-26", "next").month, 1);
+const titles = new Set(),
+  visits = new Set();
+for (const [n, month] of [12, 4, 7, 10].entries()) {
+  const slots = new Set();
+  for (const area of places) {
+    const e = essayFor(area, month);
+    assert.equal(e.season, seasonNames[n]);
+    assert.ok(
+      e.illustration &&
+        e.caption &&
+        e.paragraphs.length === 2 &&
+        e.action &&
+        e.closer &&
+        e.revisit,
+    );
+    assert.ok(
+      ["freeze", "berry", "reports", "birds"].includes(e.chapter) ||
+        calendar.experiences.some((w) => w.id === e.chapter),
+    );
+    titles.add(e.title);
+    visits.add(e.revisit);
+    slots.add(e.slot);
+    const href = fromGuide(
+      "/frog-chorus?region=" + area + "#frog-peeper",
+      area,
+      months[month - 1],
+    );
+    const url = new URL(href, "https://phenology.chrisizworski.com");
+    assert.equal(url.hash, "#frog-peeper");
+    assert.equal(
+      backToGuide(url.searchParams.get("guide")),
+      "/?region=" + area + "&period=" + months[month - 1] + "#field-week",
+    );
+  }
+  assert.equal(slots.size, 9);
+  assert.equal(
+    readFileSync(
+      "public/almanac/" + seasonNames[n].toLowerCase() + ".webp",
+    ).toString("ascii", 8, 12),
+    "WEBP",
+  );
+}
+assert.equal(titles.size, 36);
+assert.equal(visits.size, 36);
+for (const invalid of [
+  "//other.site",
+  "detroit.April&view=map",
+  "bogus.now",
+  "houghton.next.more",
+  null,
+])
+  assert.equal(backToGuide(invalid), "/");
+assert.equal(fromGuide("#turning-year", "gaylord"), "#turning-year");
+assert.equal(
+  fromGuide("https://michiganbirdingreport.com", "lansing"),
+  "https://michiganbirdingreport.com",
+);
+assert.equal(
+  routeFor({ id: "trillium", url: "/michigan-trillium" }, "marquette").href,
+  "/michigan-trillium?region=westup",
+);
+assert.equal(
+  routeFor({ id: "woodcock", url: "/woodcock-sky-dance" }, "houghton").href,
+  "/woodcock-sky-dance?region=keweenaw",
+);
+const archive = JSON.parse(
+  readFileSync("data/michigan-phenophase-archive/2026.json", "utf8"),
+);
+for (const day of [13, 14, 15, 16]) {
+  const record = archive.snapshots.find((s) => s.asOfDate === "2026-12-" + day);
+  assert.ok(
+    record?.regions
+      .find((r) => r.id === "detroit")
+      .phases.some((p) =>
+        p.species.some(
+          (x) =>
+            x.name === "winterberry holly" &&
+            x.date === "2026-12-11" &&
+            x.source === "inaturalist",
+        ),
+      ),
+  );
+}
+console.log(
+  "36 illustrated essays, return visits, guide bookmarks and four winterberry entries passed",
 );

@@ -1,3 +1,4 @@
+import AlmanacLink from "../components/AlmanacLink";
 import { currentRegionalEnvelope } from "../lib/spring-response-admission.mjs";
 import Head from 'next/head';
 import {useEffect,useMemo,useState} from 'react';
@@ -22,7 +23,7 @@ const FAQ=[
 const fmt=d=>new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',timeZone:'UTC'}).format(new Date(d+'T12:00:00Z'));
 const monthDay=(day)=>new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',timeZone:'UTC'}).format(new Date(Date.UTC(2027,0,day)));
 function ScoreBars({days}){
-  if(!days?.length)return <div className="frog-no-forecast"><strong>No active seven-night calling forecast.</strong><p>The seasonal clock returns as Michigan wetlands approach spring. We do not assign live chorus scores in October or pretend frogs are calling.</p></div>;
+  if(!days?.length)return <div className="frog-no-forecast"><strong>The evening forecast is resting for the season.</strong><p>The seasonal clock returns as Michigan wetlands approach spring. We do not assign live chorus scores in October or pretend frogs are calling.</p></div>;
   return <div className="frog-bars" role="list" aria-label="Seven-night weather opportunity index">{days.map(n=><div className="frog-bar-item" key={n.date} role="listitem">
     <b>{fmt(n.date)}</b><div className="frog-bar-track"><span style={{width:(n.bestScore??0)+'%'}} className={n.bestScore>=75?'high':n.bestScore>=45?'medium':'low'}/></div>
     <strong>{n.bestScore==null?'—':n.bestScore}</strong><small>{n.temp==null?'—':n.temp+'°F'} · {n.pop==null?'rain n/a':n.pop+'% rain'}</small>
@@ -120,28 +121,28 @@ export default function FrogChorus(){
       <meta property="og:title" content={TITLE}/><meta property="og:description" content={DESC}/><meta property="og:url" content={URL}/><meta property="og:type" content="website"/><meta name="twitter:card" content="summary"/>
       <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/><link rel="stylesheet" href="/frog-chorus.css"/>
       <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(jsonLd)}}/></Head>
-    <header className="frog-header frog-shell"><a href="/" className="frog-brand">MICHIGAN PHENOLOGY <span>/ FROG CHORUS</span></a>
+    <header className="frog-header frog-shell"><AlmanacLink className="frog-brand">MICHIGAN PHENOLOGY <span>/ FROG CHORUS</span></AlmanacLink>
       <nav aria-label="Page navigation"><a href="#forecast">Forecast</a><a href="#map">Map</a><a href="#calls">Soundboard</a><a href="#identify">Identify a call</a><a href="/firefly-tracker">Fireflies ↗</a></nav></header>
     <main>
       <div className="frog-hero"><div className="frog-shell frog-hero-grid">
         <div className="frog-hero-text"><span className="frog-kicker">THE LIVING CALENDAR · MICHIGAN WETLANDS</span><h1>When will the <i>frogs</i> start singing?</h1>
-          <p>That first spring night when the marsh suddenly comes alive. Follow Michigan's chorus north, find a good night to listen and learn exactly who's making the noise.</p>
+          <p>Can you follow one voice all the way through the confusion of a pond in April? Listen to a spring peeper on its own, then choose a mild evening to try it among the others.</p>
           <div className="frog-chip-line"><span>9 Michigan regions</span><span>7-night NWS outlook</span><span>13 real frog calls</span></div>
-          <a href="#forecast" className="frog-hero-cta">Explore the chorus forecast ↓</a>
+          <a href="#forecast" className="frog-hero-cta">Choose a night to listen ↓</a>
         </div>
         <div className="frog-hero-media"><img src={HERO.src} srcSet={HERO.srcSmall+' '+HERO.widthSmall+'w, '+HERO.src+' '+HERO.width+'w'} sizes="350px" width={HERO.width} height={HERO.height} alt={HERO.alt} loading="eager"/><span>Northern spring peeper · {HERO.credit}</span></div>
       </div></div>
       <div className="frog-shell">
         <section className="frog-at-a-glance" aria-label="Current seasonal snapshot">
           <div className="frog-glance-main"><div className="frog-kicker dark">SELECTED REGION</div><h2>{region.name}</h2><p>{region.place}</p></div>
-          <div className="frog-glance-status"><span className="frog-kicker dark">CHORUS STATUS</span><strong>{season.active?'Within typical calling season':season.approaching?'First calls nearing':'Off-season / calendar guide'}</strong><span>{season.active?'Seasonal window, not a confirmed live chorus':season.approaching?'Monitor the first mild wet evenings':"Do not infer active calling from today's weather"}</span></div>
+          <div className="frog-glance-status"><span className="frog-kicker dark">THE SEASON HERE</span><strong>{season.active?'Within typical calling season':season.approaching?'First calls nearing':'Off-season / calendar guide'}</strong><span>{season.active?'Seasonal window, not a confirmed live chorus':season.approaching?'Monitor the first mild wet evenings':"Do not infer active calling from today's weather"}</span></div>
           <div className="frog-glance-next"><span className="frog-kicker dark">NEXT GOOD EVENING</span><strong>{best&&best.bestScore>=45?fmt(best.date):'Not currently forecast'}</strong><span>{best&&best.bestScore>=45?'Conditions index '+best.bestScore+'/100 · estimated':'Live timing resumes during spring and summer'}</span></div>
         </section>
         <section className="frog-section" id="forecast"><div className="frog-section-top"><div><span className="frog-kicker dark">THE NIGHTLY FORECAST</span><h2>Will the chorus be calling?</h2></div><p>Temperature, wind, precipitation and recent wet days inform the opportunity index. It is a forecast for <strong>listening conditions</strong>, never a claimed audio detection.</p></div>
           <div className="frog-grid">
             <div className="frog-panel"><div className="frog-panel-head"><span className="frog-kicker dark">NEXT SEVEN EVENINGS</span><span className="frog-note-tag">{loading?'Updating…':season.offSeason?'Seasonal guide':'NWS weather-driven'}</span></div>
               {loading?<div className="frog-loading">Checking regional forecast data…</div>:<ScoreBars days={outlook}/>}
-              {error&&<p className="frog-api-warning">Live data unavailable: {error}. The seasonal guide is still usable.</p>}
+              {error&&<p className="frog-api-warning">The weather report is unavailable. You can still play the calls and check the usual season.</p>}
               <p className="frog-panel-foot">100 = favorable weather for an in-season species, not a 100% chance of hearing it. No active species or incomplete weather = no numerical score. Weather can change quickly.</p>
               {best&&<div className="frog-best-night"><span>STRONGEST FORECAST NIGHT</span><strong>{fmt(best.date)} · {best.bestScore}/100</strong><p>{best.top?.[0]?.name} · {best.top?.[0]?.reason}</p></div>}
             </div>
@@ -170,7 +171,7 @@ export default function FrogChorus(){
             {candidates.map(s=>{const a=Math.max(0,Math.min(100,(s.start+region.shift-59)/184*100)),b=Math.max(0,Math.min(100,(s.end+region.shift-59)/184*100));return <div className="frog-time-row" key={s.id}><a href={'#frog-'+s.id}>{s.name}</a><div className="frog-time-track"><span style={{left:a+'%',width:Math.max(1,b-a)+'%'}} className={s.earliest?'early':'later'}/></div></div>;})}
           </div><p className="frog-panel-foot">Calendar endpoints are approximate editorial seasonal windows and should not be mistaken for observed calling start or end dates. Isle Royale's boreal chorus frog is a special case, not represented by the mainland regional forecasts.</p>
         </section>
-        <section className="frog-section" id="calls"><div className="frog-section-top"><div><span className="frog-kicker dark">THE MICHIGAN FROG SOUNDBOARD</span><h2>All 13 Michigan frogs and toads</h2></div><p>See each frog and press Play to hear its real call. Recordings are from the USGS amphibian call library, plus two verified iNaturalist recordings for species USGS did not record.</p></div>
+        <section className="frog-section" id="calls"><div className="frog-section-top"><div><span className="frog-kicker dark">AN EAR FOR THE MARSH</span><h2>All 13 Michigan frogs and toads</h2></div><p>Try a call with your eyes shut. Then look at the frog that made it. Recordings are from the USGS amphibian call library, plus two verified iNaturalist recordings for species USGS did not record.</p></div>
           <div className="frog-filters" role="group" aria-label="Filter frogs by calling season">{[['all','All 13'],['early','Early spring'],['spring','Late spring'],['summer','Summer'],['treefrog','Treefrogs'],['toad','Toads']].map(([id,name])=><button key={id} className={filter===id?'active':''} aria-pressed={filter===id} onClick={()=>setFilter(id)}>{name}</button>)}</div>
           <div className="frog-species-grid">{guideSpecies.map(s=><SpeciesCard species={s} region={region} date={key} key={s.id} featured={inWindow.includes(s.id)}/>)}</div>
           <p className="frog-panel-foot">Every Play button uses a recording checked for species and licence (<a href="#media-credits">full media credits</a>). Some taxa have restricted Michigan distributions. Fowler's toad is a species of special concern; Blanchard's cricket frog is threatened. No precise sites are provided. The DNR's official list includes both eastern and Cope's gray treefrogs, whose trills differ.</p>
@@ -191,10 +192,10 @@ export default function FrogChorus(){
           <p>Eleven recordings are from the <a href="https://www.umesc.usgs.gov/terrestrial/amphibians/armi/frog_calls.html" target="_blank" rel="noopener noreferrer">USGS ARMI frog and toad call library</a> (public domain). USGS did not record the pickerel frog or Fowler’s toad, so those two calls are iNaturalist recordings whose identification was confirmed by other naturalists, shared under the licences shown. The <a href="https://www.michigan.gov/dnr/education/michigan-species/reptiles/frogs-and-toads" target="_blank" rel="noopener noreferrer">Michigan DNR sound collection</a> covers all 13 species and is the best place to keep practising. Volume is levelled so no call is startlingly louder than another; the calls themselves are unedited.</p>
           <ul className="frog-credit-list">{SPECIES.map(sp=>{const m=frogMedia(sp.id);return <li key={sp.id}><b>{sp.name}</b><span><a href={m.photo.sourceUrl} target="_blank" rel="noopener noreferrer">Photo: {m.photo.credit}</a> (<a href={m.photo.licenseUrl} target="_blank" rel="noopener noreferrer">{m.photo.licenseName}</a>)</span><span><a href={m.audio.sourceUrl} target="_blank" rel="noopener noreferrer">Call: {m.audio.credit}</a> (<a href={m.audio.licenseUrl} target="_blank" rel="noopener noreferrer">{m.audio.licenseName}</a>)</span></li>;})}</ul>
         </section>
-        <section className="frog-sources"><span className="frog-kicker dark">HOW THIS TOOL WORKS</span><h2>Actual data. Clear limits.</h2>
+        <section className="frog-sources"><span className="frog-kicker dark">HOW THIS TOOL WORKS</span><h2>Can a weather station hear a frog?</h2>
           <p>Forecast temperatures, wind and precipitation come from the <a href="https://www.weather.gov/documentation/services-web-api" target="_blank" rel="noopener noreferrer">National Weather Service</a>. The recent rainfall and temperature context, when available, comes from <a href="https://docs.rcc-acis.org/acisws/" target="_blank" rel="noopener noreferrer">NOAA Regional Climate Center ACIS</a>. Species and recordings are based on <a href="https://www.michigan.gov/dnr/education/michigan-species/reptiles/frogs-and-toads" target="_blank" rel="noopener noreferrer">Michigan DNR</a> and the <a href="https://www.umesc.usgs.gov/terrestrial/amphibians/armi/frog_calls.html" target="_blank" rel="noopener noreferrer">USGS amphibian call library</a>.</p>
-          <p><strong>What's modeled:</strong> regional calling windows and a 0–100 editorial evening-conditions index. <strong>What's not measured:</strong> microphone detections, first calls, frog abundance, water temperature, wetland water levels or calling probability. NWS forecasts update automatically, usually within 30-minute caches. A single representative station does not describe every marsh.</p>
-          <p>Last refreshed: {updated||'Awaiting feed'} ET. {data?.advisory||'There is no confirmed calling observation feed.'}</p>
+          <p>A weather station can tell you it rained. It can’t tell you how deep the pond is or whether a peeper called. The regional calendar and the 0–100 evening index help you choose a night to listen. We don’t measure calls, frog numbers, pond temperature, water levels or the probability of hearing frogs. NWS forecasts usually refresh within 30 minutes.</p>
+          <p>{updated?'Weather checked '+updated+' ET.':'Waiting for the weather report.'} {data?.advisory||'The recordings are examples of each call.'}</p>
         </section>
       </div>
     </main>

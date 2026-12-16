@@ -265,3 +265,6 @@
 .tri-auto-evidence>strong{font:700 11px Arial,sans-serif;color:#436c51}
 .tri-auto-evidence>p{font:10px/1.55 Arial,sans-serif;color:#728575}
 @media(max-width:740px){.tri-direct-fields{grid-template-columns:1fr}.tri-direct-form{padding:14px}.tri-direct-submit{width:100%}}
+
+.tri-leaf-note{border-left:2px solid #e0d19e;padding:8px 22px;color:#f6f4db;font:19px/1.45 Georgia,serif}
+.tri-leaf-note a{font:600 14px/1.5 system-ui,sans-serif;color:inherit;text-underline-offset:4px}

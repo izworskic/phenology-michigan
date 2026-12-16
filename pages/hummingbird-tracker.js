@@ -1,3 +1,4 @@
+import AlmanacLink from "../components/AlmanacLink";
 import { currentRegionalEnvelope } from "../lib/spring-response-admission.mjs";
 import Head from 'next/head';
 import {useEffect,useMemo,useState} from 'react';
@@ -82,13 +83,13 @@ export default function HummingbirdTracker(){
    <meta name="twitter:card" content="summary"/><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/><link rel="stylesheet" href="/hummingbird-tracker.css"/>
    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema)}}/>
   </Head>
-  <header className="hum-top hum-wrap"><a className="hum-brand" href="/">MICHIGAN <span>PHENOLOGY</span></a><nav aria-label="Tracker navigation"><a href="#map">Migration map</a><a href="#regional-timeline">Arrival timeline</a><a href="#feeder-guide">Feeder guide</a><a href="/firefly-tracker">Fireflies ↗</a></nav></header>
+  <header className="hum-top hum-wrap"><AlmanacLink className="hum-brand">MICHIGAN <span>PHENOLOGY</span></AlmanacLink><nav aria-label="Tracker navigation"><a href="#map">Migration map</a><a href="#regional-timeline">Arrival timeline</a><a href="#feeder-guide">Feeder guide</a><a href="/firefly-tracker">Fireflies ↗</a></nav></header>
   <main>
    <section className="hum-hero">
     <div className="hum-wrap hum-hero-content">
      <div className="hum-hero-main"><div className="hum-overline"><span className="hum-live-dot"/> MICHIGAN'S LIVING NATURE CALENDAR <span className="hum-sep">/</span> SPRING MIGRATION</div>
       <h1>When will the<br/><em>hummingbirds</em> arrive?</h1>
-      <p className="hum-subtitle">Track spring's smallest travelers as they work north through Michigan. A local arrival window, current migration conditions, and the right day to hang your feeder.</p>
+      <p className="hum-subtitle">Put down two dates this spring. The day you set out the feeder, and the day a hummingbird finds it. See how the interval changes from one Michigan spring to another.</p>
       <div className="hum-select-wrap"><label htmlFor="hum-region">YOUR MICHIGAN REGION</label><select id="hum-region" value={selected} onChange={e=>choose(e.target.value)}>{REGIONS.map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select></div>
       <a className="hum-mobile-feeder" href="#feeder-guide" aria-label={"Your regional feeder-ready date: "+asDate(window.feeder)+", "+year+". Open feeder guide."}><CalendarDays size={20}/><span><small>PUT YOUR FEEDER OUT BY</small><strong>{asDate(window.feeder)}, {year}</strong></span><ArrowRight size={18}/></a>
       <div className="hum-chips"><span><MapPin size={14}/> 9 Michigan regions</span><span><CloudSun size={14}/> NWS weather signals</span><span><Bird size={14}/> Observations linked</span></div>
@@ -116,7 +117,7 @@ export default function HummingbirdTracker(){
      <div><span>SOURCE HEALTH</span><b>{loading?'Checking…':error?'Seasonal only':data?.observationStatus==='available'?'Sightings sampled':data?.observationStatus==='off_season'?'Off-season': 'Reports unavailable'}</b><small>{updated?'Checked '+updated+' ET':'Regional calendar always available'}</small></div>
     </section>
     <section className="hum-section" id="map">
-     <div className="hum-section-head"><div><span className="hum-kicker">01 / MIGRATION MAP</span><h2>Follow the arrival watch north</h2></div><p>Choose a region to see its spring watch dates, weather signals and community reports. The map shows representative locations—not a live flock, predicted flyway or density heatmap.</p></div>
+     <div className="hum-section-head"><div><span className="hum-kicker">01 / MIGRATION MAP</span><h2>How far north has spring flown?</h2></div><p>Choose a region to see its spring watch dates, weather signals and community reports. The map shows representative locations—not a live flock, predicted flyway or density heatmap.</p></div>
      <div className="hum-map-grid">
       <div className="hum-panel map-main"><HummingbirdMap selected={selected} onSelect={choose} regions={data?.regions}/><div className="hum-map-legend"><span><i className="legend-ready"/>Watch window</span><span><i className="legend-seen"/>Recent reports</span><span><i className="legend-off"/>Seasonal/off-season</span></div></div>
       <aside className="hum-panel hum-map-aside">
@@ -144,7 +145,7 @@ export default function HummingbirdTracker(){
      </div>
     </section>
     <section className="hum-section" id="history">
-     <div className="hum-section-head"><div><span className="hum-kicker">03 / TEN SPRINGS OF EVIDENCE</span><h2>When were hummingbirds actually reported?</h2></div><p>We analyzed research-grade Ruby-throated Hummingbird observations across Michigan from 2017 through 2026. This is reporting history—not measured migration arrival.</p></div>
+     <div className="hum-section-head"><div><span className="hum-kicker">TEN SPRINGS IN THE NOTEBOOK</span><h2>When were hummingbirds actually reported?</h2></div><p>We analyzed research-grade Ruby-throated Hummingbird observations across Michigan from 2017 through 2026. This is reporting history—not measured migration arrival.</p></div>
      <div className="hum-historical-grid">
       <article className="hum-panel hum-evidence-summary">
        <div className="hum-history-top"><span className="hum-aside-eyebrow">ARCHIVED OBSERVATIONS · {region.name.toUpperCase()}</span><span className={'hum-coverage '+(historical?.coverage||'insufficient')}>{historical?.coverage||'Loading'} data</span></div>
@@ -152,7 +153,7 @@ export default function HummingbirdTracker(){
         <div className="hum-evidence-big">{historyDate(historical.firstReportMedian)}</div>
         <p className="hum-evidence-copy">Across {historical.supportedYears} qualifying seasons, the earliest public research-grade record for this region typically appeared near this date. This <strong>does not mean the first hummingbird arrived then.</strong></p>
         <div className="hum-evidence-metrics"><div><span>EARLIER REPORTING YEARS</span><strong>{historyDate(historical.firstReportEarly)}</strong></div><div><span>LATER REPORTING YEARS</span><strong>{historyDate(historical.firstReportLate)}</strong></div></div>
-       </>:<><div className="hum-evidence-label">Historical benchmark</div><h3>Not enough independently reported seasons</h3><p className="hum-evidence-copy">We withhold date estimates when the regional sample is too small to support a stable historical comparison. Use the earlier planning window for feeder timing.</p></>}
+       </>:<><div className="hum-evidence-label">Historical benchmark</div><h3>Too few springs on record</h3><p className="hum-evidence-copy">We withhold date estimates when the regional sample is too small to support a stable historical comparison. Use the earlier planning window for feeder timing.</p></>}
        <div className="hum-evidence-metrics"><div><span>ASSIGNED RESEARCH-GRADE RECORDS</span><strong>{historical?.reportCount??'—'}</strong></div><div><span>YEARS WITH ≥2 REPORTERS</span><strong>{historical?.supportedYears??'—'} / {historical?.archiveYears??10}</strong></div></div>
        <p className="hum-smallprint">A qualifying year needs two different observers. Historical date bands are shown only with moderate coverage (at least 6 qualifying years and 40 reports). Limited regions display record counts but intentionally withhold date estimates. These are coverage gates, not statistical confidence intervals.</p>
       </article>
@@ -166,7 +167,7 @@ export default function HummingbirdTracker(){
       </article>
      </div>
     </section>
-    <section className="hum-section" id="signals"><div className="hum-section-head"><div><span className="hum-kicker">04 / CONDITIONS + EVIDENCE</span><h2>What is happening now?</h2></div><p>Two separate signals: favorable spring migration weather and publicly reported birds. A warm southerly day cannot establish a local arrival.</p></div>
+    <section className="hum-section" id="signals"><div className="hum-section-head"><div><span className="hum-kicker">WEATHER AND FIELD NOTES</span><h2>Has anyone seen a hummingbird here?</h2></div><p>Two separate signals: favorable spring migration weather and publicly reported birds. A warm southerly day cannot establish a local arrival.</p></div>
      <div className="hum-two-col">
       <article className="hum-panel hum-signal-panel"><div className="hum-cardheading"><MiniIcon icon={Wind}/><h3>7-day movement-weather watch</h3></div>
        {actual?.weather?.days?.length?<><p>{actual.weather.favorableDays} of {actual.weather.checked} upcoming daytime forecasts meet our exploratory mild + southerly-wind screen.</p>
@@ -191,9 +192,9 @@ export default function HummingbirdTracker(){
      </div>
     </section>
     <section className="hum-section" id="faq"><div className="hum-section-head"><div><span className="hum-kicker">06 / QUESTIONS PEOPLE ASK</span><h2>Michigan hummingbird arrival FAQ</h2></div></div><div className="hum-faq">{FAQ.map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div></section>
-    <section className="hum-section hum-method"><span className="hum-kicker">DATA, SCIENCE & LIMITATIONS</span><h2>What this tracker knows—and what it doesn't</h2><p>The early regional planning bands are editorial watch windows informed by Michigan Extension and Journey North context, not statistical arrival dates. The separate ten-year historical comparison is calculated from public iNaturalist research-grade observation dates and uses qualifying years with at least two independent observers. Because observer effort is uneven, the historical percentiles describe first reported sightings, not true arrival dates or prediction probabilities. The National Weather Service spring forecast supplies daytime air temperature and wind direction; the displayed movement-weather screen is a planning heuristic. iNaturalist public research-grade observations may offer independent evidence, but the live API sample is capped at 400 and biased by reporting effort. The historical dataset uses complete annual spring queries and confidence-aware regional coverage gates. Coordinates only assign reports to an approximate region—no private feeder addresses or false route lines are shown. When a source is missing or out of season, the site shows that honestly rather than filling gaps with invented sightings or probabilities.</p><ul>{SOURCES.map(([label,url])=><li key={url}><a href={url} target="_blank" rel="noopener noreferrer">{label} ↗</a></li>)}</ul></section>
+    <section className="hum-section hum-method"><span className="hum-kicker">READING THE RECORDS</span><h2>What goes into a first date?</h2><p>The early regional planning bands are editorial watch windows informed by Michigan Extension and Journey North context, not statistical arrival dates. The separate ten-year historical comparison is calculated from public iNaturalist research-grade observation dates and uses qualifying years with at least two independent observers. Because observer effort is uneven, the historical percentiles describe first reported sightings, not true arrival dates or prediction probabilities. The National Weather Service spring forecast supplies daytime air temperature and wind direction; the displayed movement-weather screen is a planning heuristic. iNaturalist public research-grade observations may offer independent evidence, but the live API sample is capped at 400 and biased by reporting effort. The historical dataset uses complete annual spring queries and confidence-aware regional coverage gates. Coordinates only assign reports to an approximate region—no private feeder addresses or false route lines are shown. When a source is missing or out of season, the site shows that honestly rather than filling gaps with invented sightings or probabilities.</p><ul>{SOURCES.map(([label,url])=><li key={url}><a href={url} target="_blank" rel="noopener noreferrer">{label} ↗</a></li>)}</ul></section>
    </div>
   </main>
-  <footer className="hum-footer"><div className="hum-wrap">Built by <a href="https://chrisizworski.com/chris-izworski/">Chris Izworski</a> · <a href="/">Michigan Phenology</a> · <a href="/bloom-tracker">Bloom Tracker</a> · <a href="/firefly-tracker">Firefly Tracker</a>. Independent educational tracker, not a NOAA or Cornell product. · Wildlife photo: <a href={HUMMINGBIRD_CREDIT} target="_blank" rel="noopener noreferrer">Joshua J. Cotten</a> · <a href="https://unsplash.com/license" target="_blank" rel="noopener noreferrer">Unsplash License</a> (cropped).</div></footer>
+  <footer className="hum-footer"><div className="hum-wrap">Built by <a href="https://chrisizworski.com/chris-izworski/">Chris Izworski</a> · <AlmanacLink>Michigan Phenology</AlmanacLink> · <a href="/bloom-tracker">Bloom Tracker</a> · <a href="/firefly-tracker">Firefly Tracker</a>. Independent educational tracker, not a NOAA or Cornell product. · Wildlife photo: <a href={HUMMINGBIRD_CREDIT} target="_blank" rel="noopener noreferrer">Joshua J. Cotten</a> · <a href="https://unsplash.com/license" target="_blank" rel="noopener noreferrer">Unsplash License</a> (cropped).</div></footer>
  </div>;
 }
