@@ -141,8 +141,15 @@ async function check(browser,width){
   await guide.selectOption("detroit");
   await checkBird("detroit");
   console.log("PASS 36 distinct illustrations and essays, local actions and return to this week at",width);
-  await page.route("**/almanac/winter.webp",r=>r.abort());
-  await time.selectOption("December");
+  // Changing months within the same document can reuse a decoded winter
+  // sheet without requesting it again. Start a fresh document and prove
+  // that the browser really encountered a blocked response before checking.
+  await page.goto("about:blank");
+  let blocked=false;
+  await page.route("**/almanac/winter.webp",r=>{blocked=true;return r.abort();});
+  await page.goto(BASE+"/?region=detroit&period=December",{waitUntil:"load",timeout:45000});
+  await page.waitForFunction(()=>window.next?.router?.isReady);
+  assert.ok(blocked,"The winter illustration request was intercepted");
   await page.locator(".al-plate").waitFor({state:"detached"});
   assert.ok(await page.locator("#al-title").isVisible());
   assert.ok(await page.locator(".fw-cta").isVisible());
