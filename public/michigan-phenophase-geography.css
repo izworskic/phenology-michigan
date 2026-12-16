@@ -54,7 +54,7 @@
 
 /* Keep messages clear of the southern markers and tile attribution. */
 .nygeo-map-message{position:static;margin:8px;font:12px/1.45 Arial,sans-serif;color:#634a22}
-.nygeo-map-caption,.nygeo-sourcebar,.nygeo-intro p,.nygeo-summary p,.nygeo-kicker,.nygeo-phase-heading small{color:#455c4e}
+.nygeo-map-caption,.nygeo-sourcebar,.nygeo-intro p,.nygeo-summary p,.nygeo-kicker,.nygeo-phase-heading small,.nygeo-phase .nygeo-phase-sources,.nygeo-evidence-footer,.nygeo-empty,.nygeo-method{color:#455c4e}
 .nygeo-key.limited,.nygeo-pin.limited{background:#89602e}
 .nygeo-pin.multiple{background:#2f714d}
 .nygeo-pickers select,.nygeo-map-actions button{min-height:44px;font-size:13px}
@@ -63,3 +63,4 @@
 .nygeo-pin{box-sizing:border-box;width:26px;height:26px;margin:5px}
 .nygeo-pin.selected{box-shadow:0 0 0 2px #93500c,0 0 0 3px #fff;transform:none}
 @media(min-width:1100px){.nygeo-pin{width:31px;height:31px;margin:2px}}
+.nygeo-phase .nygeo-phase-sources,.nygeo-evidence-footer,.nygeo-map-caption,.nygeo-sourcebar,.nygeo-summary p,.nygeo-phase-heading small{font-size:12px}
