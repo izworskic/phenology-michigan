@@ -165,8 +165,86 @@ async function check(browser,width){
   console.log("PASS guide, slow switch, Life, pins, empty, retry, archive, calendar and comparison at",width);
   await page.close();
 }
+async function checkWeekly(browser,width){
+  const page=await browser.newPage({viewport:{width,height:880},reducedMotion:"reduce"});
+  const errors=[];
+  page.on("pageerror",e=>errors.push(e.message));
+  let block=false,blocked=false,stale=false;
+  const day="2026-12-16";
+  // Start from a fixed planning month. Pin only the reporting date for the
+  // transition to This week, so this regression still runs in summer.
+  await page.route("**/*",async route=>{
+    const u=new URL(route.request().url());
+    if(u.origin!==origin)return route.abort();
+    if(u.pathname==="/"){
+      const response=await route.fetch({timeout:45000});
+      const body=(await response.text()).replace(/(<script id="__NEXT_DATA__"[^>]*>)(.*?)(<\/script>)/s,(_,start,json,end)=>{
+        const data=JSON.parse(json);
+        data.props.pageProps.firstFreeze.asOf=day;
+        return start+JSON.stringify(data).replace(/</g,"\\u003c")+end;
+      });
+      return route.fulfill({response,body});
+    }
+    if(u.pathname==="/api/region-birds"){
+      const id=u.searchParams.get("region");
+      const birds=["Blue Jay","American Crow","Canada Goose","Black-capped Chickadee"].map((name,i)=>
+        ({name,date:i===3?(stale?"2026-12-08":"2026-12-15"):day}));
+      return route.fulfill({json:{id,asOf:day,birds,state:"ready"}});
+    }
+    if(block && u.pathname.endsWith("black-capped-chickadee.webp")){
+      blocked=true;
+      return route.abort();
+    }
+    return route.continue();
+  });
+  const time=page.getByLabel("Field guide time");
+  const region=page.getByLabel("Field guide region");
+  const load=async()=>{
+    await page.goto(BASE+"/?region=houghton&period=December",{waitUntil:"load",timeout:45000});
+    await page.waitForFunction(()=>window.next?.router?.isReady);
+    assert.equal(await page.locator("#al-title").textContent(),"Where the duck went");
+    await time.selectOption("now");
+  };
+  await load();
+  const plate=page.locator(".al-weekly");
+  await plate.waitFor();
+  await plate.locator("img").evaluate(img=>img.decode());
+  assert.equal(await plate.locator("time").getAttribute("datetime"),"2026-12-15");
+  assert.match(await plate.locator("figcaption").textContent(),/Houghton County/);
+  assert.equal(await page.locator(".al-eyebrow").textContent(),"Winter · From the field");
+  assert.equal(await page.locator("#al-title").textContent(),"A table for one seed");
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
+  if(process.env.SHOTS){
+    require("node:fs").mkdirSync(process.env.SHOTS,{recursive:true});
+    await page.locator("#field-week").screenshot({path:process.env.SHOTS+"/weekly-"+width+".png",animations:"disabled"});
+  }
+  await page.locator(".al-switch").click();
+  assert.equal(await page.locator("#al-title").textContent(),"Where the duck went");
+  await page.locator(".al-switch").click();
+  await page.locator(".al-page .fw-cta").click();
+  assert.ok(await page.locator(".rg-dispatch .rg-birds strong").filter({hasText:"Black-capped Chickadee"}).first().isVisible());
+  await region.selectOption("gaylord");
+  await page.locator(".rg-dispatch .rg-birds strong").last().waitFor({state:"attached"});
+  assert.equal(await plate.count(),0);
+  stale=true;
+  await region.selectOption("houghton");
+  await page.locator('.rg-dispatch .rg-birds time[datetime="2026-12-08"]').waitFor({state:"attached"});
+  assert.equal(await plate.count(),0);
+  stale=false;
+  block=true;
+  await page.goto("about:blank");
+  await load();
+  await page.waitForFunction(()=>document.querySelector('.rg-dispatch .rg-birds strong'));
+  await page.locator(".al-page img[src*=winter]").waitFor();
+  await page.locator(".al-switch").waitFor({state:"detached"});
+  assert.ok(blocked);
+  assert.equal(await page.locator("#al-title").textContent(),"Where the duck went");
+  assert.deepEqual(errors,[]);
+  await page.close();
+  console.log("PASS dated drawing, county switch, essay return, list, stale and missing plate at",width);
+}
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||"/usr/bin/google-chrome",headless:true});
-  try{for(const width of [1440,390])await check(browser,width);}
+  try{for(const width of [1440,390]){await check(browser,width);await checkWeekly(browser,width);}}
   finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
