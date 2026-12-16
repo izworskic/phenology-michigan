@@ -4,7 +4,7 @@
 .nytm *{box-sizing:border-box}
 .nytm-hero{background:linear-gradient(117deg,#193d31 0%,#255440 65%,#506345 100%);padding:25px 24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(140px,188px);gap:23px;align-items:center;color:#f2f5e8}
 .nytm-eyebrow,.nytm-kicker{display:inline-flex;align-items:center;gap:8px;font:700 10px Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#afcaad}
-.nytm-hero h4{font:500 clamp(23px,3vw,31px)/1.15 Georgia,serif!important;letter-spacing:-.025em;color:#fff9eb;margin:8px 0 9px!important}
+.nytm-hero h3{font:500 clamp(23px,3vw,31px)/1.15 Georgia,serif!important;letter-spacing:-.025em;color:#fff9eb;margin:8px 0 9px!important}
 .nytm-hero p{color:#d5e3d4;font:12.5px/1.6 Arial,sans-serif;max-width:640px;margin:0}
 .nytm-ledger{border:1px solid #8aa89472;border-radius:10px;padding:16px;background:#d1e6cc17;display:flex;flex-direction:column;gap:4px}
 .nytm-ledger>span{font:700 10px Arial,sans-serif;text-transform:uppercase;letter-spacing:.065em;color:#c9ddc8}
@@ -75,7 +75,7 @@
 .nytm-method p{color:#697b69;font:11.5px/1.7 Arial,sans-serif;margin:10px 0}
 .nytm button:focus-visible,.nytm select:focus-visible,.nytm input:focus-visible,.nytm a:focus-visible,.nytm summary:focus-visible{outline:2px solid #2b7658;outline-offset:2px}
 @media(max-width:820px){.nytm-hero{grid-template-columns:1fr}.nytm-ledger{width:100%;display:grid;grid-template-columns:1fr auto;align-items:center;gap:7px}.nytm-ledger small{grid-column:1/-1}.nytm-comparison-values{grid-template-columns:1fr 1fr}.nytm-comparison-values .nytm-comparison-comment{grid-column:1/-1}}
-@media(max-width:520px){.nytm-hero{padding:18px}.nytm-hero h4{font-size:26px!important}.nytm-controls{padding:12px}.nytm-timeline{padding:12px}.nytm-timeline-heading{flex-direction:column;align-items:stretch}.nytm-timeline-count{text-align:left}.nytm-presentation{padding:12px}.nytm-frame-note{align-items:stretch}.nytm-share{align-self:flex-start}.nytm-comparison{padding:12px}.nytm-comparison-head select{min-width:unset;width:100%}.nytm .nygeo-map{height:310px}}
+@media(max-width:520px){.nytm-hero{padding:18px}.nytm-hero h3{font-size:26px!important}.nytm-controls{padding:12px}.nytm-timeline{padding:12px}.nytm-timeline-heading{flex-direction:column;align-items:stretch}.nytm-timeline-count{text-align:left}.nytm-presentation{padding:12px}.nytm-frame-note{align-items:stretch}.nytm-share{align-self:flex-start}.nytm-comparison{padding:12px}.nytm-comparison-head select{min-width:unset;width:100%}.nytm .nygeo-map{height:310px}}
 @media(prefers-reduced-motion:reduce){.nytm *{transition:none!important;scroll-behavior:auto!important}}
 
 /* Optional uncluttered replay mode is a native link, not a workaround that

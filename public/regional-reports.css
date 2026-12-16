@@ -1,0 +1,88 @@
+.rg-dispatch, .rg-life, .rg-station, .rg-whole {color:#183d35; font:15px/1.5 system-ui,sans-serif}
+.rg-dispatch {margin:14px 0 20px;border-radius:6px;box-shadow:none;scroll-margin-top:10px;background:#fffdf6;border:1px solid #c9cbb8}
+.rg-head,.rg-more,.rg-switch,.rg-head button,.rg-results :is(h3,h4),.rg-row,.rg-station summary{display:flex;align-items:center}
+.rg-head{padding:17px 22px;justify-content:space-between;gap:12px;border-bottom:1px solid #dcdccf;flex-wrap:wrap}
+.rg-caption,.nygeo-summary small{display:block;font:700 11px/1.4 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.09em;color:#586653}
+.rg-head h2,.nygeo-root .nygeo-summary :is(h3,h4),.rg-life h2{margin:3px 0 0!important;letter-spacing:-.025em;font:normal clamp(23px,2.4vw,30px)/1.14 Georgia,serif;color:#143c35}
+.rg-switch{gap:3px;background:#eeeede;padding:3px;border-radius:6px}
+.rg-dispatch button,.rg-life button{color:#1d4b41;font:650 14px/1.3 system-ui,sans-serif;min-height:44px;border:0;cursor:pointer;background:none;padding:8px 14px}
+.rg-switch button{justify-content:center;gap:5px;border-radius:4px}
+.rg-switch button[aria-pressed=true],.rg-more button[aria-pressed=true]{background:#153e34;color:#fff}
+.rg-dispatch button:not([aria-pressed=true]):hover{background:#dbebdf}
+.rg-dispatch a,.rg-life a,.rg-station summary{color:#16483d;text-underline-offset:3px}
+.rg-results{display:grid;grid-template-columns:1fr 1fr;gap:26px;padding:18px 22px 16px;align-items:start}
+.rg-results>section{min-width:0}
+.rg-results :is(h3,h4){font:650 15px/1.5 system-ui,sans-serif;gap:7px;margin:0 0 8px;color:#284c3a}
+.rg-results :is(h3,h4) svg{color:#77501f;flex:none}
+.rg-results p,.rg-whole p,.rg-method p,.rg-station>p{margin:6px 0 10px;color:#536357;font:14px/1.5 system-ui,sans-serif}
+.rg-results ul,.nygeo-evidence ul{padding:0;margin:0;list-style:none}
+.rg-row{padding:9px 0;align-items:baseline;gap:10px;justify-content:space-between;border-top:1px solid #e0dfd4}
+.rg-row strong{display:block;overflow-wrap:anywhere;font:normal 19px/1.25 Georgia,serif;color:#153e35}
+.rg-row strong:first-letter{text-transform:uppercase}
+.rg-row small,.rg-results footer,.rg-results summary,.rg-method,.rg-records{display:block;font:13px/1.55 system-ui,sans-serif;color:#475b50}
+.rg-results footer{margin-top:7px}
+.rg-row time{white-space:nowrap;color:#865021;font:650 13px/1.5 system-ui,sans-serif}
+.rg-dispatch summary,.rg-life summary,.rg-whole summary,.rg-station summary{cursor:pointer;font:650 14px/1.5 system-ui,sans-serif;padding:12px 0}
+.rg-results summary,.rg-method summary{display:list-item;text-decoration:underline;text-underline-offset:3px}
+.rg-more{gap:4px;padding:6px 12px;flex-wrap:wrap;background:#f4f3e9;border-top:1px solid #deded2}
+.rg-more button{border-radius:4px}
+.rg-whole{margin:0 22px;border-top:1px solid #deded2}
+.rg-whole summary{color:#375848}
+.rg-whole .ny-scope,.rg-whole .ny-report-date,.rg-whole .ny-report-phase{color:#475c50}
+.rg-dispatch .rg-return{margin-top:10px;text-decoration:underline}
+.rg-life{padding:22px 0}
+.rg-life .rg-results{padding-inline:0}
+.rg-station{margin-top:18px;border-block:1px solid #a8ae99}
+.rg-station summary{font:normal clamp(19px,2vw,25px)/1.24 Georgia,serif;gap:9px;padding:18px 0}
+.rg-station summary:before{content:"+";font-family:system-ui}
+.rg-station[open] summary:before{content:"−"}
+.rg-station summary span{margin-left:auto;font:650 13px system-ui,sans-serif}
+.rg-station>p{margin-top:-6px}
+.rg-dispatch #field-map{padding:16px 20px 2px}
+.rg-dispatch .nygeo-map-column{align-self:start;background:#f2f5ec}
+.rg-dispatch .nygeo-summary{background:#17463d;padding:14px 16px;color:#fff;border:0}
+.rg-dispatch .nygeo-summary small{color:#f9d891}
+.rg-dispatch .nygeo-summary :is(h3,h4){font-size:23px;color:#fff}
+.rg-dispatch .nygeo-evidence{padding:0;overflow:hidden}
+.rg-dispatch .nygeo-pickers{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:8px;padding:12px 14px 0}
+.rg-dispatch .nygeo-pickers label{display:grid;gap:5px;min-width:0;font:650 12px system-ui;color:#445e4b}
+.rg-dispatch .nygeo-pickers select{min-width:0;max-width:100%;margin:0;font:600 14px system-ui;color:#183f32}
+.rg-dispatch .nygeo-phase,.rg-dispatch .nygeo-empty,.rg-dispatch .nygeo-evidence-footer{margin:8px 14px}
+.rg-dispatch .nygeo-map-caption{font-size:13px}
+.rg-dispatch .nygeo-map-actions button{padding:6px 8px}
+.rg-results.rg-stack{grid-template-columns:1fr;padding:13px 15px;gap:16px}
+.rg-stack .rg-row{padding:6px 0}
+.rg-stack .rg-row strong{font-size:17px}
+.rg-method{border-bottom:1px solid #dadbcc}
+.rg-historical{color:#335043;font:650 14px/1.45 system-ui}
+.nygeo-map .nygeo-marker-wrap{overflow:visible;display:flex;align-items:center;justify-content:center}
+.nygeo-map .nygeo-pin{display:flex;align-items:center;flex:none;width:14px;height:14px;border:2px solid white;background:#15564c;box-shadow:0 0 0 1px #12352c;position:relative;margin:0;color:#14352f}
+.nygeo-map .nygeo-pin b{position:absolute;white-space:nowrap;display:flex;align-items:center;min-height:26px;background:#fffef7;padding:3px 6px;border:1px solid #97ada4;box-shadow:0 1px 4px #24453633;font:650 12px/1 system-ui;border-radius:5px}
+.nygeo-marker-wrap[data-region="detroit"] .nygeo-pin b{transform:translateY(9px)}
+.nygeo-marker-wrap[data-region="lansing"] .nygeo-pin b{transform:translateY(-3px)}
+.nygeo-pin.east b{left:11px}
+.nygeo-pin.west b{right:11px}
+.nygeo-map .nygeo-pin.selected{background:#ffd47d;box-shadow:0 0 0 2px #183f32}
+.nygeo-map .nygeo-pin.selected b{background:#143f36;color:white;border-color:#143f36}
+.nygeo-marker-wrap:is(:focus-visible,:hover) b{outline:3px solid #bb722a}
+@media(max-width:850px){
+ .rg-dispatch .nygeo-map{height:365px}
+ .rg-dispatch .nygeo-map-actions{padding:2px}
+ .rg-dispatch .nygeo-map-caption{padding:6px 9px}
+}
+@media(max-width:680px){
+ .rg-head{padding:13px 14px;gap:11px}
+ .rg-switch{width:100%}
+ .rg-switch button{flex:1;padding:5px 3px}
+ .rg-results{grid-template-columns:1fr;padding:15px;gap:18px}
+ .rg-whole{margin:0 15px}
+ .rg-more{padding:6px;gap:0;justify-content:space-around}
+ .rg-more button{font-size:13px;padding:7px 4px;flex:1}
+ .rg-dispatch #field-map{padding:10px 8px 0}
+ .rg-dispatch .nygeo-map{height:326px}
+ .rg-dispatch .ny-inner{padding:11px 8px}
+ .rg-dispatch .nytm-presentation{padding:0}
+ .rg-dispatch .nygeo-pickers{grid-template-columns:minmax(0,1fr) 107px;padding-inline:10px}
+ .nygeo-map .nygeo-pin b{font-size:11px;padding:3px 4px;min-height:24px}
+ .rg-station summary span{display:none}
+}
