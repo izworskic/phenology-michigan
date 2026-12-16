@@ -11,7 +11,7 @@ import {
   dayOfYear, eventTiming, overlap, normalMeanF, gddSeries, EVENTS, CAT, seasonOf, classify, RIVERS, moonPhase, seasonOffsetDays, seasonOffsetPhrase, turningYear, monthOfDoy,
   MID_MONTH_DOY, MONTH_ABBR, cToF, hatchThresholds, projectOnset, doyToDate, activeIndicators, coOccurring, emergenceForecast, gardenWindow, LAST_FROST_DOY, FIRST_FROST_DOY, huntingForecast, rutClock, fallColor, bayHatch,
 } from "../lib/phenology";
-import { fetchRegional, fetchRivers, fetchGddActual, fetchBirds, fetchAusableStats, fetchForecast, fetchGddHistory, fetchBuoy, fetchAlerts, fetchRiverForecast, fetchAurora, withTimeout } from "../lib/sources";
+import { fetchRegional, fetchRivers, fetchGddActual, fetchBirds, fetchForecast, fetchGddHistory, fetchBuoy, fetchAlerts, fetchRiverForecast, fetchAurora, withTimeout } from "../lib/sources";
 import { readHistory, readAlmanac } from "../lib/history";
 import { readSignals, emptySignals } from "../lib/signals";
 import { skyTonight } from "../lib/sky";
@@ -185,7 +185,7 @@ const SIGNAL_CHECKS = {
   "First hard frost": { kind: "frost" },
 };
 
-export default function Home({ almanac, archivedAlmanac, regional, rivers, gddActual, birds, stats, forecast, gddHistory, history, riverForecast, sky, aurora, springIndex, observations, bay, inat, drought, alerts, doy, season, normToday, dateStr, generatedAt, fieldRead, speciesTrials, naturalYear, geographyEvidence, firstFreeze, firstFreezeFocused, initialArea, initialPeriod }) {
+export default function Home({ almanac, archivedAlmanac, regional, rivers, gddActual, birds, forecast, gddHistory, history, riverForecast, sky, aurora, springIndex, observations, bay, inat, drought, alerts, doy, season, normToday, dateStr, generatedAt, fieldRead, speciesTrials, naturalYear, geographyEvidence, firstFreeze, firstFreezeFocused, initialArea, initialPeriod }) {
   const [area,setArea] = useState(initialArea);
   const [lens,setLens] = useState("now");
   function openReportsMap() {
@@ -248,8 +248,7 @@ export default function Home({ almanac, archivedAlmanac, regional, rivers, gddAc
     // Local rivers: geographic reference independent of any reader's or author's home.
     const sag = rivers.find((r) => r.id === "saginaw") || {};
     if (sag.flow != null) {
-      const sagTxt = sag.flow < 50 ? "running slack, pushed around by the bay's wind and seiche" : `running ${sag.flow} cfs${sag.trend && sag.trend !== "steady" ? `, ${sag.trend}` : ""}`;
-      parts.push(`The Kawkawlin River enters Saginaw Bay along the western shore north of Bay City, and the nearby Saginaw River is ${sagTxt}.`);
+      parts.push(`The Saginaw River gauge recorded ${sag.flow} cfs at ${sag.flowAt.slice(11,16)} UTC. Flow here can reverse, so the sign matters.`);
     }
     // The AuSable, the occasional trip north, only in trout-relevant seasons.
     if ((doy >= 100 && doy <= 195) || (doy >= 255 && doy <= 300)) {
@@ -345,7 +344,7 @@ export default function Home({ almanac, archivedAlmanac, regional, rivers, gddAc
     }
     if (hotIdx != null && hotIdx > 0) { const [hot] = parts.splice(hotIdx, 1); parts.unshift(hot); }
     return parts.join(" ");
-  }, [rivers, stats, gddAnom, actualTotal, gddNow, thresholds, doy, birds, forecast, springIndex, bay, drought, riverForecast]);
+  }, [rivers, gddAnom, actualTotal, gddNow, thresholds, doy, birds, forecast, springIndex, bay, drought, riverForecast]);
 
   const indicators = useMemo(() => activeIndicators(doy).filter((i) => i.state !== "recent"), [doy]);
 
@@ -375,7 +374,7 @@ export default function Home({ almanac, archivedAlmanac, regional, rivers, gddAc
     const chips = [];
     if (river && river.flow != null) {
       const arrow = river.trend === "rising" ? "\u2197" : river.trend === "dropping" ? "\u2198" : "\u2192";
-      chips.push({ k: "river", label: river.name, value: `${river.flow}`, unit: "cfs", sub: river.trend && river.trend !== "steady" ? `${arrow} ${river.trend}` : "steady" });
+      chips.push({ k: "river", label: river.name, value: `${river.flow}`, unit: "cfs", sub: river.trend ? `${arrow} ${river.trend}` : "gauge reading" });
     }
     const wTemp = river && river.temp != null ? Math.round(cToF(river.temp)) : (bay && bay.waterTempF != null ? bay.waterTempF : null);
     if (wTemp != null) chips.push({ k: "water", label: "Water", value: `${wTemp}`, unit: "\u00B0F", sub: river && river.temp != null ? "river" : "the bay" });
@@ -409,10 +408,15 @@ export default function Home({ almanac, archivedAlmanac, regional, rivers, gddAc
   };
 
   // Live instruments, each tagged with the tab it belongs to, so the grid can be split by theme.
+  const gaugeLabel = (gauge, key) => {
+    const date = gauge[key + "At"];
+    const status = gauge[key + "Provisional"] ? "provisional" : "approved";
+    return `USGS ${gauge.site} · ${status} · ${date.slice(0,16).replace("T"," ")} UTC`;
+  };
   const instruments = useMemo(() => {
     const a = [];
-    a.push({ tab: "water", Icon: Droplets, label: `${river ? river.name : "River"} flow`, value: river && river.flow != null ? river.flow : "n/a", unit: "cfs", sub: river && river.flow != null ? `USGS gauge${river.trend && river.trend !== "steady" ? ", " + river.trend : ""}` : "no live reading", live: !!(river && river.flow != null), accent: CAT.water.color });
-    a.push({ tab: "water", Icon: Fish, label: "River water", value: river && river.temp != null ? Math.round(cToF(river.temp)) : "n/a", unit: "deg F", sub: river && river.temp != null ? `${river.name}, USGS` : "no temperature sensor on this gauge", live: !!(river && river.temp != null), accent: CAT.fish.color });
+    a.push({ tab: "water", Icon: Droplets, label: `${river ? river.name : "River"} flow`, value: river && river.flow != null ? river.flow : "n/a", unit: "cfs", sub: river && river.flow != null ? gaugeLabel(river,"flow") + (river.trend ? ` · ${river.trend} vs. 2 days ago` : "") : "no live reading", live: !!(river && river.flow != null), accent: CAT.water.color });
+    a.push({ tab: "water", Icon: Fish, label: "River water", value: river && river.temp != null ? Math.round(cToF(river.temp)) : "n/a", unit: "deg F", sub: river && river.temp != null ? gaugeLabel(river,"temp") : "no recent temperature reading", live: !!(river && river.temp != null), accent: CAT.fish.color });
     a.push({ tab: "water", Icon: Waves, label: "Lake Huron level", value: regional.level != null ? regional.level.toFixed(2) : "n/a", unit: "m IGLD", sub: regional.level != null ? "Saginaw Bay, NOAA" : "reading unavailable", live: regional.level != null, accent: CAT.water.color });
     if (bay && bay.windMph != null) a.push({ tab: "water", Icon: Compass, label: "Saginaw Bay wind", value: bay.windMph, unit: "mph", sub: `${bay.windDirDeg == null ? "" : degToCompass(bay.windDirDeg) + " · "}buoy 45203${bay.waveFt != null ? `, ${bay.waveFt} ft seas` : ""}`, live: true, accent: CAT.water.color });
     if (bay?.waterTempF == null) a.push({ tab:"water", Icon:Waves, label:"Bay water, buoy", value:"n/a", unit:"", sub:"No verified reading from buoy 45203 in the past three hours.", live:false, accent:CAT.fish.color });
@@ -1175,12 +1179,11 @@ export async function getServerSideProps({ res, query }) {
   // from the banked bundle the cron refreshes daily, so the page makes one cheap call for all of them.
   // Every source is timeout-guarded so no single hung upstream can stall the page,
   // and everything runs in one parallel batch so worst-case latency is one timeout, not several.
-  const [regional, rivers, gddActual, birds, stats, forecast, gddHistory, history, almanacRows, buoy, alerts, signals, riverForecast, aurora, fieldRead, speciesTrials, naturalYear, geographyEvidence] = await Promise.all([
+  const [regional, rivers, gddActual, birds, forecast, gddHistory, history, almanacRows, buoy, alerts, signals, riverForecast, aurora, fieldRead, speciesTrials, naturalYear, geographyEvidence] = await Promise.all([
     T(fetchRegional(), { air: { tempF: null, forecast: null }, level: null }),
     T(fetchRivers(), []),
     T(fetchGddActual(), null),
     T(fetchBirds(), []),
-    T(fetchAusableStats(), { medianFlow: null }),
     T(fetchForecast(), { soilF: null, daylightH: null, daylightDeltaMin: null, sunrise: null, sunset: null, lows: [], frost: [], coldest: null, windSpeedMph: null, windDirDeg: null, snowDepthIn: null }),
     T(fetchGddHistory(), null),
     T(readHistory(), []),
@@ -1214,7 +1217,7 @@ export async function getServerSideProps({ res, query }) {
     props: {
       almanac: recentAlmanac,
       archivedAlmanac: recentAlmanac ? null : latestAlmanac,
-      regional, rivers, gddActual, birds, stats, forecast, gddHistory, history, riverForecast, sky, aurora, fieldRead, speciesTrials, naturalYear, geographyEvidence, firstFreeze,
+      regional, rivers, gddActual, birds, forecast, gddHistory, history, riverForecast, sky, aurora, fieldRead, speciesTrials, naturalYear, geographyEvidence, firstFreeze,
       initialArea: validRegion(query?.region),
       initialPeriod: query?.period === "next" || months.includes(query?.period) ? query.period : "now",
       firstFreezeFocused: query?.experience === "first-freeze",
