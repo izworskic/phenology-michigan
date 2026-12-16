@@ -41,3 +41,18 @@ assert.equal(wiAdmission(wiStop,[wiNote],wiNow),wiNote);
 for(const invalid of [{...wiNote,observedAt:"2027-02-26T12:00:00Z"},{...wiNote,observedAt:"2020-05-01T12:00:00Z"},{...wiNote,stage:"invalid"},{...wiNote,sourceUrl:"https://example.net/"},{...wiNote,sourceName:""}])assert.equal(wiAdmission(wiStop,[invalid],wiNow),null);
 assert.match(wiSource,/const latestSources=WISCONSIN\.destinations\.map\(stop=>verifiedObservation\(stop,observations,now\)\)\.filter\(Boolean\)/);
 assert.match(wiSource,/catch\{setObservations\(\[\]\);setCheckedAt\(null\);\}/);
+
+import {dayOfYear, eventTiming, calendarIndex, overlap} from '../lib/phenology.js';
+assert.equal(dayOfYear(new Date("2027-01-01T04:59:59Z")),365);
+assert.equal(dayOfYear(new Date("2027-01-01T05:00:00Z")),1);
+assert.equal(dayOfYear(new Date("2028-03-01T12:00:00Z")),60);
+assert.equal(calendarIndex("2028-12-31"),365);
+assert.equal(calendarIndex("2028-02-29"),59);
+assert.equal(eventTiming({s:335,p:354,e:375},11).since,1);
+assert.equal(eventTiming({s:305,p:333,e:365},365).active,true);
+assert.equal(overlap({s:335,p:354,e:375},{s:1,p:2,e:10}),true);
+assert.equal(overlap({s:335,p:354,e:375},{s:11,p:20,e:40}),false);
+assert.ok(classify(359).imminent.some(e=>e.s===1));
+assert.ok(classify(1).active.some(e=>e.s===335));
+assert.ok(classify(11).recent.some(e=>e.e===375));
+console.log('PASS Michigan date rollover, annual windows and December-to-January handoff');

@@ -1,5 +1,5 @@
 import { fetchRegional, fetchRivers, fetchGddActual, fetchBirds, fetchForecast } from "../../lib/sources";
-import { dayOfYear, gddSeries, seasonOf, cToF, moonPhase, EVENTS, seasonOffsetDays, seasonOffsetPhrase } from "../../lib/phenology";
+import { dayOfYear, gddSeries, seasonOf, cToF, moonPhase, classify, seasonOffsetDays, seasonOffsetPhrase } from "../../lib/phenology";
 import { appendSnapshot, historyConfigured, appendAlmanac, readHistory, readAlmanac } from "../../lib/history";
 import { writeAlmanac, snapshotNote } from "../../lib/almanac";
 import { gatherSignals, writeSignals, signalsConfigured } from "../../lib/signals";
@@ -21,8 +21,7 @@ export default async function handler(req, res) {
     if(existing)return res.status(200).json({ok:true,date,mode:existing.mode||"legacy",skipped:"already-published"});
     const snap=(await readHistory()).find(x=>x.date===date);
     if(!snap||!Number.isInteger(snap.doy))return res.status(502).json({ok:false,date,error:"current banked snapshot unavailable"});
-    const active=EVENTS.filter(e=>snap.doy>=e.s&&snap.doy<=e.e);
-    const soon=EVENTS.filter(e=>e.s>snap.doy&&e.s<=snap.doy+21);
+    const {active,imminent:soon}=classify(snap.doy);
     const note=snapshotNote(snap,active,soon);
     if(!note.ok)return res.status(502).json({ok:false,date,error:"insufficient banked evidence"});
     const a=await appendAlmanac({date,doy:snap.doy,text:note.text,words:note.words,mode:note.mode});
@@ -75,8 +74,7 @@ export default async function handler(req, res) {
 
       // The written entry for the day, banked beside the numbers. A failure here is logged but
       // is NOT fatal: the readings are the record, the note is the reading of it.
-      const inWindow = EVENTS.filter((e) => doy >= e.s && doy <= e.e);
-      const soonEvents = EVENTS.filter((e) => e.s > doy && e.s <= doy + 21);
+      const {active:inWindow,imminent:soonEvents} = classify(doy);
       const offDays = seasonOffsetDays(snap.gdd, snap.doy);
       const note = r.ok ? await writeAlmanac(snap, inWindow, soonEvents, seasonOffsetPhrase(offDays)) : {ok:false,reason:"snapshot write failed"};
       if (note.ok) {

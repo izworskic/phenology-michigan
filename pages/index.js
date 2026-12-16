@@ -1,11 +1,11 @@
 import { bayEvidence, sevenDayFrostClear } from "../lib/bay-evidence.mjs";
 import Head from "next/head";
-import { civilDateLabel, michiganCivilDay } from "../lib/civil-date.mjs";
+import { civilDateLabel } from "../lib/civil-date.mjs";
 import { useState, useEffect, useMemo } from "react";
 import { LineChart, Line, XAxis, YAxis, ReferenceLine, ResponsiveContainer, Tooltip } from "recharts";
 import { Bird, Fish, Flower2, Waves, Thermometer, Sprout, Egg, TreePine, Feather, Compass, Droplets, X, Sunrise, Snowflake, Sparkles, Link2, BarChart3, ArrowRight, Target, Check, Clock, Leaf, ChevronRight } from "lucide-react";
 import {
-  dayOfYear, normalMeanF, gddSeries, EVENTS, CAT, seasonOf, classify, RIVERS, moonPhase, seasonOffsetDays, seasonOffsetPhrase, turningYear, monthOfDoy,
+  dayOfYear, eventTiming, overlap, normalMeanF, gddSeries, EVENTS, CAT, seasonOf, classify, RIVERS, moonPhase, seasonOffsetDays, seasonOffsetPhrase, turningYear, monthOfDoy,
   MID_MONTH_DOY, MONTH_ABBR, cToF, hatchThresholds, projectOnset, doyToDate, activeIndicators, coOccurring, emergenceForecast, gardenWindow, LAST_FROST_DOY, FIRST_FROST_DOY, huntingForecast, rutClock, fallColor, bayHatch,
 } from "../lib/phenology";
 import { fetchRegional, fetchRivers, fetchGddActual, fetchBirds, fetchAusableStats, fetchForecast, fetchGddHistory, fetchBuoy, fetchAlerts, fetchRiverForecast, fetchAurora, withTimeout } from "../lib/sources";
@@ -103,7 +103,7 @@ function Instrument({ Icon, label, value, unit, sub, live, accent }) {
 
 function EventRow({ ev, doy, state, onSelect }) {
   const C = CAT[ev.cat]; const Icon = CAT_ICON[ev.cat];
-  const tag = state === "active" ? "usual window" : state === "imminent" ? `${ev.s - doy} d to usual reference` : `reference ${doy - ev.p} d ago`;
+  const tag = state === "active" ? "usual window" : state === "imminent" ? `~${eventTiming(ev,doy).until} d to usual window` : `window ended ~${eventTiming(ev,doy).since} d ago`;
   const tagColor = state === "active" ? "#5a8a4a" : state === "imminent" ? "#b08828" : "#a89c83";
   return (
     <div onClick={onSelect ? () => onSelect(ev) : undefined} style={{ display: "flex", alignItems: "flex-start", gap: 10, padding: "9px 0", borderBottom: "1px solid #ece4d2", cursor: onSelect ? "pointer" : "default" }}>
@@ -119,8 +119,8 @@ function EventRow({ ev, doy, state, onSelect }) {
 function EventPopout({ ev, doy, actualTotal, thresholds, season, onClose }) {
   if (!ev) return null;
   const C = CAT[ev.cat]; const Icon = CAT_ICON[ev.cat];
-  const within = ev.e > 365 ? (doy >= ev.s || doy <= ev.e % 365) : (doy >= ev.s && doy <= ev.e);
-  const status = within ? "Inside the usual calendar window, not locally confirmed" : ev.s - doy > 0 ? `Usual window begins in about ${ev.s - doy} days` : `Usual window ended about ${doy - ev.e} days ago`;
+  const {active:within, until, since} = eventTiming(ev,doy);
+  const status = within ? "Inside the usual calendar window, not locally confirmed" : until <= since ? `Usual window begins in about ${until} days` : `Usual window ended about ${since} days ago`;
   let projLine = null;
   if (ev.cat === "hatch" && actualTotal != null) {
     const thr = thresholds[ev.name];
@@ -178,7 +178,6 @@ const SIGNAL_CHECKS = {
   "Flowering dogwood bloom": { kind: "soil", min: 60 },
   "Walleye spring spawn": { kind: "water", min: 42, max: 52 },
   "Brook and brown trout spawn": { kind: "water", max: 49 },
-  "Fireflies emerge": { kind: "water", min: 62 },
   "Walleye summer lows": { kind: "water", min: 70 },
   "First hard frost": { kind: "frost" },
 };
@@ -274,7 +273,7 @@ export default function Home({ almanac, archivedAlmanac, regional, rivers, gddAc
     }
     // Spring index leaf-out, shown only while it is still seasonally fresh (late winter into early summer)
     if (springIndex && springIndex.leafDoy != null && doy <= 165) {
-      const ld = doyToDate(springIndex.leafDoy).toLocaleDateString("en-US", { month: "long", day: "numeric" });
+      const ld = new Date(Date.UTC(Number(firstFreeze.asOf.slice(0,4)),0,springIndex.leafDoy)).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone:"UTC" });
       const anomTxt = springIndex.leafAnom == null ? "with no comparison available" : Math.abs(springIndex.leafAnom) < 1 ? "right on the long-term normal" : springIndex.leafAnom < 0 ? `${Math.abs(Math.round(springIndex.leafAnom))} days ahead of the normal` : `${Math.round(springIndex.leafAnom)} days behind the normal`;
       parts.push(`The national spring index put first leaf-out near ${ld} this year, ${anomTxt}.`);
     }
@@ -472,13 +471,16 @@ export default function Home({ almanac, archivedAlmanac, regional, rivers, gddAc
   // Null means no measurable environmental reading is available.
   const liveCheck = useMemo(() => {
     const soilF = forecast?.soilF ?? null;
-    const waterF = bay && bay.waterTempF != null ? bay.waterTempF : (river && river.temp != null ? Math.round(cToF(river.temp)) : null);
+    const riverF = river?.temp != null ? Math.round(cToF(river.temp)) : null;
     const frostN = forecast?.frost?.length || 0;
     return (name) => {
       const c = SIGNAL_CHECKS[name];
       if (!c) return null;
       if (c.kind === "soil") { if (soilF == null) return null; return { ok: soilF >= c.min, label: `soil ${soilF}\u00B0F`, want: `the cue is ${c.min}\u00B0F` }; }
-      if (c.kind === "water") { if (waterF == null) return null; const ok = (c.min == null || waterF >= c.min) && (c.max == null || waterF <= c.max); const want = c.min != null && c.max != null ? `the window is ${c.min} to ${c.max}\u00B0F` : c.max != null ? `the cue is ${c.max}\u00B0F or cooler` : `the cue is ${c.min}\u00B0F or warmer`; return { ok, label: `water ${waterF}\u00B0F`, want }; }
+      if (c.kind === "water") {
+        const trout = name === "Brook and brown trout spawn";
+        const waterF = trout ? (river?.id === "saginaw" ? null : riverF) : bay?.waterTempF;
+        if (waterF == null) return null; const ok = (c.min == null || waterF >= c.min) && (c.max == null || waterF <= c.max); const want = c.min != null && c.max != null ? `the window is ${c.min} to ${c.max}\u00B0F` : c.max != null ? `the cue is ${c.max}\u00B0F or cooler` : `the cue is ${c.min}\u00B0F or warmer`; return { ok, label: `${trout ? river.name : "Saginaw Bay"} water ${waterF}\u00B0F`, want }; }
       if (c.kind === "frost") { if (!frostN && !sevenDayFrostClear(forecast)) return null; return { ok: frostN > 0, label: frostN > 0 ? "frost in the 7-day outlook" : "no frost in the 7-day outlook", want: "" }; }
       return null;
     };
@@ -489,13 +491,10 @@ export default function Home({ almanac, archivedAlmanac, regional, rivers, gddAc
 
   // Detect correlations: events from two different active groups whose windows genuinely overlap right now
   const correlations = useMemo(() => {
-    const inWindow = (e) => {
-      const eMod = e.e % 365;
-      return e.e > 365 ? (doy >= e.s || doy <= eMod) : (doy >= e.s && doy <= e.e);
-    };
-    const soon = (e) => e.s - doy > 0 && e.s - doy <= 21;
-    const live = EVENTS.filter((e) => (inWindow(e) || soon(e)) && eventMatches(e, activeTags));
-    const overlaps = (a, b) => !(Math.min(a.e, 365) < b.s || Math.min(b.e, 365) < a.s);
+    const live = EVENTS.filter(e => {
+      const timing=eventTiming(e,doy);
+      return (timing.active || timing.until <= 21) && eventMatches(e, activeTags);
+    });
     // find the closest-peaking cross-group, cross-category pair
     let best = null, bestGap = Infinity;
     for (const a of live) {
@@ -505,8 +504,8 @@ export default function Home({ almanac, archivedAlmanac, regional, rivers, gddAc
         if (a.cat === b.cat) continue;
         const gb = eventGroups(b).filter((g) => activeTags.includes(g));
         const differentGroups = ga.some((g) => !gb.includes(g)) || gb.some((g) => !ga.includes(g));
-        if (ga.length && gb.length && differentGroups && overlaps(a, b)) {
-          const gap = Math.abs((a.p % 365) - (b.p % 365));
+        if (ga.length && gb.length && differentGroups && overlap(a, b)) {
+          const gap = eventTiming(a,b.p).peakDistance;
           if (gap < bestGap) { bestGap = gap; best = [a, b]; }
         }
       }
@@ -518,7 +517,7 @@ export default function Home({ almanac, archivedAlmanac, regional, rivers, gddAc
 
   // banked daily record
   const auNow = rivers.find((r) => r.id === "ausable") || {};
-  const lyKey = (() => { const d = doyToDate(doy); return `${d.getFullYear() - 1}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; })();
+  const lyKey = String(Number(firstFreeze.asOf.slice(0,4))-1)+firstFreeze.asOf.slice(4);
   const lastYear = history.find((h) => h.date === lyKey) || null;
   const prettyDate = (s) => (s ? civilDateLabel(s, { month: "long", day: "numeric", year: "numeric" }) : "");
   const bankTrend = useMemo(() => history.filter((h) => h.gdd != null).slice(-60).map((h) => ({ doy: h.doy, gdd: h.gdd })), [history]);
@@ -1154,7 +1153,7 @@ export default function Home({ almanac, archivedAlmanac, regional, rivers, gddAc
 export async function getServerSideProps({ res, query }) {
   res.setHeader("Cache-Control", "s-maxage=600, stale-while-revalidate=1800");
   const now = new Date();
-  const doy = michiganCivilDay(now);
+  const doy = dayOfYear(now);
   const T = (p, fb) => withTimeout(p, 8000, fb);
   // Live sources change through the day and are fetched every load. Daily-cadence signals
   // (spring index, observations, iNaturalist, drought, ice, lake-surface temp) are read once

@@ -85,6 +85,15 @@ class DispatchTests(unittest.TestCase):
         self.assertEqual(jan["reports"], [])
         self.assertNotIn("spring index", json.dumps(jan["reports"]).lower())
 
+    def test_stable_dates_and_actual_wait_across_leap_year(self):
+        for day, wait in [(dt.date(2027,12,31),61), (dt.date(2028,2,28),2), (dt.date(2028,2,29),1)]:
+            out = M.build(self.catalog, {}, self.trials, day)
+            self.assertEqual(next(x for x in out["upcoming"] if x["id"] == "salamanders")["daysUntilStart"], wait)
+        for year in (2027, 2028):
+            first = M.build(self.catalog, {}, self.trials, dt.date(year,3,1))
+            self.assertIn("salamanders", [x["id"] for x in first["active"]])
+            self.assertEqual(M.window_day(dt.date(year,12,31)), 365)
+
     def test_species_coverage_and_unavailable_region_history(self):
         out = M.build(self.catalog, self.signals, self.trials, dt.date(2026, 11, 3))
         by = {region["id"]: region for region in out["historicalRegions"]}
