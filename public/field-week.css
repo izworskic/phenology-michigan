@@ -417,3 +417,22 @@
     600 13px/1.5 system-ui,
     sans-serif;
 }
+
+.al-weekly .al-crop { aspect-ratio: 1.5; }
+.al-weekly .al-crop img { inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.al-weekly figcaption span {
+  display: block;
+  margin-top: 4px;
+  color: #415343;
+  font: 500 12px/1.45 system-ui,sans-serif;
+}
+.fw button.al-switch {
+  display: block;
+  color: #235347;
+  font: 600 14px/1.4 system-ui,sans-serif;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  padding: 8px 0 0;
+  min-height: 44px;
+}

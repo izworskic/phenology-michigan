@@ -1,3 +1,4 @@
+import { weeklyIllustration } from "../lib/field-illustrations.mjs";
 import AlmanacLink from "../components/AlmanacLink";
 import FieldWeek from "../components/FieldWeek";
 import { FieldSelection } from "../components/FieldSelection";
@@ -202,11 +203,19 @@ export default function Home({ almanac, archivedAlmanac, regional, rivers, gddAc
     sample,
     window:geographyEvidence?.status==="current" ? shortDate(geographyEvidence.windowStart)+" – "+shortDate(geographyEvidence.windowEnd) : null,
   };
+  const [seasonal,setSeasonal]=useState(null);
+  const [missingDrawing,setMissingDrawing]=useState(null);
+  const match=period==="now"?weeklyIllustration(area,firstFreeze.asOf,reports):null;
+  const weekly=match?.src===missingDrawing?null:match;
+  // A shorter notebook exercise is optional. A full essay can open the guide.
+  const feature=(seasonal ?? !weekly?.closer)?null:weekly;
   function chooseArea(id){
+    setSeasonal(null);
     setArea(validRegion(id));
     if(lens!=="map")setLens("now");
   }
   function choosePeriod(next){
+    setSeasonal(null);
     setPeriod(next);
     setLens("now");
   }
@@ -661,9 +670,10 @@ export default function Home({ almanac, archivedAlmanac, regional, rivers, gddAc
           </div>
         )}
 
-        <FieldSelection.Provider value={{area,setArea:chooseArea,lens,setLens,reports}}>
+        <FieldSelection.Provider value={{area,setArea:chooseArea,lens,setLens,reports,feature}}>
           <FieldWeek today={firstFreeze.asOf} region={area} onRegion={chooseArea}
-            period={period} setPeriod={choosePeriod} />
+            period={period} setPeriod={choosePeriod} weekly={weekly}
+            onToggle={()=>setSeasonal(Boolean(feature))} onMissing={setMissingDrawing} />
           {period==="now" && <NaturalYearDispatch read={naturalYear} geography={geographyEvidence} />}
         </FieldSelection.Provider>
 

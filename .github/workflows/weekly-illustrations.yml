@@ -1,0 +1,137 @@
+name: Weekly almanac illustration
+on:
+  schedule:
+    # Monday afternoon in Michigan, after regional collection.
+    - cron: '27 18 * * 1'
+  workflow_dispatch: {}
+  pull_request:
+    paths:
+      - '.github/workflows/weekly-illustrations.yml'
+      - 'data/field-illustrations/**'
+      - 'public/almanac/**'
+      - 'lib/field-illustrations.mjs'
+      - 'scripts/*illustrations.mjs'
+      - 'scripts/draw-almanac.mjs'
+      - 'scripts/field-drawing-notes.mjs'
+permissions:
+  contents: read
+concurrency:
+  group: almanac-illustration-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check the library and test the worker offline
+        run: node scripts/check-field-illustrations.mjs
+  edition:
+    needs: validate
+    if: >-
+      github.repository == 'izworskic/phenology-michigan' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    permissions:
+      contents: write
+      pull-requests: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Find one unillustrated subject in the last seven Michigan dates
+        id: plan
+        run: |
+          set -euo pipefail
+          node scripts/weekly-illustrations.mjs plan > "$RUNNER_TEMP/brief.json"
+          node - "$RUNNER_TEMP/brief.json" <<'NODE'
+          const fs = require("node:fs");
+          const q = JSON.parse(fs.readFileSync(process.argv[2]));
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,
+            "Week " + q.week + " · " + q.reason + " · " + q.unavailable.length + " counties unavailable\n");
+          if(q.selected){
+            if(!Number.isInteger(q.week) || !/^[a-z][a-z0-9-]{1,79}$/.test(q.selected.id)) throw Error("Invalid plan");
+            fs.appendFileSync(process.env.GITHUB_OUTPUT,"week="+q.week+"\nid="+q.selected.id+"\n");
+          }
+          NODE
+      - name: Check the encoder and the repository secret
+        if: steps.plan.outputs.id != ''
+        env:
+          KEY_PRESENT: ${{ secrets.ALMANAC_OPENAI_API_KEY != '' }}
+        run: |
+          set -euo pipefail
+          if [ "$KEY_PRESENT" != true ]; then
+            echo "::error::ALMANAC_OPENAI_API_KEY is missing. No request made."
+            exit 1
+          fi
+          if ! command -v convert >/dev/null; then
+            sudo apt-get update -qq && sudo apt-get install -y imagemagick
+          fi
+          node scripts/check-field-illustrations.mjs
+      - name: Reserve one request for this Michigan week
+        id: reserve
+        if: steps.plan.outputs.id != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WEEK: ${{ steps.plan.outputs.week }}
+        run: |
+          set -euo pipefail
+          repo="repos/$GITHUB_REPOSITORY"
+          tag="tags/almanac-request-$WEEK"
+          current=$(gh api "$repo/git/ref/heads/main" --jq .object.sha)
+          test "$current" = "$GITHUB_SHA" || { echo "Main moved. Run on current main." >&2; exit 1; }
+          existing=$(gh api "$repo/git/matching-refs/$tag" --jq 'length')
+          pending=$(gh api --paginate "$repo/pulls?state=open&base=main&per_page=100" --jq '.[] | select(.head.ref | startswith("illustrations/week-")) | .number')
+          if [ "$existing" != 0 ] || [ -n "$pending" ]; then
+            echo "An attempt or an open illustration review already exists. No API call." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          # A second run cannot create the same ref, even if a previous runner died.
+          gh api --method POST "$repo/git/refs" -f ref="refs/$tag" -f sha="$GITHUB_SHA" --silent
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+      - name: Draw one watercolor using the Images API
+        if: steps.reserve.outputs.ready == 'true'
+        env:
+          OPENAI_API_KEY: ${{ secrets.ALMANAC_OPENAI_API_KEY }}
+          RESERVED_WEEK: ${{ steps.plan.outputs.week }}
+        run: node scripts/draw-almanac.mjs --generate
+      - name: Preserve the two files for recovery
+        if: steps.reserve.outputs.ready == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: field-drawing-${{ steps.plan.outputs.week }}
+          path: |
+            data/field-illustrations/library.json
+            public/almanac/field/${{ steps.plan.outputs.id }}.webp
+          if-no-files-found: error
+          retention-days: 30
+      - name: Open the illustration for editorial review
+        if: steps.reserve.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WEEK: ${{ steps.plan.outputs.week }}
+          SUBJECT: ${{ steps.plan.outputs.id }}
+        run: |
+          set -euo pipefail
+          node scripts/weekly-illustrations.mjs check
+          branch="illustrations/week-$WEEK"
+          git add -- data/field-illustrations/library.json "public/almanac/field/$SUBJECT.webp"
+          test "$(git diff --cached --name-only | wc -l)" -eq 2
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Illustrate $SUBJECT for the Michigan almanac"
+          gh auth setup-git
+          git push origin "HEAD:refs/heads/$branch"
+          echo "[Inspect the drawing and open a review]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$branch?expand=1)" >> "$GITHUB_STEP_SUMMARY"
+          gh pr create --base main --head "$branch" --title "Almanac watercolor · $SUBJECT" \
+            --body "One AI illustration from a dated regional report. Check anatomy, setting, alt text and prose before publishing. Run the regular browser and data checks. Publication requires owner approval." >> "$GITHUB_STEP_SUMMARY" || {
+              echo "::warning::Branch saved. Use the comparison link in the summary to open a pull request."
+            }

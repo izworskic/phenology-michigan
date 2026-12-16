@@ -1,0 +1,26 @@
+[
+  {
+    "subject": "Black-capped Chickadee",
+    "region": "houghton",
+    "months": [
+      12,
+      1,
+      2
+    ],
+    "phase": "county-birds",
+    "origin": {
+      "source": "eBird",
+      "observed": "2026-12-15",
+      "added": "2026-12-16",
+      "model": "gpt-image-2.6-flare"
+    },
+    "alt": "A black-capped chickadee holds a striped seed in one raised foot on a lichen-covered twig. Watercolor.",
+    "title": "A table for one seed",
+    "paragraphs": [
+      "The chickadee that leaves with one seed seems in a hurry. The same bird, once settled on a twig, can take a great deal of trouble over its lunch.",
+      "Watch its feet. Does it choose the same little workbench a second time?"
+    ],
+    "closer": "A feeder tells only half the story.",
+    "revisit": "Try looking for the empty hulls underneath an often-used twig."
+  }
+]

@@ -38,7 +38,7 @@ export default function MichiganPhenophaseMap({data,historical=false,region,onRe
  const shared=useContext(FieldSelection);
  const selected=isHistorical?region:shared.area;
  const setSelected=isHistorical?onRegion:shared.setArea;
- const essay=!isHistorical && essayFor(selected,Number(shared.reports.today.slice(5,7)));
+ const essay=!isHistorical && (shared.feature || essayFor(selected,Number(shared.reports.today.slice(5,7))));
  const active=regions.find(r=>r.id===selected)||regions[0];
  const phases=useMemo(()=>((active?.phases)||[]).filter(p=>phaseFilter==='all'||p.group===phaseFilter),[active,phaseFilter]);
  const archiveStale=!isHistorical&&data?.status==='stale';

@@ -31,7 +31,7 @@ export function useRegionalBirds(id,today,bayBirds,initial,enabled=true){
       .finally(()=>clearTimeout(timeout));
     return ()=>{active=false; clearTimeout(timeout); controller.abort()};
   },[id,today,bay,seed,retryCount,enabled]);
-  const sample=bay ? {state:"ready",birds:bayBirds,notable:true} : seed ? initial :
+  const sample=bay ? {state:"ready",birds:bayBirds,notable:true,asOf:today} : seed ? initial :
     current?.id===id ? current : {state:"loading",birds:[]};
   return {...area,...sample,reload:()=>{setCurrent(null);retry(n=>n+1)}};
 }

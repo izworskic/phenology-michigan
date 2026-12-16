@@ -1,9 +1,9 @@
 import { useFieldImage } from "./useFieldImage";
-import React, { useContext } from "react";
+import React, { useContext, useEffect } from "react";
 import { FieldSelection } from "./FieldSelection";
 import { essayFor } from "../lib/almanac.mjs";
 import { fromGuide } from "../lib/almanac-route.mjs";
-import { fieldWindow, routeFor, regions, months } from "../lib/field-week.mjs";
+import { fieldWindow, routeFor, regions, months, shortDate } from "../lib/field-week.mjs";
 import catalog from "../data/natural-year-connections.json";
 
 // Keep the stories and the dated calendar separate. A winter essay can be
@@ -46,6 +46,22 @@ function destination(essay, area, period) {
   return fromGuide(routeFor(watch, area).href + call, area, period);
 }
 
+function FieldDrawing({essay,reports,onMissing}){
+  const {ref,unavailable,onError}=useFieldImage(essay.src);
+  useEffect(()=>{
+    if(unavailable)onMissing(essay.src);
+  },[unavailable,onMissing,essay.src]);
+  const {day,source}=essay.record;
+  return <figure className="al-plate al-weekly">
+    <span className="al-crop">
+      <img ref={ref} onError={onError} width="1536" height="1024" src={essay.src} alt={essay.alt}/>
+    </span>
+    <figcaption>Field illustration · {essay.subject}
+      <span>{source} report · {source==="eBird"?reports.sample.county:reports.place} · <time dateTime={day}>{shortDate(day)}</time></span>
+    </figcaption>
+  </figure>
+}
+
 function Plate({ essay }) {
   const src = "/almanac/" + essay.season.toLowerCase() + ".webp";
   const { ref, unavailable: failed, onError } = useFieldImage(src);
@@ -76,10 +92,12 @@ export default function FieldWeek({
   onRegion,
   period,
   setPeriod,
+  weekly, onToggle, onMissing,
 }) {
   const { label, watches, month } = fieldWindow(today, period);
-  const { setLens } = useContext(FieldSelection);
-  const essay = essayFor(region, month);
+  const { setLens, reports, feature } = useContext(FieldSelection);
+  const original = essayFor(region, month);
+  const essay = feature || original;
   const href = destination(essay, region, period);
   const planning = period !== "now";
   const place = regions.find((r) => r.id === region).name;
@@ -124,13 +142,13 @@ export default function FieldWeek({
         </div>
         <noscript>
           <style>
-            {".rg-switch,.rg-more,.fw-return button{display:none!important}"}
+            {".al-switch,.rg-switch,.rg-more,.fw-return button{display:none!important}"}
           </style>
           <button type="submit">Show field guide →</button>
         </noscript>
       </form>
       <div role="status" className="fw-sr">
-        {place}, {label}. {essay.title}.{" "}
+        {place}, {feature ? shortDate(feature.record.day) : label}. {essay.title}.{" "}
         {planning ? "Usual season" : "Reports below"}.
       </div>
       {planning && (
@@ -157,17 +175,17 @@ export default function FieldWeek({
         aria-labelledby="al-title"
       >
         <div className="al-spread">
-          <Plate essay={essay} />
+          {feature ? <FieldDrawing essay={essay} reports={reports} onMissing={onMissing}/> : <Plate essay={essay} />}
           <div className="al-copy">
             <div className="al-eyebrow">
-              {essay.season} · {label}
+              {feature ? original.season+" · From the field" : essay.season+" · "+label}
             </div>
             <h2 id="al-title">{essay.title}</h2>
             {essay.paragraphs.map((line) => (
               <p key={line}>{line}</p>
             ))}
             <p className="al-last">
-              {period === "next" && !leaves ? essay.revisit : essay.closer}
+              {period === "next" && !leaves ? essay.revisit : (essay.closer || essay.revisit)}
             </p>
             {leaves ? (
               <details className="al-leaf">
@@ -193,6 +211,9 @@ export default function FieldWeek({
                 <span aria-hidden="true">→</span>
               </a>
             )}
+            {weekly && <button type="button" className="al-switch" onClick={onToggle} aria-controls="al-title">
+              {feature?"Read the "+original.season.toLowerCase()+" essay":"This week’s drawing · "+weekly.subject}
+            </button>}
           </div>
         </div>
         {other.length > 0 && (
