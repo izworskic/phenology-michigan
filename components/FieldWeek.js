@@ -231,7 +231,7 @@ export default function FieldWeek({
           <h2>{cues[watch.id][0]}</h2>
           <p>{cues[watch.id][1]}</p>
           <small>
-            {place} · {scope} · {planning ? "Calendar only" : "Seasonal cue"}
+            {scope === "Regional guide" ? place : scope} · {planning ? "Calendar only" : "Seasonal cue"}
           </small>
           <a className="fw-cta" href={href}>
             {action} <span aria-hidden="true">→</span>

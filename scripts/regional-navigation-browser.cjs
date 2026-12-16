@@ -76,6 +76,17 @@ async function check(browser,width){
   await map.selectOption("lansing");
   await body.getByRole("button",{name:"Try again"}).click();
   await checkBird("lansing");
+  // Rapid taps on different named labels must not trigger a map double-tap zoom.
+  for(const [name,id] of [["Detroit","detroit"],["Kalamazoo","kalamazoo"],
+    ["Grand Rapids","grand-rapids"],["Lansing","lansing"],["Bay City","saginaw-bay"],
+    ["Traverse City","traverse-city"],["Gaylord","gaylord"],["Marquette","marquette"],["Keweenaw","houghton"]]){
+    await selectPin(name);
+    assert.equal(await guide.inputValue(),id);
+    assert.equal(await map.inputValue(),id);
+    assert.equal(await page.locator(".nygeo-pin.selected b").innerText(),name);
+  }
+  await page.locator('.nygeo-marker-wrap[data-region="lansing"]').press("Enter");
+  await checkBird("lansing");
   await btn("Time Machine").click();
   await page.locator(".nytm .nygeo-pin").first().waitFor();
   assert.equal(await chart.inputValue(),"lansing");

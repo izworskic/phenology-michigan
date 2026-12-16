@@ -10,7 +10,7 @@ import {regions as centers} from "../lib/field-week.mjs";
 const CARTO='cb1_2y8f_1_1ee5e3a872c91d0ebf5d7b88';
 const ATTR='&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener noreferrer">CARTO</a>';
 const BOUNDS=[[41.68,-90.5],[48.26,-82.12]];
-const FILTERS=[['all','All reports'],['plants','Plants'],['insects','Insects'],['birds','Birds']];
+const FILTERS=[['all','All'],['plants','Plants'],['insects','Insects'],['birds','Birds']];
 const ICONS={plants:Flower2,insects:Bug,birds:Bird};
 const dateLabel=x=>x?new Date(x+'T12:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric'}):'Date unavailable';
 // City labels point at the same nine broad reference areas, never a site or count.
@@ -52,7 +52,9 @@ export default function MichiganPhenophaseMap({data,historical=false,region,onRe
  useEffect(()=>{
   if(!ready||!window.L||!node.current||leaflet.current||!regions.length)return;
   node.current.style.backgroundColor='#f0eddf';
-  const L=window.L,m=L.map(node.current,{zoomControl:false,scrollWheelZoom:false,minZoom:5,maxZoom:11,zoomSnap:.25,tap:false});
+  // Two quick taps on different places can count as a double tap on touchscreens.
+  // Keep the nine choices in place. Pinch and the explicit zoom controls still work.
+  const L=window.L,m=L.map(node.current,{zoomControl:false,doubleClickZoom:false,scrollWheelZoom:false,minZoom:5,maxZoom:11,zoomSnap:.25,tap:false});
   leaflet.current=m;
   L.control.zoom({position:'topright'}).addTo(m);
   m.fitBounds(BOUNDS,{padding:[18,18],animate:false});
@@ -76,7 +78,7 @@ export default function MichiganPhenophaseMap({data,historical=false,region,onRe
    element.setAttribute("aria-label",r.name.includes(labels[r.id]) ? r.name : labels[r.id]+" · "+r.name);
    element.dataset.region=r.id;
    element.addEventListener("keydown",event=>{
-     if(event.key===" "){event.preventDefault();selection.current(r.id);}
+     if(event.key===" "||event.key==="Enter"){event.preventDefault();selection.current(r.id);}
    });
    points.current.set(r.id,marker);
   });
@@ -108,6 +110,12 @@ export default function MichiganPhenophaseMap({data,historical=false,region,onRe
    el.querySelector(".nygeo-pin")?.classList.toggle("selected",chosen);
    el.setAttribute("aria-pressed",String(chosen));
    mark.setZIndexOffset(chosen?400:0);
+   // A dropdown can choose a place outside a manually zoomed or panned map.
+   if(chosen && leaflet.current){
+     const box=node.current.getBoundingClientRect(),label=el.querySelector("b")?.getBoundingClientRect();
+     if(label && (label.left<box.left || label.right>box.right || label.top<box.top || label.bottom>box.bottom))
+       leaflet.current.panTo(mark.getLatLng(),{animate:false});
+   }
   });
  },[ready,selected,regions,valid]);
  return <div className="nygeo-root">
