@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
   fieldWindow,
-  fieldReports,
   routeFor,
   months,
   regions,
@@ -148,14 +147,11 @@ const focus = [
 ];
 export default function FieldWeek({
   today,
-  geography,
-  countyBirds,
   region,
   onRegion,
-  openMap,
-  initialPeriod = "now",
+  period,
+  setPeriod,
 }) {
-  const [period, setPeriod] = useState(initialPeriod);
   const [subject, setSubject] = useState("");
   const { label, watches } = fieldWindow(today, period);
   const target =
@@ -170,7 +166,6 @@ export default function FieldWeek({
     watches.find((e) => e.id === "lake-smoke") ||
     watches[0];
   const { href, action, scope } = routeFor(watch, region);
-  const { rows, note } = fieldReports(geography, countyBirds, region, today);
   const planning = period !== "now";
   const place = regions.find((r) => r.id === region).name;
   function changePeriod(value) {
@@ -216,7 +211,7 @@ export default function FieldWeek({
         </div>
         <noscript>
           <style>
-            {".fw-choices,.fw-map,.fw-return button{display:none!important}"}
+            {".fw-choices,.rg-switch,.rg-more,.fw-return button{display:none!important}"}
           </style>
           <button type="submit">Show field guide →</button>
         </noscript>
@@ -225,7 +220,7 @@ export default function FieldWeek({
         {place}, {label}. {cues[watch.id][0]}.{" "}
         {planning
           ? "Calendar only"
-          : note || rows[0]?.name || "No recent sample"}
+          : "Regional reports below"}
       </div>
       <div className="fw-feature" id="watch-subject">
         <Plate key={watch.id} watch={watch} />
@@ -236,7 +231,7 @@ export default function FieldWeek({
           <h2>{cues[watch.id][0]}</h2>
           <p>{cues[watch.id][1]}</p>
           <small>
-            {scope} · {planning ? "Calendar only" : "Seasonal cue"}
+            {place} · {scope} · {planning ? "Calendar only" : "Seasonal cue"}
           </small>
           <a className="fw-cta" href={href}>
             {action} <span aria-hidden="true">→</span>
@@ -278,39 +273,6 @@ export default function FieldWeek({
               {w.title}
             </button>
           ))}
-        </div>
-      )}
-      {!planning && (
-        <div className="fw-reports">
-          <div className="fw-side">
-            <h3>Field reports</h3>
-            <p>{place}</p>
-          </div>
-          <div className="fw-log">
-            {rows.slice(0, 3).map((r, i) => (
-              <div className="fw-row" key={i}>
-                <time dateTime={r.date}>{shortDate(r.date)}</time>
-                <div>
-                  <strong>{r.name}</strong>
-                  <small>
-                    {r.detail} · <a href={r.link}>{r.source}</a>
-                  </small>
-                </div>
-              </div>
-            ))}
-            {note && <p>{note}</p>}
-            {!rows.length && !note && (
-              <p>
-                No recent entries in this sample. Wildlife and plants can go
-                unreported.
-              </p>
-            )}
-          </div>
-          {openMap && (
-            <button type="button" className="fw-map" onClick={openMap}>
-              Region map <span aria-hidden="true">→</span>
-            </button>
-          )}
         </div>
       )}
     </section>

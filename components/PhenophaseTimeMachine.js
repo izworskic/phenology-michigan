@@ -1,4 +1,5 @@
-import {useEffect,useMemo,useRef,useState} from 'react';
+import {FieldSelection} from "./FieldSelection";
+import {useContext,useEffect,useMemo,useRef,useState} from 'react';
 import dynamic from 'next/dynamic';
 import {ArrowLeft,ArrowRight,BookOpen,CalendarDays,ChevronLeft,ChevronRight,Clock3,Info,Layers3,Map,Pause,Play,RotateCcw,Share2,ShieldCheck,History,AlertTriangle,Maximize2,Minimize2} from 'lucide-react';
 import REGION_CONFIG from '../data/michigan-observation-regions.json' with {type:'json'};
@@ -58,7 +59,14 @@ export default function PhenophaseTimeMachine(){
  const [year,setYear]=useState(null);
  const [archive,setArchive]=useState(null);
  const [selectedIndex,setSelectedIndex]=useState(0);
- const [region,setRegion]=useState('saginaw-bay');
+ const {area}=useContext(FieldSelection);
+ const [region,setRegion]=useState(()=>{
+   const value=new URLSearchParams(window.location.search).get("archiveRegion");
+   return REGION_CONFIG.regions.some(r=>r.id===value)?value:area;
+ });
+ const place=REGION_CONFIG.regions.find(r=>r.id===region).name;
+ function chooseRegion(id){setRegion(id);setCopied(false);}
+
  const [loadingIndex,setLoadingIndex]=useState(true);
  const [loadingYear,setLoadingYear]=useState(false);
  const [error,setError]=useState('');
@@ -74,7 +82,7 @@ export default function PhenophaseTimeMachine(){
  const comparison=useMemo(()=>previous&&snapshot?compareCaptures(previous,snapshot,region):null,[previous,snapshot,region]);
  const yearRecord=index?.years?.find(x=>x.year===year)||null;
  const health=useMemo(()=>index&&healthNow?archiveHealth(index,healthNow):null,[index,healthNow]);
- const viewArgs='?view=history'+(year?'&year='+year:'')+(snapshot?'&date='+snapshot.asOfDate:'');
+ const viewArgs='?view=history&region='+area+'&archiveRegion='+region+(year?'&year='+year:'')+(snapshot?'&date='+snapshot.asOfDate:'');
  const focusUrl='/'+viewArgs+'&focus=1#living-season';
  const standardUrl='/'+viewArgs+'#living-season';
  useEffect(()=>{
@@ -129,6 +137,7 @@ export default function PhenophaseTimeMachine(){
   if(!snapshot||typeof navigator==='undefined'||!navigator.clipboard)return;
   const url=new URL(window.location.href);
   url.searchParams.set('view','history');
+  url.searchParams.set('archiveRegion',region);
   url.searchParams.set('year',String(year));
   url.searchParams.set('date',snapshot.asOfDate);
   url.hash='living-season';
@@ -141,7 +150,7 @@ export default function PhenophaseTimeMachine(){
  return <section className="nytm" aria-labelledby="nytm-title">
   <div className="nytm-hero">
    <div><span className="nytm-eyebrow"><History size={15}/> Field Archive / The Living Season</span>
-    <h4 id="nytm-title">Watch Michigan's natural year unfold.</h4>
+    <h3 id="nytm-title">Watch Michigan's natural year unfold.</h3>
     <p>Step through real collected observation snapshots across nine Michigan regions. Every frame is an actual archived reporting sample, not a simulated season or an invented day.</p>
     <a className="nytm-focus-link" href={focusMode?standardUrl:focusUrl}>{focusMode?<Minimize2 size={15}/>:<Maximize2 size={15}/>} {focusMode?'Return to standard site view':'Open uninterrupted field viewer'}</a>
    </div>
@@ -150,7 +159,7 @@ export default function PhenophaseTimeMachine(){
     <small>First recording: {index?.years?.[0]?.firstSnapshot?formatDay(index.years[0].firstSnapshot):'Not available'}</small>
    </div>
   </div>
-  {loadingIndex?<p className="nytm-notice" role="status">Opening the verified annual field ledger…</p>:error&&!index?<p className="nytm-notice" role="alert">{error} The live map remains available in the “Across Michigan” view.</p>:null}
+  {loadingIndex?<p className="nytm-notice" role="status">Opening the verified annual field ledger…</p>:error&&!index?<p className="nytm-notice" role="alert">{error} The live map remains available in the “Region map” view.</p>:null}
   {health&&<div className={'nytm-health nytm-health--'+health.state} role={health.state==='stale'||health.state==='overdue'?'alert':'status'}>
     {health.state==='stale'||health.state==='overdue'||health.state==='invalid'?<AlertTriangle size={17}/>:<ShieldCheck size={17}/>}
     <span><strong>{archiveHealthLabel(health)}</strong> · Last stored collection: {health.asOf?formatDay(health.asOf):'unavailable'}.
@@ -191,10 +200,10 @@ export default function PhenophaseTimeMachine(){
    <div className="nytm-frame-note"><div><span className="nytm-kicker"><Layers3 size={14}/> Actual archived frame</span><strong>{formatDay(snapshot.asOfDate)}</strong><p>The observations below were dated within {formatDay(snapshot.windowStart)} – {formatDay(snapshot.windowEnd)}. This is what the reporting sample contained when captured.</p></div>
     <button type="button" className="nytm-share" onClick={share}><Share2 size={15}/>{copied?'Link copied':'Share this day'}</button>
    </div>
-   <MichiganPhenophaseMap data={mapped} historical/>
+   <MichiganPhenophaseMap data={mapped} historical region={region} onRegion={chooseRegion}/>
    <div className="nytm-comparison">
-    <div className="nytm-comparison-head"><div><span className="nytm-kicker">THE RECORDED FIELD LEDGER</span><h5>Reading the archive, not guessing at nature</h5></div>
-     <label>Focus region <select value={region} onChange={e=>setRegion(e.target.value)}>{REGION_CONFIG.regions.map(r=><option value={r.id} key={r.id}>{r.name}</option>)}</select></label></div>
+    <div className="nytm-comparison-head"><div><span className="nytm-kicker">THE RECORDED FIELD LEDGER</span><h5>{place} · report history</h5></div>
+     <label>Focus region <select value={region} onChange={e=>chooseRegion(e.target.value)}>{REGION_CONFIG.regions.map(r=><option value={r.id} key={r.id}>{r.name}</option>)}</select></label></div>
     <SequenceSpark snapshots={snapshots} selected={selectedIndex} regionId={region}/>
     {comparison?<div className="nytm-comparison-values">
       <div><span>Prior sample</span><strong>{comparison.oldSampledReports}</strong><small>{formatDay(comparison.oldDate)} · overlapping 15-day window</small></div>
@@ -202,7 +211,7 @@ export default function PhenophaseTimeMachine(){
       <div className="nytm-comparison-comment">{comparison.newlyVisibleInSample.length?<p>In this sample, but not listed in the preceding capture: <strong>{comparison.newlyVisibleInSample.join(', ')}</strong>.</p>:<p>No biological phases newly appeared in this sampled record.</p>}
        {comparison.notVisibleInNewSample.length?<p>Not listed in this sample: {comparison.notVisibleInNewSample.join(', ')}. This does not prove that any stage ended.</p>:null}
        <p>{comparison.interpretation}</p></div>
-     </div>:<p className="nytm-first-note">This is the first captured day in the selected year. There is no preceding archived snapshot to compare. The numbers shown on the map represent its 15-date sampled report window, not events occurring only on this date.</p>}
+     </div>:<p className="nytm-first-note">This is the first captured day in the selected year. There is no preceding archived snapshot to compare. Map labels identify regions. Counts cover the full 15-day reporting window.</p>}
    </div>
    {sourceStatus&&(sourceStatus.iNaturalist!=='ok'||sourceStatus.iNaturalistCappedQueries>0)?<p className="nytm-source-warning"><AlertTriangle size={16}/> This archived collection had {sourceStatus.iNaturalistFailedQueries} failed iNaturalist queries and {sourceStatus.iNaturalistCappedQueries} capped queries. Coverage is incomplete; differences from other dates are especially uncertain.</p>:null}
    <details className="nytm-method"><summary><ShieldCheck size={16}/> What the Time Machine can and cannot show</summary>

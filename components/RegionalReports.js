@@ -1,0 +1,42 @@
+import {shortDate} from "../lib/field-week.mjs";
+import {Bird, Leaf} from "lucide-react";
+
+function Entry({name,date,detail}){
+ return <li className="rg-row"><div><strong>{name}</strong>{detail&&<small>{detail}</small>}</div>
+  <time dateTime={date} title={date}>{shortDate(date)}</time></li>;
+}
+
+export function BirdList({sample,Heading}){
+ const {county,birds,state,notable,link,reload}=sample;
+ return <section className="rg-birds" key={sample.id} aria-label={"Birds in "+county}>
+  <Heading><Bird size={18} aria-hidden="true"/>{notable?"Notable birds":"Birds"} · {county}</Heading>
+  <div aria-live="polite">
+   {state==="loading" ? <p>Checking {county} sightings…<noscript> Open eBird below to check reports without JavaScript.</noscript></p> :
+   state==="unavailable" ? <p>Can’t load {county} bird reports. <button type="button" onClick={reload}>Try again</button></p> :
+   birds.length ? <>
+     <ul>{birds.slice(0,3).map(b=><Entry key={b.name} {...b} detail={notable&&!b.reviewed?"Review pending":null}/>)}</ul>
+     {birds.length>3&&<details><summary>Show {birds.length-3} more {birds.length===4?"bird":"birds"}</summary>
+      <ul>{birds.slice(3).map(b=><Entry key={b.name} {...b} detail={notable&&!b.reviewed?"Review pending":null}/>)}</ul></details>}
+    </> : <p>No recent sightings in this {county} sample.</p>}
+  </div>
+  <footer><a href={link} target="_blank" rel="noreferrer">{county} on eBird ↗</a> · Past 10 days</footer>
+ </section>
+}
+
+export default function RegionalReports({reports,group="all",compact=false}){
+ const Heading=compact?"h4":"h3";
+ const {sample,rows,note,place}=reports;
+ const visible=rows.filter(r=>group==="all"||group===r.group);
+ const label={birds:"Bird activity",plants:"Plants",insects:"Insects",all:"Seasonal changes"}[group];
+ const birds=group==="all"||group==="birds";
+ return <div className={"rg-results"+(compact?" rg-stack":"")} key={sample.id+group}>
+  {birds&&<BirdList sample={sample} Heading={Heading}/>}
+  <section className="rg-observations">
+   <Heading><Leaf size={18} aria-hidden="true"/>{label}</Heading>
+   {visible.length ? <ul>{visible.map((r,i)=><Entry key={i} {...r} detail={<>{r.detail} · <a href={r.link} target="_blank" rel="noreferrer">{r.source} ↗</a></>}/>)}</ul> :
+    !note && <p>No {group==="all"?"seasonal changes":label.toLowerCase()} reported for {place} in the USA-NPN and iNaturalist sample.</p>}
+   {note&&<p>{place} · {note}</p>}
+   {reports.window&&<footer>{reports.window} · USA-NPN and iNaturalist</footer>}
+  </section>
+ </div>
+}

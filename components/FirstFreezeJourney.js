@@ -1,3 +1,4 @@
+import {useRegionalBirds} from "./useRegionalBirds";
 import {useState} from "react";
 import FirstFreezePulse from "./FirstFreezePulse";
 import {FIRST_FREEZE_CHAPTERS,FIRST_FREEZE_SITES,firstFreezeSiteAccess} from "../lib/first-freeze.mjs";
@@ -5,6 +6,8 @@ import {FIRST_FREEZE_CHAPTERS,FIRST_FREEZE_SITES,firstFreezeSiteAccess} from "..
 export default function FirstFreezeJourney({evidence}) {
   const [chapterId,setChapterId]=useState(evidence?.chapterId||"first-freeze");
   const [siteId,setSiteId]=useState("bay-city");
+  const countyId=siteId==="fish-point"||siteId==="ferguson"?siteId:"saginaw-bay";
+  const local=useRegionalBirds(countyId,evidence?.asOf,evidence?.birds,null,!!evidence);
   if (!evidence) return null;
   const chapter=FIRST_FREEZE_CHAPTERS.find(x=>x.id===chapterId)||FIRST_FREEZE_CHAPTERS[0];
   const site=FIRST_FREEZE_SITES.find(x=>x.id===siteId)||FIRST_FREEZE_SITES[0];
@@ -91,17 +94,17 @@ export default function FirstFreezeJourney({evidence}) {
       <div className="ff-reports">
         <div>
           <span className="ff-part">04 / Supplementary checklists</span>
-          <h3>What birders reported in Bay County</h3>
-          <p>{evidence.birdsScope}</p>
-          <a href={evidence.sourceLinks.birds} target="_blank" rel="noopener noreferrer">Open the original regional eBird reports</a>
+          <h3>Bird reports · {local.county}</h3>
+          <p>{site.name} is in {local.county}. These records cover the whole county over the last ten days. They do not establish sightings at this viewpoint.</p>
+          <a href={local.link} target="_blank" rel="noopener noreferrer">Open {local.county} eBird reports</a>
         </div>
-        <div className="ff-report-list">
-          {evidence.birds.length? <ol>{evidence.birds.map((bird,i)=><li key={bird.name+"-"+bird.date+"-"+i}>
+        <div className="ff-report-list" aria-live="polite">
+          {local.birds.length? <ol>{local.birds.map((bird,i)=><li key={bird.name+"-"+bird.date+"-"+i}>
               <span className="ff-bird-name">{bird.name}</span>
               <time dateTime={bird.date}>{bird.date}</time>
-              <small>{bird.reviewed?"Reported with eBird review flag":"Review status not confirmed"}</small>
+              <small>{local.notable&&!bird.reviewed?"Review pending":local.county+" · eBird"}</small>
             </li>)}</ol>:
-            <p className="ff-no-report">No recent Bay County notable reports were provided. This does not mean no birds are present, and it does not mean the observation service is operating normally.</p>}
+            <p className="ff-no-report">{local.state==="loading"?"Checking "+local.county+" reports…":local.state==="unavailable"?<>Cannot load {local.county} reports. <button type="button" onClick={local.reload}>Try again</button></>:"No recent entries in this "+local.county+" sample."}</p>}
         </div>
       </div>
 

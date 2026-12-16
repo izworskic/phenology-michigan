@@ -1,6 +1,9 @@
 import FieldWeek from "../components/FieldWeek";
 import { FieldSelection } from "../components/FieldSelection";
-import { validRegion, months } from "../lib/field-week.mjs";
+import {readRegionBirds} from "../lib/region-birds.mjs";
+import {useRegionalBirds} from "../components/useRegionalBirds";
+import RegionalReports from "../components/RegionalReports";
+import { validRegion, months, fieldReports, regions, shortDate } from "../lib/field-week.mjs";
 import { bayEvidence, sevenDayFrostClear } from "../lib/bay-evidence.mjs";
 import Head from "next/head";
 import { civilDateLabel } from "../lib/civil-date.mjs";
@@ -185,17 +188,40 @@ const SIGNAL_CHECKS = {
   "First hard frost": { kind: "frost" },
 };
 
-export default function Home({ almanac, archivedAlmanac, regional, rivers, gddActual, birds, forecast, gddHistory, history, riverForecast, sky, aurora, springIndex, observations, bay, inat, drought, alerts, doy, season, normToday, dateStr, generatedAt, fieldRead, speciesTrials, naturalYear, geographyEvidence, firstFreeze, firstFreezeFocused, initialArea, initialPeriod }) {
+export default function Home({ almanac, archivedAlmanac, regional, rivers, gddActual, birds, forecast, gddHistory, history, riverForecast, sky, aurora, springIndex, observations, bay, inat, drought, alerts, doy, season, normToday, dateStr, generatedAt, fieldRead, speciesTrials, naturalYear, geographyEvidence, firstFreeze, firstFreezeFocused, initialArea, initialPeriod, initialBirdSample, initialLens }) {
   const [area,setArea] = useState(initialArea);
-  const [lens,setLens] = useState("now");
-  function openReportsMap() {
-    setLens("map");
-    requestAnimationFrame(() => {
-      const target=document.getElementById("field-map");
-      target?.focus({preventScroll:true});
-      target?.scrollIntoView({block:"start"});
-    });
+  const [lens,setLens] = useState(initialLens);
+  const [period,setPeriod]=useState(initialPeriod);
+  const inBay=area==="saginaw-bay";
+  const sample=useRegionalBirds(area,firstFreeze.asOf,firstFreeze.birds,initialBirdSample,!firstFreezeFocused&&period==="now");
+  const reports={
+    ...fieldReports(geographyEvidence, null, area, firstFreeze.asOf),
+    place:regions.find(r=>r.id===area).name,
+    sample,
+    window:geographyEvidence?.status==="current" ? shortDate(geographyEvidence.windowStart)+" – "+shortDate(geographyEvidence.windowEnd) : null,
+  };
+  function chooseArea(id){
+    setArea(validRegion(id));
+    if(lens!=="map")setLens("now");
   }
+  function choosePeriod(next){
+    setPeriod(next);
+    setLens("now");
+  }
+  // A tracker is a real navigation. Back should restore the region, month and
+  // report view the visitor chose, without making another server round trip.
+  useEffect(()=>{
+    if(firstFreezeFocused)return;
+    const url=new URL(window.location.href);
+    if(area==="saginaw-bay")url.searchParams.delete("region");
+    else url.searchParams.set("region",area);
+    if(period==="now")url.searchParams.delete("period");
+    else url.searchParams.set("period",period);
+    if(lens==="now")url.searchParams.delete("view");
+    else url.searchParams.set("view",lens);
+    if(lens!=="history")for(const key of ["archiveRegion","year","date","focus"])url.searchParams.delete(key);
+    if(window.location.href!==url.href)window.history.replaceState(window.history.state,"",url);
+  },[area,period,lens,firstFreezeFocused]);
   const [mounted, setMounted] = useState(false);
   const [riverId, setRiverId] = useState("ausable");
   const [sel, setSel] = useState(null);
@@ -602,6 +628,7 @@ export default function Home({ almanac, archivedAlmanac, regional, rivers, gddAc
         <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
         <link rel="stylesheet" href="/michigan-phenophase-geography.css" />
         <link rel="stylesheet" href="/phenophase-time-machine.css" />
+        <link rel="stylesheet" href="/regional-reports.css" />
         <meta property="og:title" content="Michigan Phenology by Chris Izworski" />
         <meta property="og:description" content="The natural year of Saginaw Bay and the AuSable, interpreted in real time." />
         <meta property="og:url" content={SITE + "/"} /><meta property="og:type" content="website" />
@@ -632,14 +659,15 @@ export default function Home({ almanac, archivedAlmanac, regional, rivers, gddAc
           </div>
         )}
 
-        <FieldSelection.Provider value={{area,setArea,lens,setLens}}>
-          <FieldWeek today={firstFreeze.asOf} geography={geographyEvidence} countyBirds={firstFreeze.birds}
-            region={area} onRegion={setArea} initialPeriod={initialPeriod}
-            openMap={geographyEvidence ? openReportsMap : null} />
-          <NaturalYearDispatch read={naturalYear} geography={geographyEvidence} />
+        <FieldSelection.Provider value={{area,setArea:chooseArea,lens,setLens,reports}}>
+          <FieldWeek today={firstFreeze.asOf} region={area} onRegion={chooseArea}
+            period={period} setPeriod={choosePeriod} />
+          {period==="now" && <NaturalYearDispatch read={naturalYear} geography={geographyEvidence} />}
         </FieldSelection.Provider>
 
-        <h2 className="fw-local">Saginaw Bay to the AuSable · {season.name}</h2>
+        <details className="rg-station" key={area+period} open={inBay&&period==="now"}>
+          <summary>Field station · Saginaw Bay to the AuSable<span>{season.name}</span></summary>
+          <p>These gauges, weather readings and daily notes cover Bay City and northeastern Michigan.</p>
         {moment && moment.chips.length > 0 && (
           <section style={{ marginTop: 18 }}>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
@@ -683,6 +711,8 @@ export default function Home({ almanac, archivedAlmanac, regional, rivers, gddAc
             {correlations && <p style={{ margin: "12px 0 0", fontSize: 14, lineHeight: 1.5, color: "#6a5f4a", fontFamily: "Newsreader, Georgia, serif", fontStyle: "italic", borderTop: "1px solid #e4dcc8", paddingTop: 12 }}>Calendar overlap: {correlations}</p>}
           </section>
         )}
+
+        </details>
 
         <details className="ny-science-disclosure">
           <summary>Explore the science: two species, two biological clocks</summary>
@@ -732,7 +762,7 @@ export default function Home({ almanac, archivedAlmanac, regional, rivers, gddAc
                 </div>
               </div>
             )}
-            {almanac && almanac.text && (
+            {inBay && almanac && almanac.text && (
               <div style={{ margin: "0 0 22px", padding: "16px 18px", background: "#fbf9f4", border: "1px solid #e6e0d2", borderRadius: 8 }}>
                 <h2 style={{ fontSize: 17, margin: "0 0 2px", color: season.color }}>The almanac</h2>
                 <p style={{ fontSize: 11.5, margin: "0 0 10px", color: "#9a8f76", letterSpacing: ".02em" }}>
@@ -742,7 +772,7 @@ export default function Home({ almanac, archivedAlmanac, regional, rivers, gddAc
                 <p style={{ fontSize: 11.5, margin: "10px 0 0", color: "#9a8f76" }}>{almanac.date}{almanac.mode === "source-fallback" ? " · Source-based summary" : ""}</p>
               </div>
             )}
-            {archivedAlmanac?.text && (
+            {inBay && archivedAlmanac?.text && (
               <details style={{ margin: "0 0 18px", padding: "10px 14px", background: "#faf8f0", borderRadius: 9, border: "1px solid #ddd8ca" }}>
                 <summary style={{ cursor: "pointer", fontSize: 13, fontWeight: 600, color: "#75654b" }}>Past almanac entry — {archivedAlmanac.date} (not today's field report)</summary>
                 <p style={{ fontSize: 12, color: "#85785f" }}>Historical editorial commentary from the archive. It does not establish current blooms, hatches or species activity.</p>
@@ -1102,25 +1132,15 @@ export default function Home({ almanac, archivedAlmanac, regional, rivers, gddAc
           </section>
         )}
 
-        {tab === "life" && (
-        <section style={{ marginTop: 30 }}>
-          <div style={{ background: "rgba(255,255,255,0.4)", border: "1px solid #e4dcc8", borderRadius: 18, padding: "16px 18px" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
-              <Bird size={16} color={CAT.bird.color} />
-              <h2 style={{ fontSize: 13, letterSpacing: "0.12em", textTransform: "uppercase", color: "#8a7d62", margin: 0 }}>Notable sightings, Saginaw Bay</h2>
-              <span style={{ marginLeft: "auto", fontSize: 9.5, letterSpacing: "0.08em", textTransform: "uppercase", color: birds.length ? "#5a8a4a" : "#b08828", border: `1px solid ${birds.length ? "#bcd3ad" : "#e3d2a6"}`, borderRadius: 6, padding: "1px 6px", whiteSpace: "nowrap" }}>{birds.length ? "live, eBird" : "no recent"}</span>
-            </div>
-            {birds.length ? birds.map((b, i) => (
-              <div key={i} style={{ padding: "8px 0", borderBottom: "1px solid #ece4d2" }}>
-                <div style={{ fontFamily: "Georgia, serif", fontSize: 14.5, color: "#2b2a1f", overflowWrap: "anywhere" }}>{b.comName}{b.howMany ? <span style={{ color: "#9a8f76", fontSize: 12 }}>  x{b.howMany}</span> : null}</div>
-                <div style={{ fontSize: 11.5, color: "#9a8f76", overflowWrap: "anywhere" }}>{b.locName}{b.obsDt ? `  .  ${b.obsDt.split(" ")[0]}` : ""}</div>
-              </div>
-            )) : <div style={{ fontSize: 12.5, color: "#9a8f76", padding: "6px 0" }}>No notable reports in the last ten days. Check back during a migration wave.</div>}
-          </div>
-        </section>
+        {tab === "life" && period==="now" && (
+          <section className="rg-life">
+            <h2>Field reports · {reports.place}</h2>
+            <RegionalReports reports={reports}/>
+            <a href="#field-week">Change region ↑</a>
+          </section>
         )}
 
-        {tab === "life" && inat && inat.length > 0 && (
+        {tab === "life" && inBay && period==="now" && inat && inat.length > 0 && (
           <section style={{ marginTop: 30 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8, margin: "0 0 4px" }}>
               <Feather size={16} color={CAT.wild.color} />
@@ -1139,24 +1159,12 @@ export default function Home({ almanac, archivedAlmanac, regional, rivers, gddAc
           </section>
         )}
 
-        {tab === "life" && observations && observations.length > 0 && (
-          <section style={{ marginTop: 30 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 8, margin: "0 0 4px" }}>
-              <Sprout size={16} color={CAT.garden.color} />
-              <h2 style={{ fontSize: 13, letterSpacing: "0.12em", textTransform: "uppercase", color: "#8a7d62", margin: 0 }}>Logged across Michigan</h2>
-              <span style={{ marginLeft: "auto", fontSize: 9.5, letterSpacing: "0.08em", textTransform: "uppercase", color: "#5a8a4a", border: "1px solid #bcd3ad", borderRadius: 6, padding: "1px 6px", whiteSpace: "nowrap" }}>dated USA-NPN</span>
-            </div>
-            <p style={{ fontSize: 12.5, color: "#9a8f76", margin: "0 0 12px", fontStyle: "italic" }}>Dated Nature's Notebook reports from across Michigan, gathered within the recent reporting window. These reports do not establish what is happening locally around Saginaw Bay.</p>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 10 }}>
-              {observations.map((o, i) => (
-                <div key={i} style={{ border: "1px solid #e4dcc8", borderLeft: `3px solid ${o.kingdom === "Plantae" ? CAT.bloom.color : CAT.wild.color}`, borderRadius: 10, padding: "9px 12px", background: "rgba(255,255,255,0.5)" }}>
-                  <div style={{ fontFamily: "Georgia, serif", fontSize: 14, color: "#2b2a1f" }}>{o.name}</div>
-                  <div style={{ fontSize: 12, color: "#6a5f4a", marginTop: 2 }}>{o.phase}</div>
-                  <div style={{ fontSize: 11, color: "#a89c83", marginTop: 3 }}>{o.date ? civilDateLabel(o.date, { month: "short", day: "numeric" }) : ""}</div>
-                </div>
-              ))}
-            </div>
-          </section>
+        {tab === "life" && period==="now" && observations && observations.length > 0 && (
+          <details className="rg-whole" key={area}>
+            <summary>All Michigan · dated Nature’s Notebook reports</summary>
+            <p>These additional observations cover the whole state.</p>
+            {observations.map((o,i)=><p key={i}>{o.name} · {o.phase} · {o.date||"Date unavailable"}</p>)}
+          </details>
         )}
 
         <footer style={{ marginTop: 28, paddingTop: 16, borderTop: "1px solid #e4dcc8", fontSize: 12, color: "#9a8f76", lineHeight: 1.55 }}>
@@ -1179,7 +1187,10 @@ export async function getServerSideProps({ res, query }) {
   // from the banked bundle the cron refreshes daily, so the page makes one cheap call for all of them.
   // Every source is timeout-guarded so no single hung upstream can stall the page,
   // and everything runs in one parallel batch so worst-case latency is one timeout, not several.
-  const [regional, rivers, gddActual, birds, forecast, gddHistory, history, almanacRows, buoy, alerts, signals, riverForecast, aurora, fieldRead, speciesTrials, naturalYear, geographyEvidence] = await Promise.all([
+  const initialArea = validRegion(query?.region);
+  const initialPeriod = query?.period==="next" || months.includes(query?.period) ? query.period : "now";
+  const initialLens = initialPeriod==="now" && ["map","history","next","regions"].includes(query?.view) ? query.view : "now";
+  const [regional, rivers, gddActual, birds, forecast, gddHistory, history, almanacRows, buoy, alerts, signals, riverForecast, aurora, fieldRead, speciesTrials, naturalYear, geographyEvidence,initialBirdSample] = await Promise.all([
     T(fetchRegional(), { air: { tempF: null, forecast: null }, level: null }),
     T(fetchRivers(), []),
     T(fetchGddActual(), null),
@@ -1197,6 +1208,7 @@ export async function getServerSideProps({ res, query }) {
     T(readSpeciesTrials(), null),
     T(readNaturalYearDispatch(), null),
     T(readGeographyEvidence(), null),
+    initialArea!=="saginaw-bay" && initialPeriod==="now" && query?.experience!=="first-freeze" ? T(readRegionBirds(initialArea,now),null) : null,
   ]);
   const sig = signals || emptySignals();
 
@@ -1218,8 +1230,7 @@ export async function getServerSideProps({ res, query }) {
       almanac: recentAlmanac,
       archivedAlmanac: recentAlmanac ? null : latestAlmanac,
       regional, rivers, gddActual, birds, forecast, gddHistory, history, riverForecast, sky, aurora, fieldRead, speciesTrials, naturalYear, geographyEvidence, firstFreeze,
-      initialArea: validRegion(query?.region),
-      initialPeriod: query?.period === "next" || months.includes(query?.period) ? query.period : "now",
+      initialArea, initialPeriod, initialBirdSample,initialLens,
       firstFreezeFocused: query?.experience === "first-freeze",
       springIndex: sig.springIndex || emptySignals().springIndex,
       observations: sig.observations || [], inat: sig.inat || [], drought: sig.drought || null,

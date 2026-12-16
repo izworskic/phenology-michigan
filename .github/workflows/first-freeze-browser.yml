@@ -5,6 +5,18 @@ on:
     paths:
       - 'lib/first-freeze.mjs'
       - 'components/FirstFreezeJourney.js'
+      - 'components/FieldWeek.js'
+      - 'components/RegionalReports.js'
+      - 'components/NaturalYearDispatch.js'
+      - 'components/MichiganPhenophaseMap.js'
+      - 'components/PhenophaseTimeMachine.js'
+      - 'components/useRegionalBirds.js'
+      - 'lib/bird-areas.mjs'
+      - 'lib/region-birds.mjs'
+      - 'lib/field-week.mjs'
+      - 'pages/api/region-birds.js'
+      - 'public/regional-reports.css'
+      - 'scripts/regional-navigation-browser.cjs'
       - 'public/first-freeze.css'
       - 'pages/index.js'
       - 'scripts/first-freeze-browser.cjs'
@@ -36,7 +48,7 @@ jobs:
       - run: node scripts/check-first-freeze.mjs
       - run: npm run build
       - name: Install isolated browser driver (no production dependency)
-        run: npm install --prefix /tmp/first-freeze-browser --no-save --ignore-scripts playwright-core@1.56.1
+        run: npm install --prefix /tmp/first-freeze-browser --no-save --ignore-scripts playwright-core@1.56.1 leaflet@1.9.4
       - name: Test real page, all viewports and controls, no-JS, and capture screenshots
         env:
           NODE_PATH: /tmp/first-freeze-browser/node_modules
@@ -49,6 +61,7 @@ jobs:
             if curl -sf http://localhost:3000/ > /dev/null; then break; fi
             sleep 1
           done
+          node scripts/regional-navigation-browser.cjs
           node scripts/first-freeze-browser.cjs || { tail -n 100 /tmp/first-freeze-next.log; exit 1; }
       - name: Preserve actual browser screenshots for design review
         if: always()

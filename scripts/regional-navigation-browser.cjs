@@ -1,0 +1,104 @@
+// Run against a local production build with playwright-core and leaflet on NODE_PATH.
+// Fixtures make wrong-region results distinguishable even when real species overlap.
+const {chromium}=require("playwright-core");
+const assert=require("node:assert/strict");
+const BASE=process.env.BASE||"http://localhost:3000";
+const origin=new URL(BASE).origin;
+if(!["localhost","127.0.0.1"].includes(new URL(BASE).hostname))throw Error("Use a local build");
+const index=require("../data/michigan-phenophase-archive-index.json");
+const archive=require("../data/michigan-phenophase-archive/2026.json");
+const asOf=new Date().toLocaleDateString("en-CA",{timeZone:"America/Detroit"});
+
+async function check(browser,width){
+  const page=await browser.newPage({viewport:{width,height:860},hasTouch:width<600,reducedMotion:"reduce"});
+  const errors=[];
+  page.on("pageerror",e=>errors.push(e.message));
+  let release, failed=false;
+  const slow=new Promise(resolve=>{release=resolve});
+  await page.route("**/*",async route=>{
+    const u=new URL(route.request().url());
+    if(u.hostname==="unpkg.com" && /\/leaflet\.(css|js)$/.test(u.pathname)){
+      return route.fulfill({path:require.resolve("leaflet/dist/"+u.pathname.split("/").pop())});
+    }
+    if(u.origin!==origin)return route.abort();
+    if(u.pathname==="/api/phenophase-history")return route.fulfill({json:u.searchParams.has("year")?archive:index});
+    if(u.pathname!=="/api/region-birds")return route.continue();
+    const id=u.searchParams.get("region");
+    if(id==="marquette")await slow;
+    if(id==="lansing"&&!failed){failed=true;return route.fulfill({status:503,json:{}});}
+    const birds=id==="gaylord"?[]:[{name:id+" bird",date:asOf}];
+    await route.fulfill({json:{id,asOf,birds,state:birds.length?"ready":"empty"}}).catch(e=>{
+      if(id!=="marquette")throw e; // Requests for the previous region may be aborted.
+    });
+  });
+  await page.goto(BASE,{waitUntil:"domcontentloaded",timeout:45000});
+  await page.waitForFunction(()=>window.next?.router?.isReady);
+  const btn=name=>page.getByRole("button",{name,exact:true});
+  const guide=page.getByLabel("Field guide region");
+  const panel=page.locator(".rg-dispatch");
+  const body=panel.locator(".rg-birds");
+  const map=page.locator("#nygeo-region");
+  const chart=page.locator(".nytm-comparison select");
+  const selectPin=async name=>{
+    const el=page.locator(".nygeo-pin b").filter({hasText:name});
+    if(width<600)await el.tap();else await el.click();
+  };
+  const checkBird=async id=>{
+    await body.getByText(id+" bird",{exact:true}).waitFor();
+    assert.equal(await guide.inputValue(),id);
+    assert.equal(await body.locator("time").first().getAttribute("datetime"),asOf);
+    assert.equal(await page.locator(".rg-life .rg-birds strong").first().textContent(),id+" bird");
+  };
+  await page.locator(".rg-dispatch .rg-whole > summary").click();
+  await btn("Life").click();
+  const req=page.waitForRequest(r=>r.url().endsWith("region=marquette"));
+  await guide.selectOption("marquette");
+  await req;
+  assert.equal(await body.locator("li").count(),0);
+  await guide.selectOption("detroit");
+  await checkBird("detroit");
+  release();
+  assert.equal(await panel.locator(".rg-whole").getAttribute("open"),null);
+  await btn("Region map").click();
+  await page.locator(".nygeo-pin").first().waitFor();
+  assert.equal(await map.inputValue(),"detroit");
+  assert.equal(await page.locator(".nygeo-pin b").count(),9);
+  await selectPin("Keweenaw");
+  await checkBird("houghton");
+  assert.equal(await map.inputValue(),"houghton");
+  assert.match(await body.innerText(),/Houghton County/);
+  assert.match(await page.locator(".nygeo-summary").innerText(),/Keweenaw/);
+  assert.doesNotMatch(await panel.innerText(),/detroit bird|marquette bird/i);
+  assert.equal(new URL(page.url()).searchParams.get("region"),"houghton");
+  await map.selectOption("gaylord");
+  await body.getByText(/No recent sightings/).waitFor();
+  assert.equal(await body.locator("li").count(),0);
+  await map.selectOption("lansing");
+  await body.getByRole("button",{name:"Try again"}).click();
+  await checkBird("lansing");
+  await btn("Time Machine").click();
+  await page.locator(".nytm .nygeo-pin").first().waitFor();
+  assert.equal(await chart.inputValue(),"lansing");
+  await selectPin("Keweenaw");
+  assert.equal(await chart.inputValue(),"houghton");
+  assert.match(await page.locator(".nytm-comparison").innerText(),/Keweenaw/);
+  await page.getByLabel("Previous recorded day").click();
+  assert.equal(await chart.inputValue(),"houghton");
+  await chart.selectOption("marquette");
+  assert.equal(await map.inputValue(),"marquette");
+  await btn("List").click();
+  await checkBird("lansing");
+  await btn("Next on the calendar").click();
+  await panel.locator(".ny-next-grid").waitFor();
+  await btn("Compare regions").click();
+  await panel.locator("#ny-regions").waitFor();
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
+  assert.deepEqual(errors,[]);
+  console.log("PASS guide, slow switch, Life, pins, empty, retry, archive, calendar and comparison at",width);
+  await page.close();
+}
+(async()=>{
+  const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||"/usr/bin/google-chrome",headless:true});
+  try{for(const width of [1440,390])await check(browser,width);}
+  finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});
