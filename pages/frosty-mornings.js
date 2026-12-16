@@ -1,3 +1,4 @@
+import AlmanacLink from "../components/AlmanacLink";
 import Head from 'next/head';
 import dynamic from 'next/dynamic';
 import {useRouter} from 'next/router';
@@ -102,7 +103,7 @@ export default function FrostyMornings(){
       <meta property='og:description' content={DESCRIPTION}/><meta property='og:url' content={CANONICAL_URL}/><meta name='twitter:card' content='summary'/>
       <link rel='stylesheet' href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'/>
       <link rel='stylesheet' href='/frosty-mornings.css'/><link rel='stylesheet' href='/frost-explorer.css'/><link rel='stylesheet' href='/frost-night.css'/><link rel='stylesheet' href='/frost-field-guide.css'/><script type='application/ld+json' dangerouslySetInnerHTML={{__html:JSON.stringify(schema)}}/></Head>
-    <div className='fm-top'><a href='/'>MICHIGAN PHENOLOGY</a><nav aria-label='Page sections'><a href='#field-guide'>Field guide</a><a href='#forecast'>The forecast</a><a href='#frost-explorer'>Explore the data</a><a href='#overnight-journey'>Overnight cooling</a><a href='#sunrise-guide'>Sunrise plan</a><a href='#frost-verification'>Evidence history</a><a href='#places'>Michigan map</a><a href='#science'>How it works</a><a href='/lake-smoke'>Lake smoke ↗</a></nav></div>
+    <div className='fm-top'><AlmanacLink>MICHIGAN PHENOLOGY</AlmanacLink><nav aria-label='Page sections'><a href='#field-guide'>Field guide</a><a href='#forecast'>The forecast</a><a href='#frost-explorer'>Explore the data</a><a href='#overnight-journey'>Overnight cooling</a><a href='#sunrise-guide'>Sunrise plan</a><a href='#frost-verification'>Past mornings</a><a href='#places'>Michigan map</a><a href='#science'>How it works</a><a href='/lake-smoke'>Lake smoke ↗</a></nav></div>
     <header className='fm-hero'>
       <img className='fm-hero-image' loading='eager' decoding='async'
         src='https://commons.wikimedia.org/wiki/Special:FilePath/Erlenbusch_Sunrise_on_a_Frosty_Morning_%2815798533428%29.jpg?width=1920'
@@ -110,8 +111,8 @@ export default function FrostyMornings(){
       <div className='fm-hero-shade'/>
       <div className='fm-wrap fm-hero-content'><div className='fm-eyebrow'>Michigan's living calendar · a sunrise worth noticing</div>
         <h1>Will tomorrow be a <em>frosty morning?</em></h1>
-        <p>Some mornings a quiet meadow turns white before the sun reaches the treetops. Explore what the weather is telling us—and learn what to look for when you step outside.</p>
-        <div className='fm-pills'><span>12 forecast locations</span><span>Live NWS weather clues</span><span>Three upcoming dawns</span><span>Interactive field guide</span></div>
+        <p>Two patches of grass, a step apart. One has had ten minutes of sunshine. The other is still keeping last night. Here are the next three mornings to watch.</p>
+        <div className='fm-pills'><span>12 forecast locations</span><span>NWS forecast</span><span>Three dawns ahead</span><span>Interactive field guide</span></div>
       </div>
     </header>
     <main className='fm-wrap'>
@@ -179,7 +180,7 @@ export default function FrostyMornings(){
           <HourlyChart morning={selectedMorning}/>
           <div className='fm-metric-row'>{selectedMorning.hourly?.filter(h=>h.score!==null).slice(-1).map(h=><div key={h.time}>
             <div><small>Air temperature</small><strong>{Math.round(h.tempF)}°F</strong></div><div><small>Dew point</small><strong>{Math.round(h.dewF)}°F</strong></div>
-            <div><small>Wind</small><strong>{Math.round(h.windMph)} mph</strong></div><div><small>Sky coverage</small><strong>{h.skyPct}%</strong></div>
+            <div><small>Wind</small><strong>{Math.round(h.windMph)} mph</strong></div><div><small>Cloud cover</small><strong>{h.skyPct}%</strong></div>
           </div>)}</div>
           <p className='fm-fine'>These values come from the last complete dawn forecast hour shown. Empty hours mean the weather data did not provide an answer.</p>
         </div>}
@@ -203,7 +204,7 @@ export default function FrostyMornings(){
       </section>
       <section className='fm-section fm-faq'><h2>Questions to take into the field</h2>{QUESTIONS.map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</section>
       <footer className='fm-footer'><p><b>Sources:</b> <a href='https://gml.noaa.gov/grad/solcalc/solareqns.PDF'>NOAA sunrise and twilight equations</a> · <a href='https://www.weather.gov/documentation/services-web-api'>National Weather Service forecast grids and station observations</a> · <a href='https://forecast.weather.gov/glossary.php?word=hoar+frost'>NWS hoarfrost definition</a> · <a href='https://www.weather.gov/source/zhu/ZHU_Training_Page/fog_stuff/Dew_Frost/Dew_Frost.htm'>NWS dew and frost forecasting</a> · <a href='https://www.nps.gov/subjects/policy/mp-7-interpretation-education.htm'>NPS interpretive-education principles (inspiration only)</a>.</p>
-        <p><a href='/lake-smoke'>Great Lakes Lake Smoke Predictor</a> · <a href='/salamander-migration'>Salamander Migration</a> · <a href='/'>Michigan Phenology</a> · <a href='https://chrisizworski.com/tools/'>All outdoor tools</a></p>
+        <p><a href='/lake-smoke'>Great Lakes Lake Smoke Predictor</a> · <a href='/salamander-migration'>Salamander Migration</a> · <AlmanacLink>Michigan Phenology</AlmanacLink> · <a href='https://chrisizworski.com/tools/'>All outdoor tools</a></p>
         <p>Built by <a href='https://chrisizworski.com/chris-izworski/'>Chris Izworski</a>. © 2026 Chris Izworski. NWS forecasts update as fresh grids become available; this page does not claim actual current frost.</p>
       </footer>
     </main>

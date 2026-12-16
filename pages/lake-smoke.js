@@ -1,3 +1,4 @@
+import AlmanacLink from "../components/AlmanacLink";
 import Head from 'next/head';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {SITES,SOURCE_LINKS} from '../lib/lakeSmoke.mjs';
@@ -194,7 +195,7 @@ function ShorelineViewing({site}){
   const outlook=site?.outlook;
   const sampled=best?.viewing||outlook?.best?.viewing||null;
   return <section className='smoke-view-section' id='wind-view'>
-    <div className='smoke-section-line'><div><div className='smoke-overline dark'>Different from fog formation</div><h2>Which way will the wisps drift?</h2></div><p>A directional view guide, not a live fog observation or navigation forecast.</p></div>
+    <div className='smoke-section-line'><div><div className='smoke-overline dark'>Read the wind</div><h2>Which way will the wisps drift?</h2></div><p>A directional view guide, not a live fog observation or navigation forecast.</p></div>
     <div className='smoke-view-grid'>
       <article className='smoke-wind-card'>
         <div className='smoke-wind-card-head'><div><small className='smoke-label'>Forecast shoreline drift</small><h3>{best?best.viewing.label:'No ranked viewing window'}</h3></div><WindCompass view={sampled}/></div>
@@ -298,7 +299,7 @@ function LakeSmokeHistory({site,history,loading,error}){
   const evidenceReady=history?.evidenceStatus==='available';
   const verified=evidenceReady?(history.evidence||[]).filter(e=>e.siteId===site.id):[];
   return <section id='smoke-history' className='smoke-history' aria-label='Recorded lake smoke forecast history and independent evidence'>
-    <div className='smoke-section-line'><div><div className='smoke-overline dark'>A growing historical record</div><h2>What did the forecast say?</h2></div>
+    <div className='smoke-section-line'><div><div className='smoke-overline dark'>Looking back from shore</div><h2>What did the forecast say?</h2></div>
       <p>Saved forecasts issued the previous day. This is an archive of predictions—not confirmed lake smoke or a retrospective reconstruction.</p></div>
     <div className='smoke-history-grid'>
       <article className='smoke-history-card'>
@@ -309,7 +310,7 @@ function LakeSmokeHistory({site,history,loading,error}){
           </div>
         </div>
         {loading?<div className='smoke-empty'>Checking the historical forecast archive…</div>
-        :error||history?.archiveStatus==='unavailable'?<div role='status' className='smoke-empty'>Historical source temporarily unavailable. Today's NOAA/NWS forecast remains separate and unaffected.</div>
+        :error||history?.archiveStatus==='unavailable'?<div role='status' className='smoke-empty'>The older forecasts are unavailable. You can still check today’s NOAA and NWS outlook.</div>
         :all.length===0?<div className='smoke-empty'><strong>No daily forecast snapshots yet.</strong><p>The archive begins accumulating once the scheduled first daily capture succeeds. The tool will not manufacture earlier dates, numbers or sighting records.</p></div>
         :<>
           <div className='smoke-history-stats'>
@@ -430,7 +431,7 @@ export default function LakeSmoke(){
       <meta property='og:type' content='website'/><meta property='og:title' content={TITLE}/><meta property='og:description' content={DESCRIPTION}/><meta property='og:url' content={CANONICAL}/>
       <meta name='twitter:card' content='summary_large_image'/><meta property='og:image' content={BASE+HERO_LOCAL}/><meta property='og:image:alt' content='Actual lake smoke rising from Lake Michigan during a January cold outbreak'/><meta name='twitter:image' content={BASE+HERO_LOCAL}/><link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css'/><link rel='stylesheet' href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'/><link rel='stylesheet' href='/lake-smoke.css'/>
       <script type='application/ld+json' dangerouslySetInnerHTML={{__html:JSON.stringify(schema)}}/></Head>
-    <header className='smoke-header smoke-wrap'><a className='smoke-brand' href='/'>MICHIGAN PHENOLOGY <span> / GREAT LAKES</span></a><nav aria-label='Lake smoke navigation'><a href='#places'>Locations</a><a href='#forecast'>Forecast</a><a href='#wind-view'>Wind direction</a><a href='#smoke-history'>History</a><a href='#cameras'>Cameras</a><a href='#science'>How it works</a></nav></header>
+    <header className='smoke-header smoke-wrap'><AlmanacLink className='smoke-brand'>MICHIGAN PHENOLOGY <span> / GREAT LAKES</span></AlmanacLink><nav aria-label='Lake smoke navigation'><a href='#places'>Locations</a><a href='#forecast'>Forecast</a><a href='#wind-view'>Wind direction</a><a href='#smoke-history'>History</a><a href='#cameras'>Cameras</a><a href='#science'>How it works</a></nav></header>
     <main>
       <section className='smoke-hero' aria-label='An actual photograph of lake smoke over Lake Michigan'>
         <img className='smoke-hero-photo' src={HERO_LOCAL} alt='Real steam fog drifting above Lake Michigan during the January 2014 cold outbreak in Chicago' width='1280' height='960' decoding='async' fetchPriority='high' onError={event=>{
@@ -440,8 +441,8 @@ export default function LakeSmoke(){
           }else{event.currentTarget.style.display='none';}
         }}/>
         <div className='smoke-hero-scrim' aria-hidden='true'/>
-        <div className='smoke-wrap smoke-hero-content'><div className='smoke-overline'>A living calendar of Great Lakes weather</div><h1>Where will the lakes <em>smoke?</em></h1><p>Cold air. Relatively warm water. A fleeting morning when the Great Lakes appear to breathe. Find the most promising conditions and know when to look.</p>
-          <div className='smoke-hero-pills'><span>15 shoreline locations</span><span>NOAA lake temperatures</span><span>Verified nearby buoy fallback</span><span>NWS hourly forecasts</span><span>Seasonal ice screening</span><span>Shoreline wind direction</span><span>Daily forecast archive</span></div>
+        <div className='smoke-wrap smoke-hero-content'><div className='smoke-overline'>A living calendar of Great Lakes weather</div><h1>Where will the lakes <em>smoke?</em></h1><p>On a cold morning there may be two winds to read. Watch the flags on shore, then the little threads of fog lifting from the water. Which way would the wisps travel from your stretch of beach?</p>
+          <div className='smoke-hero-pills'><span>15 shoreline locations</span><span>NOAA lake temperatures</span><span>Nearby buoy readings</span><span>NWS hourly forecasts</span><span>Seasonal ice screening</span><span>Shoreline wind direction</span><span>Daily forecast archive</span></div>
         </div>
         <div className='smoke-hero-photo-credit'><span>Actual lake smoke over Lake Michigan, January 2014 — <a href={HERO_CREDIT} target='_blank' rel='noopener noreferrer'>Edward Stojakovic / Wikimedia Commons</a>, <a href='https://creativecommons.org/licenses/by/2.0/' target='_blank' rel='noopener noreferrer'>CC BY 2.0</a> · Cropped for layout</span></div>
       </section>
@@ -530,7 +531,7 @@ export default function LakeSmoke(){
           <div className='smoke-caution'><strong>Safety before photography.</strong> Lake smoke can coincide with cold outbreaks, waves, ice and rapidly changing visibility. Do not use this viewing index for boating or navigation. Check <a href='https://www.weather.gov/marine/' target='_blank' rel='noreferrer'>NWS marine forecasts</a> and local advisories.</div>
         </section>
         <section className='smoke-faq'><h2>Lake smoke questions</h2>{QUESTIONS.map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</section>
-        <footer className='smoke-footer'><div><strong>Methods & data</strong><p>A transparent, experimental planning heuristic. Scores are not observed sightings or probabilities. NOAA GLSEA analyzed temperatures can be smoothed or missing under clouds; coastal readings are approximations. The engine refuses to score when water or hourly weather is missing or stale, and in November–May when local ice data are missing. NWS wind directions are interpreted as where the air comes from, and the open-water bearing is approximated from the original onshore/offshore coordinate pair. Nearby NDBC buoy fallback water temperatures are in-water measurements, not satellite surface measurements, and may not match the selected shore. The qualitative shoreline viewing rank is separate from the atmospheric score and requires known direction and appropriate wind speed. A grid cell showing ice limits or blocks scores; the sampled condition may differ at the shoreline and may change over the 72-hour forecast. Daily next-morning forecast issues are archived as predictions when issued; an independently reviewed source is required to claim any actual sighting.</p><div className='smoke-sources'>{SOURCE_LINKS.map(s=><a key={s.url} href={s.url} target='_blank' rel='noreferrer'>{s.name} ↗</a>)}</div></div><p>Built by <a href='https://chrisizworski.com/chris-izworski/'>Chris Izworski</a> · <a href='/'>Michigan Phenology</a> · <a href='/bloom-tracker'>Michigan Bloom Tracker</a></p></footer>
+        <footer className='smoke-footer'><div><strong>Methods & data</strong><p>A cold wind off open water can make a promising morning. These experimental scores compare the weather. They give no odds of seeing fog and record no sightings. NOAA GLSEA analyzed temperatures can be smoothed or missing under clouds; coastal readings are approximations. The engine refuses to score when water or hourly weather is missing or stale, and in November–May when local ice data are missing. NWS wind directions are interpreted as where the air comes from, and the open-water bearing is approximated from the original onshore/offshore coordinate pair. Nearby NDBC buoy fallback water temperatures are in-water measurements, not satellite surface measurements, and may not match the selected shore. The qualitative shoreline viewing rank is separate from the atmospheric score and requires known direction and appropriate wind speed. A grid cell showing ice limits or blocks scores; the sampled condition may differ at the shoreline and may change over the 72-hour forecast. Daily next-morning forecast issues are archived as predictions when issued; an independently reviewed source is required to claim any actual sighting.</p><div className='smoke-sources'>{SOURCE_LINKS.map(s=><a key={s.url} href={s.url} target='_blank' rel='noreferrer'>{s.name} ↗</a>)}</div></div><p>Built by <a href='https://chrisizworski.com/chris-izworski/'>Chris Izworski</a> · <AlmanacLink>Michigan Phenology</AlmanacLink> · <a href='/bloom-tracker'>Michigan Bloom Tracker</a></p></footer>
       </div>
     </main>
   </div>;

@@ -1,3 +1,4 @@
+import {essayFor} from "../lib/almanac.mjs";
 import {FieldSelection} from "./FieldSelection";
 import {useContext,useEffect,useMemo,useRef,useState} from 'react';
 import Script from 'next/script';
@@ -37,6 +38,7 @@ export default function MichiganPhenophaseMap({data,historical=false,region,onRe
  const shared=useContext(FieldSelection);
  const selected=isHistorical?region:shared.area;
  const setSelected=isHistorical?onRegion:shared.setArea;
+ const essay=!isHistorical && essayFor(selected,Number(shared.reports.today.slice(5,7)));
  const active=regions.find(r=>r.id===selected)||regions[0];
  const phases=useMemo(()=>((active?.phases)||[]).filter(p=>phaseFilter==='all'||p.group===phaseFilter),[active,phaseFilter]);
  const archiveStale=!isHistorical&&data?.status==='stale';
@@ -120,7 +122,7 @@ export default function MichiganPhenophaseMap({data,historical=false,region,onRe
  },[ready,selected,regions,valid]);
  return <div className="nygeo-root">
    {isHistorical&&<p className="rg-historical">Archive · {dateLabel(data.windowStart)} – {dateLabel(data.windowEnd)} · {data.asOfDate.slice(0,4)}</p>}
-   {archiveStale?<div className="nygeo-source-warning" role="status"><AlertCircle size={17}/> The regional sample is overdue. Older seasonal reports are hidden.</div>:sourcePending?<div className="nygeo-source-warning" role="status"><Info size={17}/> Seasonal reports are unavailable. You can still choose a region.</div>:null}
+   {archiveStale?<div className="nygeo-source-warning" role="status"><AlertCircle size={17}/> The local notes are late. Older seasonal reports are hidden.</div>:sourcePending?<div className="nygeo-source-warning" role="status"><Info size={17}/> Seasonal reports are unavailable. You can still choose a region.</div>:null}
    {sourceState?.iNaturalist==='partial'||sourceState?.iNaturalist==='unavailable'?<div className="nygeo-source-warning"><AlertCircle size={16}/> Some iNaturalist reports are unavailable.</div>:null}
    <div className="nygeo-layout">
     <div className="nygeo-map-column">
@@ -133,7 +135,7 @@ export default function MichiganPhenophaseMap({data,historical=false,region,onRe
      <div ref={node} className="nygeo-map" role="region" aria-label="Map with nine approximate Michigan regional reporting centers, not actual observation locations"/>
      {!ready&&!error&&<div className="nygeo-map-message">Preparing the Michigan regional map…</div>}
      {error&&<div className="nygeo-map-message" role="status">{error}</div>}
-     <div className="nygeo-map-caption">Choose a place to see its region. These are regional guides with no individual field-site coordinates.</div>
+     <div className="nygeo-map-caption">Choose a place to read its field notes. Each mark stands for a region, with no individual field-site coordinates.</div>
     </div>
     <div className="nygeo-evidence" ref={result}>
      <div className="nygeo-summary" aria-live="polite" aria-atomic="true">
@@ -153,6 +155,7 @@ export default function MichiganPhenophaseMap({data,historical=false,region,onRe
       </label>
      </div>
      {!isHistorical && <RegionalReports reports={shared.reports} group={phaseFilter} compact/>}
+     {essay && phaseFilter==="all" && <p className="al-map-note"><strong>On your next visit · {essay.caption}</strong> {essay.revisit}</p>}
      {isHistorical && <div key={selected+data.asOfDate+phaseFilter}>
      {phases.length? <div className="nygeo-phases">
        {phases.map(p=>{
@@ -162,8 +165,8 @@ export default function MichiganPhenophaseMap({data,historical=false,region,onRe
          <ul className="rg-records">{p.species.map((x,i)=><li key={i}>{x.name} · <time dateTime={x.date}>{dateLabel(x.date)}</time> · {x.source==="usa-npn"?"USA-NPN":"iNaturalist"}</li>)}</ul>
          <p className="nygeo-phase-sources">USA-NPN: {p.sourceReports['usa-npn']} submissions from {p.reportingSites} sites · iNaturalist: {p.sourceReports.inaturalist} annotated records from {p.reportingObservers} observers</p>
         </article>;
-       })}</div>:<p className="nygeo-empty">No eligible reports in this archived sample for {active.name} {phaseFilter==="all"?"":"· "+phaseFilter}. A quiet sample does not establish absence.</p>}
-       <div className="nygeo-evidence-footer">The chart below follows {active.name}. It counts all groups in the archived window.</div>
+       })}</div>:<p className="nygeo-empty">No eligible reports in this archived sample for {active.name} {phaseFilter==="all"?"":"· "+phaseFilter}. A blank day in the notebook needn’t mean a quiet day outdoors.</p>}
+       <div className="nygeo-evidence-footer">Below, follow {active.name} through the year. The chart includes every group on this page.</div>
       </div>}
     </div>
    </div>

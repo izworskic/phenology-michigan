@@ -14,17 +14,17 @@ export default function SeasonalFieldRead({ read }) {
       <div style={{ padding: "19px 20px 14px", background: "linear-gradient(110deg, #e9efe0, #f6f4e8)", borderBottom: "1px solid #d9dfcd" }}>
         <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 9 }}>
           <Leaf size={18} color="#3e7049" />
-          <h2 id="field-read-title" style={{ fontSize: 20, fontFamily: "Georgia, serif", margin: 0, color: "#233d2a" }}>The living field desk</h2>
+          <h2 id="field-read-title" style={{ fontSize: 20, fontFamily: "Georgia, serif", margin: 0, color: "#233d2a" }}>Along the bay and the AuSable</h2>
           <span style={{ marginLeft: "auto", fontSize: 11, padding: "3px 9px", border: "1px solid #b7c7a7", color: "#3d5e42", borderRadius: 20 }}>{archived ? "Archived evidence" : "Dated field evidence"}</span>
         </div>
         <p style={{ margin: "7px 0 0", fontSize: 13.5, color: "#4d604b", lineHeight: 1.5 }}>
-          What the recent record actually supports, and one thing to look for yourself. Analysis through {read.asOfDate}. No unverified emergence or arrival predictions.
+          One river gauge and a season’s worth of warmth give us two ways to read the year. Notes through {read.asOfDate}. Confirm local conditions before making a trip.
         </p>
       </div>
       <div style={{ padding: "16px 20px 18px" }}>
         {evidence && (
           <div aria-label="Archive data coverage" style={{ background: "#f5f8f1", border: "1px solid #d8e3d2", borderRadius: 10, padding: "10px 12px", marginBottom: 12, color: "#3e5844", fontSize: 12.5, lineHeight: 1.6 }}>
-            <strong>How complete is the evidence?</strong>
+            <strong>How many days could we measure?</strong>
             <div>Over the last {evidence.daysExpected} calendar days: {evidence.riverDays} AuSable gauge readings and {evidence.heatDays} gridded heat readings. These counts measure archived coverage, not forecast accuracy.</div>
             {(evidence.missingDates?.length > 0 || evidence.duplicateDates?.length > 0 || revised) && <div style={{ color: "#7a5631" }}>
               {evidence.missingDates?.length > 0 ? `${evidence.missingDates.length} dates have no archived record. ` : ""}

@@ -23,10 +23,10 @@ export default function FirstFreezeJourney({evidence}) {
   return <section className="ff" id="first-freeze" aria-labelledby="ff-title" data-foundry-pilot="first-freeze">
     <div className="ff-masthead">
       <div className="ff-mast-copy">
-        <p className="ff-eyebrow">Saginaw Bay · A living field journey · Foundry pilot 01</p>
+        <p className="ff-eyebrow">Saginaw Bay · A year in the marsh</p>
         <h2 id="ff-title">The First Freeze</h2>
-        <p className="ff-deck">Start with actual DNR waterfowl surveys, explore the coming cold nights, then follow the Saginaw Bay marsh through four changing seasons and four documented viewing places.</p>
-        <p className="ff-dateline">Evidence checked for <strong>{evidence.asOf}</strong> · {evidence.inSeason?"Calendar chapter shown for this season.":"Outside the October–April First Freeze season; explore the chapters as a seasonal preview."} No chapter confirms a biological event.</p>
+        <p className="ff-deck">The first rim of ice takes very little water out of a bay. To a duck feeding in the shallows it may take away the whole dining room. Follow the birds from one marsh to the next.</p>
+        <p className="ff-dateline">Field notes for <strong>{evidence.asOf}</strong> · {evidence.inSeason?"The chapter follows the calendar.":"The freeze watch runs from October through April."} Look to the dated counts for actual observations.</p>
       </div>
       <div className="ff-horizon" aria-hidden="true">
         <div className="ff-moon"/><div className="ff-reeds"><i/><i/><i/><i/><i/></div>
@@ -41,7 +41,7 @@ export default function FirstFreezeJourney({evidence}) {
       <div className="ff-journal-heading">
         <span className="ff-part">02 / Read the landscape</span>
         <h3>Four chapters of the water year</h3>
-        <p>Pick a season to change the interpretation. The NOAA, weather and bird observations below keep their actual dates and do not change just because you choose a chapter.</p>
+        <p>Read the same marsh in four seasons. The counts, weather and lake readings keep their original dates as you turn the pages.</p>
       </div>
       <nav aria-label="Select seasonal chapter" className="ff-chapters">
         {FIRST_FREEZE_CHAPTERS.map((c,i)=><button key={c.id} type="button" className={chapter.id===c.id?"ff-chapter is-selected":"ff-chapter"} aria-pressed={chapter.id===c.id}
@@ -78,7 +78,7 @@ export default function FirstFreezeJourney({evidence}) {
           <h3>{site.name}</h3>
           <p>{site.reason}</p>
           <p className="ff-habitat"><strong>Landscape:</strong> {site.habitat}</p>
-          <div className="ff-field-plan"><h4>What to watch for</h4><p>{site.watchFor}</p><h4>Make a field visit useful</h4><ol>{site.fieldPlan?.map((step,i)=><li key={i}>{step}</li>)}</ol></div>
+          <div className="ff-field-plan"><h4>What to watch for</h4><p>{site.watchFor}</p><h4>On your visit</h4><ol>{site.fieldPlan?.map((step,i)=><li key={i}>{step}</li>)}</ol></div>
           <p className="ff-next"><strong>Your next step:</strong> {site.fieldAction}</p>
           <p className="ff-access-note">{site.caution}</p>
         </div>
@@ -93,7 +93,7 @@ export default function FirstFreezeJourney({evidence}) {
 
       <div className="ff-reports">
         <div>
-          <span className="ff-part">04 / Supplementary checklists</span>
+          <span className="ff-part">04 / In the county notebook</span>
           <h3>Bird reports · {local.county}</h3>
           <p>{site.name} is in {local.county}. These records cover the whole county over the last ten days. They do not establish sightings at this viewpoint.</p>
           <a href={local.link} target="_blank" rel="noopener noreferrer">Open {local.county} eBird reports</a>
@@ -109,7 +109,7 @@ export default function FirstFreezeJourney({evidence}) {
       </div>
 
       <footer className="ff-foot">
-        <div><strong>The interpretation ends where the evidence ends.</strong><p>Ice is an offshore grid-cell reference, forecast lows are modeled for Bay City, and bird reports are countywide. None is a safety assessment, confirmed migration wave, accessible parking claim, or a guarantee of wildlife at the chosen site.</p></div>
+        <div><strong>How far these readings reach</strong><p>Ice is an offshore grid-cell reference, forecast lows are modeled for Bay City, and bird reports are countywide. None is a safety assessment, confirmed migration wave, accessible parking claim, or a guarantee of wildlife at the chosen site.</p></div>
         <nav aria-label="Continue into the specialist engines">
           <a href="/#living-season">The natural year</a>
           <a href="https://chrisizworski.com/waterfowl-freeze-line/">Waterfowl Freeze-Line</a>

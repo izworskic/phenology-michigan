@@ -1,3 +1,4 @@
+import AlmanacLink from "../components/AlmanacLink";
 import Head from 'next/head';
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowUpRight, ChevronDown, Clock3, Flower2, LocateFixed, MapPin, RefreshCw, ShieldCheck, X } from 'lucide-react';
@@ -729,7 +730,7 @@ export default function BloomTracker({ initialSnapshot = null, fixtureName = nul
 
       <main className="page-shell">
         <header className="topbar">
-          <a className="brand" href="/">Michigan Phenology</a><span className="brand-divider">/</span><strong>Bloom Tracker</strong>
+          <AlmanacLink className="brand">Michigan Phenology</AlmanacLink><span className="brand-divider">/</span><strong>Bloom Tracker</strong>
           {fixtureName && <span className="fixture-badge">TEST · {fixtureName}</span>}
           <button type="button" className="refresh" onClick={refresh} disabled={refreshing || Boolean(fixtureName)} aria-label="Refresh bloom status"><RefreshCw size={15} className={refreshing ? 'spin' : ''} /><span>{refreshing ? 'Refreshing' : 'Refresh'}</span></button>
         </header>
@@ -737,7 +738,7 @@ export default function BloomTracker({ initialSnapshot = null, fixtureName = nul
         <section className="intro-block">
           <div className="kicker"><Flower2 size={15} /> Michigan Bloom Tracker</div>
           <h1>What is worth the drive, and when?</h1>
-          <p>Explore 19 Michigan bloom destinations, from spring woodland flowers, cherry and apple blossoms to summer lavender and sunflowers and autumn garden displays. Verified observations—not the calendar—decide what is worth the drive.</p>
+          <p>A flower festival is obliged to keep its date. A cherry tree has a little more latitude. Explore 19 Michigan bloom destinations and read the latest report before making a drive.</p>
           <div className="updated"><span className={seasonalMode ? "bloom-idle-dot" : "live-dot"} />{seasonalMode ? 'Season planning view · no current bloom is being inferred from the calendar' : ` Updated ${formatUpdated(snapshot?.generatedAt)} · ${snapshot?.delivery === 'persisted' ? 'banked live snapshot' : fixtureName ? 'product test fixture' : snapshot ? 'live check' : 'checking live sources'}`}</div>
         </section>
 
@@ -768,7 +769,7 @@ export default function BloomTracker({ initialSnapshot = null, fixtureName = nul
             <div className="bloom-wave-read" role="status" aria-live="polite">
               <div><strong>{planningMonth==='all' ? 'Start with a month' : `${monthLabel}: ${visibleDestinations.length} matching ${visibleDestinations.length===1?'stop':'stops'}`}</strong>
               <p>{planningMonth==='all' ? 'Select a month to reveal its possible flowers across Michigan. The counts reflect the flower type and region filters below.' :
-                visibleDestinations.length ? 'Choose a named place below, then verify fresh bloom observations and operating hours. These are typical planning windows, not a report of flowers open today.' :
+                visibleDestinations.length ? 'Choose a garden or an orchard below. The calendar tells you when to start looking. A recent report and today’s opening hours will tell you whether to go.' :
                 'No tracked display matches this month with your current flower and region choices. Select a different month or clear a filter.'}</p></div>
               <a href="#where-title">View matching places <ArrowUpRight size={14}/></a>
             </div>
@@ -835,7 +836,7 @@ export default function BloomTracker({ initialSnapshot = null, fixtureName = nul
           </>
         )}
 
-        <footer><span>Michigan Bloom Tracker</span><a href="/">Explore the natural year in Michigan Phenology</a><span>Built by <a href="https://chrisizworski.com/chris-izworski/">Chris Izworski</a></span></footer>
+        <footer><span>Michigan Bloom Tracker</span><AlmanacLink>Explore the natural year in Michigan Phenology</AlmanacLink><span>Built by <a href="https://chrisizworski.com/chris-izworski/">Chris Izworski</a></span></footer>
       </main>
 
       <style jsx>{`

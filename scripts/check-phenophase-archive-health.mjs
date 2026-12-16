@@ -44,7 +44,7 @@ assert.ok(app.includes('!isHistoricalFocus && !isFirstFreezeFocus && <script def
 assert.ok(player.includes("'&focus=1#living-season'")&&player.includes("focusMode?standardUrl:focusUrl"),
  'Focus must be opt-in, reversible, and use native reload links');
 assert.ok(player.includes('archiveHealth(index,healthNow)'));
-assert.ok(player.includes("No new capture has been recorded recently; this is not evidence"));
+assert.ok(player.includes("A gap in the record tells us nothing about activity outdoors."));
 assert.ok(player.includes('No visitor reports are required'));
 assert.ok(css.includes('.nytm-focus-link')&&css.includes('.nytm-health--stale'));
 assert.ok(!css.includes('.adsbygoogle')&&!css.includes('.google-auto-placed')&&!css.includes('google_ads'),

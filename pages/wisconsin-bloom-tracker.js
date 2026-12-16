@@ -1,3 +1,4 @@
+import AlmanacLink from "../components/AlmanacLink";
 import Head from 'next/head';
 import Script from 'next/script';
 import {useEffect, useMemo, useRef, useState} from 'react';
@@ -136,13 +137,13 @@ export default function WisconsinBloomTracker(){
       <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema)}}/>
     </Head>
     <main className="wisconsin-bloom" onClickCapture={trackWisconsinClick}>
-      <nav className="wi-top" aria-label="Bloom trackers"><a href="/">Phenology</a><span>/</span><a href="/bloom-tracker">Michigan Bloom Tracker</a><span>/</span><strong>Wisconsin</strong></nav>
+      <nav className="wi-top" aria-label="Bloom trackers"><AlmanacLink>Phenology</AlmanacLink><span>/</span><a href="/bloom-tracker">Michigan Bloom Tracker</a><span>/</span><strong>Wisconsin</strong></nav>
       <section className="wi-hero">
         <div className="wi-hero-grid">
           <div className="wi-hero-copy">
             <div className="wi-kicker"><Flower2 size={14}/> Wisconsin Bloom Tracker · 2027</div>
             <h1>When will Wisconsin bloom?</h1>
-            <p className="wi-lead">Door County cherry blossoms, Madison lilacs, island lavender and sunflower fields. Find the right week, choose a place, and check what’s actually been reported before the drive.</p>
+            <p className="wi-lead">An orchard above Green Bay and a lilac in Madison keep different calendars. Choose a Wisconsin garden or orchard and look for the date of the last visit before setting yours.</p>
             <div className="wi-hero-actions"><a href="#wi-map" data-wi-action="wi_map_jump" data-wi-surface="hero" className="wi-main-action">Explore the flower map <ArrowRight size={15}/></a><a href="#wi-destinations" data-wi-action="wi_map_jump" data-wi-surface="hero">Compare 9 destinations</a></div>
             <div className="wi-hero-bottom"><span className="wi-neutral-dot"/> <strong>{anyVerified?'Recent verified reports available':'Season planning · no current bloom claim'}</strong><span> · {now.toLocaleDateString('en-US',{timeZone:'America/Chicago',month:'long',day:'numeric',year:'numeric'})}</span></div>
           </div>
@@ -152,7 +153,7 @@ export default function WisconsinBloomTracker(){
       <section className="wi-season-banner" aria-label="Wisconsin bloom season status">
         <div>
           <span className="wi-kicker">Wisconsin · seasonal outlook</span>
-          <h2>{localWisconsinDay(now).month>=10||localWisconsinDay(now).month<=3?'The main flower season is resting. Plan the spring sequence.':'Bloom season unfolds in waves, not on one peak date.'}</h2>
+          <h2>{localWisconsinDay(now).month>=10||localWisconsinDay(now).month<=3?'Where will the first flowers open?':'Which flowers are taking their turn?'}</h2>
           <p>{localWisconsinDay(now).month>=10||localWisconsinDay(now).month<=3?'Watch Madison’s early garden flowers first, then May orchard blossoms and summer fields. No archived 2026 report is treated as a current 2027 observation.':'Use the seasonal windows below to pick a likely week. A dated operator report decides whether the trip is actually worthwhile.'}</p>
         </div>
         <div className="wi-next-watch"><span>Next seasonal chapter</span><strong>Madison spring blossoms</strong><small>April · UW–Madison & Olbrich Gardens</small></div>
@@ -184,16 +185,16 @@ export default function WisconsinBloomTracker(){
         <p className="wi-small">Primary sources: <a data-wi-action="wi_official_source" data-wi-destination="door-county-cherries" data-wi-surface="comparison" href="https://www.doorcounty.com/experience/cherries/">Destination Door County’s cherry report</a> and <a data-wi-action="wi_official_source" data-wi-destination="uw-arboretum" data-wi-surface="comparison" href="https://arboretum.wisc.edu/news/arboretum-news/whats-in-bloom/">UW’s dated garden bloom bulletin</a>.</p>
       </section>
       <section className="wi-destinations" id="wi-destinations">
-        <div className="wi-heading"><span className="wi-kicker">Destination field guides</span><h2>Compare the places before you go</h2><p>Each destination has a genuine visitor plan and source links. All bloom labels default to unknown until a dated observation is available.</p></div>
+        <div className="wi-heading"><span className="wi-kicker">Destination field guides</span><h2>Compare the places before you go</h2><p>Before you choose a road, check what was flowering on the last visit. Where the date is missing, the state of the flowers is unknown.</p></div>
         <div className="wi-stop-list">{visible.map((stop,index)=><WisconsinStop stop={stop} index={index} key={stop.id} now={now} observations={observations}/>)}</div>
       </section>
-      <section className="wi-notes" id="wi-notes"><div className="wi-heading"><span className="wi-kicker">Dated Wisconsin bloom notes · April–September</span><h2>What changed this week?</h2><p>Only attributable, time-stamped bloom-stage evidence enters the current notes. Opening dates, archived photos and typical season windows are never a substitute.</p></div>
-        {latestSources.length?<ul>{latestSources.map(note=><li key={note.destinationId+note.observedAt}><strong>{WISCONSIN.destinations.find(d=>d.id===note.destinationId)?.name}</strong> · {note.stage} on <FormatDate iso={note.observedAt}/> · <a href={note.sourceUrl}>Source</a></li>)}</ul>:<div className="wi-empty"><strong>No recent verified Wisconsin field notes.</strong> The available 2026 Arboretum reports are archived seasonal evidence, not current 2027 conditions. We will only show a present bloom state when the current dated source is available.</div>}
-        <div className="wi-source-bar"><div><b>Evidence feed</b><span>{checkedAt?'Latest stored observation feed checked. No unsupported bloom-stage inference.':'No evidence-feed response confirmed yet.'}</span></div><button type="button" onClick={()=>{trackWisconsinEvent('wi_source_refresh',{surface:'notes'});update();}} disabled={loading}><RefreshCcw size={14}/>{loading?'Checking':'Check for source notes'}</button></div>
-        <p className="wi-small">For an immediate decision, open the original <a href="https://www.doorcounty.com/experience/cherries/">Door County cherry-stage report</a> or <a href="https://arboretum.wisc.edu/news/arboretum-news/whats-in-bloom/">UW Arboretum dated bloom bulletin</a>. The evidence feed currently requires reviewed observations; pressing refresh does not crawl those sites live.</p>
+      <section className="wi-notes" id="wi-notes"><div className="wi-heading"><span className="wi-kicker">Dated Wisconsin bloom notes · April–September</span><h2>What changed this week?</h2><p>An opening day is a promise made by a gardener. For the flowers, look for a dated report from someone who has seen them.</p></div>
+        {latestSources.length?<ul>{latestSources.map(note=><li key={note.destinationId+note.observedAt}><strong>{WISCONSIN.destinations.find(d=>d.id===note.destinationId)?.name}</strong> · {note.stage} on <FormatDate iso={note.observedAt}/> · <a href={note.sourceUrl}>Source</a></li>)}</ul>:<div className="wi-empty"><strong>No recent verified Wisconsin field notes.</strong> The Arboretum’s 2026 notes are a record of that spring. A new season needs a fresh visit.</div>}
+        <div className="wi-source-bar"><div><b>Field notes</b><span>{checkedAt?'We checked the latest notes on file.':'We haven’t been able to check the latest notes yet.'}</span></div><button type="button" onClick={()=>{trackWisconsinEvent('wi_source_refresh',{surface:'notes'});update();}} disabled={loading}><RefreshCcw size={14}/>{loading?'Checking':'Check for newer notes'}</button></div>
+        <p className="wi-small">For an immediate decision, open the original <a href="https://www.doorcounty.com/experience/cherries/">Door County cherry-stage report</a> or <a href="https://arboretum.wisc.edu/news/arboretum-news/whats-in-bloom/">UW Arboretum dated bloom bulletin</a>. This button checks the reports already reviewed here. Visit the garden or orchard links above for their latest news.</p>
       </section>
       <section className="wi-faq"><div className="wi-heading"><span className="wi-kicker">Wisconsin bloom questions</span><h2>When does Wisconsin bloom?</h2></div>{FAQ.map(({question,answer})=><details key={question}><summary onClick={()=>trackWisconsinEvent('wi_faq_open',{surface:'state_faq'})}>{question}</summary><p>{answer}</p></details>)}</section>
-      <section className="wi-more"><div><span className="wi-kicker">The Great Lakes bloom network</span><h2>Two states. Separate seasonal truth.</h2><p>Michigan’s 19-stop tracker retains its own data pipeline and bloom map. Wisconsin has its own source registry and observation rules. A peak in Door County must never change Traverse City’s bloom status.</p></div><a href="/bloom-tracker" data-wi-action="wi_state_handoff" data-wi-selection="michigan" data-wi-surface="footer">Explore Michigan’s 19 flower destinations <ArrowUpRight size={16}/></a></section>
+      <section className="wi-more"><div><span className="wi-kicker">Across Lake Michigan</span><h2>Has spring crossed the lake?</h2><p>An orchard in Door County can be white with blossom and tell you very little about an orchard above Grand Traverse Bay. Put the two reports side by side.</p></div><a href="/bloom-tracker" data-wi-action="wi_state_handoff" data-wi-selection="michigan" data-wi-surface="footer">Explore Michigan’s 19 flower destinations <ArrowUpRight size={16}/></a></section>
       <footer className="wi-footer"><span>Wisconsin Bloom Tracker · Seasonal planning and sourced field reports · Not affiliated with venue operators</span><a href="https://chrisizworski.com/chris-izworski/">Built by Chris Izworski</a></footer>
     </main>
   </>;

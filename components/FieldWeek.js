@@ -1,150 +1,78 @@
-import React, { useEffect, useRef, useState } from "react";
-import {
-  fieldWindow,
-  routeFor,
-  months,
-  regions,
-  shortDate,
-} from "../lib/field-week.mjs";
-const cues = {
-  "lake-smoke": [
-    "Lake smoke at dawn",
-    "When cold air moves over warmer water, look for wisps rising from the surface. Check the wind and water temperature before you go.",
-  ],
-  frogs: [
-    "Listen for spring peepers",
-    "On a mild evening, pause near a wetland and listen for short, high whistles. Try one call at a time before sorting out the chorus.",
-  ],
-  fireflies: [
-    "Watch the grass at dusk",
-    "On a warm, still evening, watch the darker edge of a field. Give your eyes time to adjust and follow one flash at a time.",
-  ],
-  trillium: [
-    "Follow the trillium bloom",
-    "On a woodland walk, compare tightly folded buds with flowers that have opened. Check the regional flowering history before a longer trip.",
-  ],
-  blooms: [
-    "What’s still in bloom?",
-    "Look for a dated report from the garden you plan to visit. A festival date alone can’t tell you how many flowers have opened.",
-  ],
-  "leaf-change": [
-    "Follow one tree into fall",
-    "Pick a tree you pass often. Look for the first change at the crown, then check which branches still hold their leaves next week.",
-  ],
-  frost: [
-    "Look for frost at first light",
-    "Check the outlook for a clear, quiet dawn. Compare the grass in the shade with the first patch of ground to catch the sun.",
-  ],
-  waterfowl: [
-    "Scan the marsh for moving flocks",
-    "From a public overlook, check the edge of the reeds and the open water. Compare the birds feeding there with those flying through.",
-  ],
-  salamanders: [
-    "Look for the first spring rains",
-    "Follow the thaw and the evening rain forecast. Look for an organized spring walk before heading out.",
-  ],
-  woodcock: [
-    "Listen for woodcock at dusk",
-    "Listen for a low, nasal call from an open field, followed by a twitter as the bird climbs. Learn the sound before you go.",
-  ],
-  hummingbirds: [
-    "Watch for the first hummingbirds",
-    "Clean your feeder and check regional spring reports. Record the first bird you see in your own yard.",
-  ],
+import React, { useContext, useEffect, useRef, useState } from "react";
+import { FieldSelection } from "./FieldSelection";
+import { essayFor } from "../lib/almanac.mjs";
+import { fromGuide } from "../lib/almanac-route.mjs";
+import { fieldWindow, routeFor, regions, months } from "../lib/field-week.mjs";
+import catalog from "../data/natural-year-connections.json";
+
+// Keep the stories and the dated calendar separate. A winter essay can be
+// about fruit or a duck even on a day when only lake smoke has a forecast.
+const subjects = {
+  "lake-smoke": "Lake smoke",
+  frogs: "Frog calls",
+  fireflies: "Firefly nights",
+  trillium: "Trillium",
+  blooms: "Flowering gardens",
+  "leaf-change": "Saginaw Bay calendar",
+  frost: "Frosty mornings",
+  waterfowl: "Marsh birds",
+  salamanders: "Salamanders",
+  woodcock: "Woodcock at dusk",
+  hummingbirds: "Hummingbirds",
 };
-const photographs = {
-  woodcock: [
-    "/woodcock-media/woodcock-ground.webp",
-    "American woodcock standing among fallen pine needles",
-    "Kentucky · Mar 2022",
-    "Rev. Lee A. Payne, Jr.",
-    "https://www.inaturalist.org/observations/108886506",
-    "CC BY 4.0",
-    "https://creativecommons.org/licenses/by/4.0/",
-  ],
-  "lake-smoke": [
-    "/lake-smoke/lake-smoke-hero.jpg",
-    "Fog lifting above a snowy Great Lakes shoreline",
-    "Lake Michigan · Jan 2014",
-    "Edward Stojakovic",
-    "https://commons.wikimedia.org/wiki/File:Steaming_Lake_Michigan_(11809462446).jpg",
-    "CC BY 2.0",
-    "https://creativecommons.org/licenses/by/2.0/",
-  ],
-  frogs: [
-    "/frog-media/photos/peeper.webp",
-    "A tan spring peeper on a green leaf",
-    "Northern spring peeper",
-    "Sara L Giles",
-    "https://www.inaturalist.org/observations/60547728",
-    "CC0",
-    "https://creativecommons.org/publicdomain/zero/1.0/",
-  ],
-};
-function Plate({ watch }) {
-  const photo = photographs[watch.id];
+function destination(essay, area, period) {
+  if (essay.chapter === "freeze")
+    return period === "now"
+      ? "/?experience=first-freeze#first-freeze"
+      : "/?experience=first-freeze&guide=" +
+          area +
+          "." +
+          period +
+          "#first-freeze";
+  if (essay.chapter === "berry")
+    return "/?region=detroit&view=history&archiveRegion=detroit&year=2026&date=2026-12-16#living-season";
+  if (["birds", "reports"].includes(essay.chapter))
+    return period === "now"
+      ? "#living-season"
+      : "/?region=" + area + "#living-season";
+  const watch = catalog.experiences.find((w) => w.id === essay.chapter);
+  const call =
+    essay.chapter === "frogs"
+      ? essay.season === "Summer"
+        ? "#frog-green"
+        : "#frog-peeper"
+      : "";
+  return fromGuide(routeFor(watch, area).href + call, area, period);
+}
+
+function Plate({ essay }) {
   const [failed, setFailed] = useState(false);
   const image = useRef(null);
   useEffect(() => {
-    // A server-rendered image can fail before React attaches its error handler.
     const img = image.current;
     if (img?.complete && !img.naturalWidth) setFailed(true);
   }, []);
-  if (!photo || failed)
-    return (
-      <div className="fw-span">
-        <span>Usual Michigan window</span>
-        <strong>
-          {shortDate("2025-" + watch.start)} – {shortDate("2025-" + watch.end)}
-        </strong>
-        <div aria-hidden="true">
-          {months.map((m, i) => (
-            <b
-              key={m}
-              className={
-                fieldWindow("2025-01-01", m).watches.some(
-                  (w) => w.id === watch.id,
-                )
-                  ? "fw-mark"
-                  : ""
-              }
-            >
-              {m[0]}
-            </b>
-          ))}
-        </div>
-        <small>Timing varies by weather and location.</small>
-      </div>
-    );
+  if (failed) return null;
   return (
-    <figure>
-      <img
-        ref={image}
-        src={photo[0]}
-        alt={photo[1]}
-        onError={() => setFailed(true)}
-      />
-      <figcaption>
-        {photo[2]} · <a href={photo[4]}>{photo[3]}</a> ·{" "}
-        <a href={photo[6]}>{photo[5]}</a> · cropped
-      </figcaption>
+    <figure className="al-plate">
+      <span
+        className="al-crop"
+        style={{ "--col": essay.slot % 3, "--row": Math.floor(essay.slot / 3) }}
+      >
+        <img
+          ref={image}
+          src={"/almanac/" + essay.season.toLowerCase() + ".webp"}
+          width="1536"
+          height="1024"
+          alt={essay.illustration}
+          onError={() => setFailed(true)}
+        />
+      </span>
+      <figcaption>Field illustration · {essay.caption}</figcaption>
     </figure>
   );
 }
-const focus = [
-  "lake-smoke",
-  "lake-smoke",
-  "frogs",
-  "frogs",
-  "trillium",
-  "fireflies",
-  "fireflies",
-  "fireflies",
-  "leaf-change",
-  "waterfowl",
-  "frost",
-  "lake-smoke",
-];
+
 export default function FieldWeek({
   today,
   region,
@@ -152,26 +80,14 @@ export default function FieldWeek({
   period,
   setPeriod,
 }) {
-  const [subject, setSubject] = useState("");
-  const { label, watches } = fieldWindow(today, period);
-  const target =
-    focus[
-      months.includes(period)
-        ? months.indexOf(period)
-        : Number(today.slice(5, 7)) - 1
-    ];
-  const watch =
-    watches.find((e) => e.id === subject) ||
-    watches.find((e) => e.id === target) ||
-    watches.find((e) => e.id === "lake-smoke") ||
-    watches[0];
-  const { href, action, scope } = routeFor(watch, region);
+  const { label, watches, month } = fieldWindow(today, period);
+  const { setLens } = useContext(FieldSelection);
+  const essay = essayFor(region, month);
+  const href = destination(essay, region, period);
   const planning = period !== "now";
   const place = regions.find((r) => r.id === region).name;
-  function changePeriod(value) {
-    setSubject("");
-    setPeriod(value);
-  }
+  const leaves = essay.chapter === "leaf-change";
+  const other = watches.filter((w) => w.id !== essay.chapter);
   return (
     <section id="field-week" className="fw" aria-label="Michigan field guide">
       <form className="fw-form" method="get" action="/#field-week">
@@ -197,7 +113,7 @@ export default function FieldWeek({
               name="period"
               aria-label="Field guide time"
               value={period}
-              onChange={(e) => changePeriod(e.target.value)}
+              onChange={(e) => setPeriod(e.target.value)}
             >
               <option value="now">This week</option>
               <option value="next">Next week</option>
@@ -211,40 +127,25 @@ export default function FieldWeek({
         </div>
         <noscript>
           <style>
-            {".fw-choices,.rg-switch,.rg-more,.fw-return button{display:none!important}"}
+            {".rg-switch,.rg-more,.fw-return button{display:none!important}"}
           </style>
           <button type="submit">Show field guide →</button>
         </noscript>
       </form>
       <div role="status" className="fw-sr">
-        {place}, {label}. {cues[watch.id][0]}.{" "}
-        {planning
-          ? "Calendar only"
-          : "Regional reports below"}
-      </div>
-      <div className="fw-feature" id="watch-subject">
-        <Plate key={watch.id} watch={watch} />
-        <div className="fw-text">
-          <div className="fw-kicker">
-            {planning ? "Usual timing" : "What to watch"} <i /> {label}
-          </div>
-          <h2>{cues[watch.id][0]}</h2>
-          <p>{cues[watch.id][1]}</p>
-          <small>
-            {scope === "Regional guide" ? place : scope} · {planning ? "Calendar only" : "Seasonal cue"}
-          </small>
-          <a className="fw-cta" href={href}>
-            {action} <span aria-hidden="true">→</span>
-          </a>
-        </div>
+        {place}, {label}. {essay.title}.{" "}
+        {planning ? "Usual season" : "Reports below"}.
       </div>
       {planning && (
         <div className="fw-return">
-          <span>Planning view. Trackers open on their own dates.</span>
+          <span>
+            {period === "next" ? "For a return visit" : "A page for " + period}{" "}
+            · Reports and forecasts keep their own dates.
+          </span>
           <button
             type="button"
             onClick={() => {
-              changePeriod("now");
+              setPeriod("now");
               document.querySelector(".fw-bar select")?.focus();
             }}
           >
@@ -252,29 +153,71 @@ export default function FieldWeek({
           </button>
         </div>
       )}
-      {watches.length > 1 && (
-        <div
-          className="fw-choices"
-          role="group"
-          aria-label="Choose a seasonal subject"
-        >
-          {watches.map((w) => (
-            <button
-              key={w.id}
-              type="button"
-              aria-pressed={watch.id === w.id}
-              onClick={() => {
-                setSubject(w.id);
-                document
-                  .getElementById("watch-subject")
-                  ?.scrollIntoView({ block: "nearest" });
-              }}
-            >
-              {w.title}
-            </button>
-          ))}
+      <article
+        id="watch-subject"
+        className="al-page"
+        key={region + period}
+        aria-labelledby="al-title"
+      >
+        <div className="al-spread">
+          <Plate essay={essay} />
+          <div className="al-copy">
+            <div className="al-eyebrow">
+              {essay.season} · {label}
+            </div>
+            <h2 id="al-title">{essay.title}</h2>
+            {essay.paragraphs.map((line) => (
+              <p key={line}>{line}</p>
+            ))}
+            <p className="al-last">
+              {period === "next" && !leaves ? essay.revisit : essay.closer}
+            </p>
+            {leaves ? (
+              <details className="al-leaf">
+                <summary className="fw-cta">
+                  {essay.action}
+                  <span aria-hidden="true">+</span>
+                </summary>
+                <p>{essay.revisit}</p>
+              </details>
+            ) : (
+              <a
+                className="fw-cta"
+                href={href}
+                onClick={
+                  href === "#living-season" ? () => setLens("now") : undefined
+                }
+              >
+                {planning &&
+                href.endsWith("#living-season") &&
+                essay.chapter !== "berry"
+                  ? "See current reports for " + place
+                  : essay.action}
+                <span aria-hidden="true">→</span>
+              </a>
+            )}
+          </div>
         </div>
-      )}
+        {other.length > 0 && (
+          <nav className="al-more" aria-label="Other seasonal chapters">
+            <span>Also in season</span>
+            {other.map((w) => {
+              const target = routeFor(w, region);
+              return (
+                <a href={fromGuide(target.href, region, period)} key={w.id}>
+                  {w.id === "lake-smoke"
+                    ? target.scope.startsWith("Shore")
+                      ? "Lake smoke · " + target.scope.split(" · ")[1]
+                      : "Lake smoke · Great Lakes"
+                    : w.id === "frost" && target.scope === "Michigan guide"
+                      ? "Michigan frost map"
+                      : subjects[w.id]}
+                </a>
+              );
+            })}
+          </nav>
+        )}
+      </article>
     </section>
   );
 }

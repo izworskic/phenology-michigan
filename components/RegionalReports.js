@@ -12,14 +12,14 @@ export function BirdList({sample,Heading}){
   <Heading><Bird size={18} aria-hidden="true"/>{notable?"Notable birds":"Birds"} · {county}</Heading>
   <div aria-live="polite">
    {state==="loading" ? <p>Checking {county} sightings…<noscript> Open eBird below to check reports without JavaScript.</noscript></p> :
-   state==="unavailable" ? <p>Can’t load {county} bird reports. <button type="button" onClick={reload}>Try again</button></p> :
+   state==="unavailable" ? <p>We couldn’t reach the {county} bird reports. <button type="button" onClick={reload}>Try again</button></p> :
    birds.length ? <>
      <ul>{birds.slice(0,3).map(b=><Entry key={b.name} {...b} detail={notable&&!b.reviewed?"Review pending":null}/>)}</ul>
      {birds.length>3&&<details><summary>Show {birds.length-3} more {birds.length===4?"bird":"birds"}</summary>
       <ul>{birds.slice(3).map(b=><Entry key={b.name} {...b} detail={notable&&!b.reviewed?"Review pending":null}/>)}</ul></details>}
-    </> : <p>No recent sightings in this {county} sample.</p>}
+    </> : <p>No {county} bird reports reached this page in the past ten days.</p>}
   </div>
-  <footer><a href={link} target="_blank" rel="noreferrer">{county} on eBird ↗</a> · Past 10 days</footer>
+  <footer><a href={link} target="_blank" rel="noreferrer">{county} on eBird ↗</a> · Sightings from the past 10 days</footer>
  </section>
 }
 
@@ -34,7 +34,7 @@ export default function RegionalReports({reports,group="all",compact=false}){
   <section className="rg-observations">
    <Heading><Leaf size={18} aria-hidden="true"/>{label}</Heading>
    {visible.length ? <ul>{visible.map((r,i)=><Entry key={i} {...r} detail={<>{r.detail} · <a href={r.link} target="_blank" rel="noreferrer">{r.source} ↗</a></>}/>)}</ul> :
-    !note && <p>No {group==="all"?"seasonal changes":label.toLowerCase()} reported for {place} in the USA-NPN and iNaturalist sample.</p>}
+    !note && <p>The {place} page has no fresh {group==="all"?"field notes":label.toLowerCase()+" notes"} from these two sources. A quiet page leaves plenty to look for.</p>}
    {note&&<p>{place} · {note}</p>}
    {reports.window&&<footer>{reports.window} · USA-NPN and iNaturalist</footer>}
   </section>

@@ -1,3 +1,4 @@
+import {fromGuide} from "../lib/almanac-route.mjs";
 import { FieldSelection } from "./FieldSelection";
 import RegionalReports from "./RegionalReports";
 import {routeFor} from "../lib/field-week.mjs";
@@ -20,7 +21,7 @@ const nextMonth = day => new Date(Date.UTC(2027,0,day)).toLocaleDateString("en-U
 const DETAIL = {
   next:{title:"Next on the calendar"},
   regions:{title:"Spring timing by region"},
-  history:{title:"Time Machine"},
+  history:{title:"Turn back the calendar"},
 };
 function WatchLink({row, next=false}) {
   const {area}=useContext(FieldSelection);
@@ -30,15 +31,15 @@ function WatchLink({row, next=false}) {
     <div className="ny-watch-top">
       <span className="ny-watch-icon"><Icon size={18}/></span>
       <div className="ny-watch-copy">
-        <span className="ny-watch-category">{LABEL[row.category]||"Nature"} · {next ? "Next typical window" : "Usual seasonal window"}</span>
+        <span className="ny-watch-category">{LABEL[row.category]||"Nature"} · {next ? "Usual start" : "Usual seasonal window"}</span>
         <h4>{row.title}</h4>
       </div>
       {next && <span className="ny-watch-start">{nextMonth(row.windowStartDoy)}</span>}
     </div>
     <p>{row.what}</p>
-    <a href={href} className="ny-watch-link">{action} <ArrowRight size={15}/></a>
+    <a href={fromGuide(href,area)} className="ny-watch-link">{action} <ArrowRight size={15}/></a>
     <details className="ny-watch-caution">
-      <summary>What this does not confirm</summary>
+      <summary>How to read these dates</summary>
       <p>{row.caution} <span>{scope} · {row.scope}.</span></p>
     </details>
   </article>;
@@ -58,7 +59,7 @@ function Report({entry}) {
 
 function HistoricalBand({name, entry, note, href}) {
   return <article className="ny-history-row">
-    <div className="ny-history-head"><div><h4>{name}</h4><p>{note}</p></div><a href={href}>Deep study <ArrowRight size={14}/></a></div>
+    <div className="ny-history-head"><div><h4>{name}</h4><p>{note}</p></div><a href={href}>Read the field guide <ArrowRight size={14}/></a></div>
     {entry ? <>
       <div className="ny-range-wrap" aria-label={`Historical reporting window ${springDate(entry.start)} to ${springDate(entry.end)}, reporting center ${springDate(entry.center)}`}>
         <div className="ny-range-rail">
@@ -118,21 +119,21 @@ export default function NaturalYearDispatch({read,geography}) {
         <a href="https://www.usanpn.org/data" target="_blank" rel="noreferrer">Visit USA-NPN ↗</a>
        </article>
        <div className="ny-watches"><div className="ny-section-title"><Clock3 size={19}/><h4>Right now on the calendar</h4></div>
-        {current.length ? current.map(w=><WatchLink row={w} key={w.id}/>) : <p>No featured specialist window overlaps this date.</p>}
+        {current.length ? current.map(w=><WatchLink row={w} key={w.id}/>) : <p>There’s a pause between chapters on the calendar.</p>}
        </div>
       </div>
       <p>This overview never treats a statewide report as a local sighting. A seasonal window describes usual timing.</p>
     </details>}
     <div className="rg-more" role="group" aria-label="Other ways to explore">
-      {[["history","Time Machine"],["next","Next on the calendar"],["regions","Compare regions"]].map(([id,label])=>
+      {[["history","Turn back the calendar"],["next","Next on the calendar"],["regions","Compare regions"]].map(([id,label])=>
         <button key={id} type="button" aria-pressed={view===id} onClick={()=>switchTo(view===id?"now":id)}>{label}</button>)}
     </div>
     {!local && <div className="ny-inner">
       {view==="history" && <PhenophaseTimeMachine />}
       {view!=="history"&&!read&&<p>Spring history and upcoming windows are temporarily unavailable. The field guide still has seasonal suggestions.</p>}
       {view==="next" && read && <div className="ny-next-grid">
-        {future.length?future.map(w=><WatchLink row={w} key={w.id} next/>):<p className="ny-empty">Upcoming seasonal windows are unavailable. The ordinary annual calendar remains below.</p>}
-        <div className="ny-next-note"><CalendarDays size={19}/><p>The listed dates are rough annual entry points. A spring frost, an unusually warm week, or changing conditions may shift actual events. Check each specialist tracker rather than using these dates as a forecast.</p></div>
+        {future.length?future.map(w=><WatchLink row={w} key={w.id} next/>):<p className="ny-empty">The next dates haven’t come through. You can still read the year by month below.</p>}
+        <div className="ny-next-note"><CalendarDays size={19}/><p>A date in this column is a good time to start looking. The trilliums will have the last word. Check the local guide before making a trip.</p></div>
       </div>}
       {view==="regions" && read && <div className="ny-regional">
         <div className="ny-region-picker"><MapPin size={18}/><label htmlFor="ny-regions">Spring history area</label>
@@ -141,7 +142,7 @@ export default function NaturalYearDispatch({read,geography}) {
             {read.historicalRegions.map(r=><option value={r.id} key={r.id}>{r.name}</option>)}
           </select>
         </div>
-        {!chosen ? <p>No matching spring history for {reports.place}. Choose one of the seven areas above to compare.</p> : <>
+        {!chosen ? <p>We don’t have a spring record that fits {reports.place}. Choose one of the seven areas above for a comparison.</p> : <>
         <p className="ny-region-scope">{chosen.scopeNote}. These histories describe spring reporting patterns. Local weather instruments appear separately below.</p>
         <div className="ny-history-grid">
           <HistoricalBand name="Large-flowered trillium" entry={chosen.trillium} note={"Flowering-annotated public reports · "+chosen.trilliumSampleRegion} href="/michigan-trillium"/>

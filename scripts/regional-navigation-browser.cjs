@@ -71,7 +71,7 @@ async function check(browser,width){
   assert.doesNotMatch(await panel.innerText(),/detroit bird|marquette bird/i);
   assert.equal(new URL(page.url()).searchParams.get("region"),"houghton");
   await map.selectOption("gaylord");
-  await body.getByText(/No recent sightings/).waitFor();
+  await body.getByText(/bird reports reached this page/).waitFor();
   assert.equal(await body.locator("li").count(),0);
   await map.selectOption("lansing");
   await body.getByRole("button",{name:"Try again"}).click();
@@ -85,15 +85,17 @@ async function check(browser,width){
     assert.equal(await map.inputValue(),id);
     assert.equal(await page.locator(".nygeo-pin.selected b").innerText(),name);
   }
+  const question=await page.locator(".al-map-note").innerText();
   await page.locator('.nygeo-marker-wrap[data-region="lansing"]').press("Enter");
+  assert.notEqual(await page.locator(".al-map-note").innerText(),question);
   await checkBird("lansing");
-  await btn("Time Machine").click();
+  await btn("Turn back the calendar").click();
   await page.locator(".nytm .nygeo-pin").first().waitFor();
   assert.equal(await chart.inputValue(),"lansing");
   await selectPin("Keweenaw");
   assert.equal(await chart.inputValue(),"houghton");
   assert.match(await page.locator(".nytm-comparison").innerText(),/Keweenaw/);
-  await page.getByLabel("Previous recorded day").click();
+  await page.getByLabel("Previous entry").click();
   assert.equal(await chart.inputValue(),"houghton");
   await chart.selectOption("marquette");
   assert.equal(await map.inputValue(),"marquette");
@@ -104,6 +106,41 @@ async function check(browser,width){
   await btn("Compare regions").click();
   await panel.locator("#ny-regions").waitFor();
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
+  const time=page.getByLabel("Field guide time");
+  const regions=await guide.locator("option").evaluateAll(options=>options.map(o=>o.value));
+  const titles=new Set(), plates=new Set();
+  for(const month of ["December","April","July","October"]){
+    await time.selectOption(month);
+    for(const id of regions){
+      await guide.selectOption(id);
+      const art=await page.locator(".al-crop img").evaluate(async img=>{
+        await img.decode();
+        const css=getComputedStyle(img);
+        return [img.currentSrc,css.getPropertyValue("--row"),css.getPropertyValue("--col")].join("/");
+      });
+      plates.add(art);
+      titles.add(await page.locator("#al-title").innerText());
+      const action=page.locator(".al-page .fw-cta");
+      assert.ok(await action.isVisible());
+      if(await action.evaluate(el=>el.tagName==="SUMMARY")){
+        await action.click();
+        assert.ok(await page.locator(".al-leaf p").isVisible());
+      }else{
+        const href=await action.getAttribute("href");
+        assert.ok(href && href!=="#turning-year",id+" "+month);
+        if(month==="April" && id==="gaylord")assert.match(href,/region=northeast&guide=gaylord.April/);
+      }
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width,id+" "+month);
+    }
+  }
+  assert.equal(titles.size,36);
+  assert.equal(plates.size,36);
+  await time.selectOption("next");
+  await btn("Back to this week").click();
+  assert.equal(await time.inputValue(),"now");
+  await guide.selectOption("detroit");
+  await checkBird("detroit");
+  console.log("PASS 36 distinct illustrations and essays, local actions and return to this week at",width);
   assert.deepEqual(errors,[]);
   console.log("PASS guide, slow switch, Life, pins, empty, retry, archive, calendar and comparison at",width);
   await page.close();
