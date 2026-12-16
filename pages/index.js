@@ -1,13 +1,17 @@
+import FieldWeek from "../components/FieldWeek";
+import { FieldSelection } from "../components/FieldSelection";
+import { validRegion, months } from "../lib/field-week.mjs";
+import { bayEvidence, sevenDayFrostClear } from "../lib/bay-evidence.mjs";
 import Head from "next/head";
-import { civilDateLabel, michiganCivilDay } from "../lib/civil-date.mjs";
+import { civilDateLabel } from "../lib/civil-date.mjs";
 import { useState, useEffect, useMemo } from "react";
 import { LineChart, Line, XAxis, YAxis, ReferenceLine, ResponsiveContainer, Tooltip } from "recharts";
 import { Bird, Fish, Flower2, Waves, Thermometer, Sprout, Egg, TreePine, Feather, Compass, Droplets, X, Sunrise, Snowflake, Sparkles, Link2, BarChart3, ArrowRight, Target, Check, Clock, Leaf, ChevronRight } from "lucide-react";
 import {
-  dayOfYear, normalMeanF, gddSeries, EVENTS, CAT, seasonOf, classify, RIVERS, moonPhase, seasonOffsetDays, seasonOffsetPhrase, turningYear, monthOfDoy,
+  dayOfYear, eventTiming, overlap, normalMeanF, gddSeries, EVENTS, CAT, seasonOf, classify, RIVERS, moonPhase, seasonOffsetDays, seasonOffsetPhrase, turningYear, monthOfDoy,
   MID_MONTH_DOY, MONTH_ABBR, cToF, hatchThresholds, projectOnset, doyToDate, activeIndicators, coOccurring, emergenceForecast, gardenWindow, LAST_FROST_DOY, FIRST_FROST_DOY, huntingForecast, rutClock, fallColor, bayHatch,
 } from "../lib/phenology";
-import { fetchRegional, fetchRivers, fetchGddActual, fetchBirds, fetchAusableStats, fetchForecast, fetchGddHistory, fetchBuoy, fetchAlerts, fetchRiverForecast, fetchAurora, withTimeout } from "../lib/sources";
+import { fetchRegional, fetchRivers, fetchGddActual, fetchBirds, fetchForecast, fetchGddHistory, fetchBuoy, fetchAlerts, fetchRiverForecast, fetchAurora, withTimeout } from "../lib/sources";
 import { readHistory, readAlmanac } from "../lib/history";
 import { readSignals, emptySignals } from "../lib/signals";
 import { skyTonight } from "../lib/sky";
@@ -86,13 +90,13 @@ function Wheel({ doy, accent, onSelect, activeTags }) {
   );
 }
 
-function Instrument({ Icon, label, value, unit, sub, live, accent }) {
+function Instrument({ Icon, label, value, unit, sub, live, badge, accent }) {
   return (
     <div style={{ border: "1px solid #e4dcc8", borderRadius: 14, padding: "14px 16px", background: "rgba(255,255,255,0.55)", minWidth: 0 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
         <Icon size={16} color={accent} />
         <span style={{ fontSize: 11.5, letterSpacing: "0.06em", textTransform: "uppercase", color: "#8a7d62", fontFamily: "Georgia, serif" }}>{label}</span>
-        <span style={{ marginLeft: "auto", fontSize: 9.5, letterSpacing: "0.08em", textTransform: "uppercase", color: live ? "#5a8a4a" : "#b08828", border: `1px solid ${live ? "#bcd3ad" : "#e3d2a6"}`, borderRadius: 6, padding: "1px 6px", whiteSpace: "nowrap" }}>{live ? "live" : "modeled"}</span>
+        <span style={{ marginLeft: "auto", fontSize: 9.5, letterSpacing: "0.08em", textTransform: "uppercase", color: live ? "#5a8a4a" : "#b08828", border: `1px solid ${live ? "#bcd3ad" : "#e3d2a6"}`, borderRadius: 6, padding: "1px 6px", whiteSpace: "nowrap" }}>{value === "n/a" ? "unavailable" : badge || (live ? "live" : "modeled")}</span>
       </div>
       <div><span style={{ fontSize: 28, color: "#2b2a1f", fontWeight: 600, fontFamily: "Fraunces, Georgia, serif" }}>{value}</span><span style={{ fontSize: 13, color: "#8a7d62", marginLeft: 4 }}>{unit}</span></div>
       <div style={{ fontSize: 11.5, color: "#9a8f76", marginTop: 2, overflowWrap: "anywhere" }}>{sub}</div>
@@ -102,7 +106,7 @@ function Instrument({ Icon, label, value, unit, sub, live, accent }) {
 
 function EventRow({ ev, doy, state, onSelect }) {
   const C = CAT[ev.cat]; const Icon = CAT_ICON[ev.cat];
-  const tag = state === "active" ? "usual window" : state === "imminent" ? `${ev.s - doy} d to usual reference` : `reference ${doy - ev.p} d ago`;
+  const tag = state === "active" ? "usual window" : state === "imminent" ? `~${eventTiming(ev,doy).until} d to usual window` : `window ended ~${eventTiming(ev,doy).since} d ago`;
   const tagColor = state === "active" ? "#5a8a4a" : state === "imminent" ? "#b08828" : "#a89c83";
   return (
     <div onClick={onSelect ? () => onSelect(ev) : undefined} style={{ display: "flex", alignItems: "flex-start", gap: 10, padding: "9px 0", borderBottom: "1px solid #ece4d2", cursor: onSelect ? "pointer" : "default" }}>
@@ -118,8 +122,8 @@ function EventRow({ ev, doy, state, onSelect }) {
 function EventPopout({ ev, doy, actualTotal, thresholds, season, onClose }) {
   if (!ev) return null;
   const C = CAT[ev.cat]; const Icon = CAT_ICON[ev.cat];
-  const within = ev.e > 365 ? (doy >= ev.s || doy <= ev.e % 365) : (doy >= ev.s && doy <= ev.e);
-  const status = within ? "Inside the usual calendar window, not locally confirmed" : ev.s - doy > 0 ? `Usual window begins in about ${ev.s - doy} days` : `Usual window ended about ${doy - ev.e} days ago`;
+  const {active:within, until, since} = eventTiming(ev,doy);
+  const status = within ? "Inside the usual calendar window, not locally confirmed" : until <= since ? `Usual window begins in about ${until} days` : `Usual window ended about ${since} days ago`;
   let projLine = null;
   if (ev.cat === "hatch" && actualTotal != null) {
     const thr = thresholds[ev.name];
@@ -177,12 +181,21 @@ const SIGNAL_CHECKS = {
   "Flowering dogwood bloom": { kind: "soil", min: 60 },
   "Walleye spring spawn": { kind: "water", min: 42, max: 52 },
   "Brook and brown trout spawn": { kind: "water", max: 49 },
-  "Fireflies emerge": { kind: "water", min: 62 },
   "Walleye summer lows": { kind: "water", min: 70 },
   "First hard frost": { kind: "frost" },
 };
 
-export default function Home({ almanac, archivedAlmanac, regional, rivers, gddActual, birds, stats, forecast, gddHistory, history, riverForecast, sky, aurora, springIndex, observations, bay, inat, drought, alerts, doy, season, normToday, dateStr, generatedAt, fieldRead, speciesTrials, naturalYear, geographyEvidence, firstFreeze, firstFreezeFocused }) {
+export default function Home({ almanac, archivedAlmanac, regional, rivers, gddActual, birds, forecast, gddHistory, history, riverForecast, sky, aurora, springIndex, observations, bay, inat, drought, alerts, doy, season, normToday, dateStr, generatedAt, fieldRead, speciesTrials, naturalYear, geographyEvidence, firstFreeze, firstFreezeFocused, initialArea, initialPeriod }) {
+  const [area,setArea] = useState(initialArea);
+  const [lens,setLens] = useState("now");
+  function openReportsMap() {
+    setLens("map");
+    requestAnimationFrame(() => {
+      const target=document.getElementById("field-map");
+      target?.focus({preventScroll:true});
+      target?.scrollIntoView({block:"start"});
+    });
+  }
   const [mounted, setMounted] = useState(false);
   const [riverId, setRiverId] = useState("ausable");
   const [sel, setSel] = useState(null);
@@ -193,8 +206,7 @@ export default function Home({ almanac, archivedAlmanac, regional, rivers, gddAc
   const thresholds = useMemo(() => hatchThresholds(), []);
   const river = rivers.find((r) => r.id === riverId) || rivers[0];
   // How far this year is running from normal, read out of the banked record. This is the whole
-  // point of keeping the record: the calendar says what usually happens, the record says whether
-  // this year is early or late, and the event lists below are shifted accordingly.
+  // reference for the regional heat estimate only. Observations and the calendar stay independent.
   const seasonOffset = useMemo(() => seasonOffsetDays(gddActual?.total ?? null, doy), [gddActual, doy]);
   const seasonPhrase = seasonOffsetPhrase(seasonOffset);
   const year = useMemo(() => turningYear(), []);
@@ -222,29 +234,21 @@ export default function Home({ almanac, archivedAlmanac, regional, rivers, gddAc
     const markHot = () => { if (hotIdx == null) hotIdx = parts.length - 1; };
     // Lead with Saginaw Bay, the home water.
     if (bay && bay.iceConc != null && bay.iceConc >= 5) {
-      parts.push(`Saginaw Bay is ${Math.round(bay.iceConc)} percent ice covered${bay.windMph != null ? `, wind ${bay.windMph} mph out of the ${degToCompass(bay.windDirDeg)}` : ""}, a hard-water and shoreline season.`);
-    } else if (bay && bay.waterTempF != null) {
-      const windTxt = bay.windMph != null ? `, ${bay.windMph} mph out of the ${degToCompass(bay.windDirDeg)}${bay.waveFt != null ? ` and ${bay.waveFt}-foot chop` : ""}` : "";
-      let fishTxt = "";
-      if (doy >= 105 && doy <= 140) fishTxt = " The walleye are on the spawning run in the rivers and the shallows.";
-      else if (doy >= 195 && doy <= 245) fishTxt = " Summer heat has the walleye deep; work the structure early and late.";
-      else if (doy >= 260 && doy <= 312) fishTxt = " The walleye are feeding up shallow as the water cools, the second run of the year.";
-      else if (bay.waterTempF >= 60) fishTxt = " Good water for getting the kayak out along the beach.";
-      parts.push(`Saginaw Bay is ${bay.waterTempF} degrees${windTxt}.${fishTxt}`);
-    } else if (bay && bay.glseaF != null) {
-      parts.push(`Saginaw Bay's surface is about ${bay.glseaF} degrees by satellite.`);
+      parts.push(`NOAA estimated ${Math.round(bay.iceConc)}% ice in one offshore Saginaw Bay grid cell on ${bay.iceDate}. This reading cannot establish ice conditions at shore.`);
+    } else if (bay?.waterTempF != null) {
+      parts.push(`Saginaw Bay buoy 45203 recorded ${bay.waterTempF}°F water at ${bay.observedAt.slice(11,16)} UTC on ${bay.observedAt.slice(0,10)}.`);
+    } else if (bay?.glseaF != null) {
+      parts.push(`NOAA estimated a surface temperature of ${bay.glseaF}°F in one offshore Saginaw Bay grid cell on ${bay.glseaDate}.`);
     }
-    // Bay hatches: the lake flies and the Hex.
     const bh = bayHatch(doy, bay && bay.waterTempF != null ? bay.waterTempF : null);
     const bhOn = bh.filter((x) => x.ready).map((x) => x.name.replace(/,.*$/, ""));
     const hexBay = bh.find((x) => /hex/i.test(x.name));
-    if (bhOn.length) { parts.push(`The ${bhOn.join(" and ")} ${bhOn.length === 1 ? "is" : "are"} coming off the bay${hexBay && hexBay.ready ? ", and the walleye and perch are gorging on it" : ""}.`); if (hexBay && hexBay.ready) markHot(); }
+    if (bhOn.length) { parts.push(`The bay's water temperature fits the usual hatch window for ${bhOn.join(" and ")}. Look for insects at the water's edge to confirm.`); if (hexBay?.ready) markHot(); }
     else if (hexBay && !hexBay.ready && /days out/.test(hexBay.status)) parts.push(`The Hex on the bay is ${hexBay.status}.`);
     // Local rivers: geographic reference independent of any reader's or author's home.
     const sag = rivers.find((r) => r.id === "saginaw") || {};
     if (sag.flow != null) {
-      const sagTxt = sag.flow < 50 ? "running slack, pushed around by the bay's wind and seiche" : `running ${sag.flow} cfs${sag.trend && sag.trend !== "steady" ? `, ${sag.trend}` : ""}`;
-      parts.push(`The Kawkawlin River enters Saginaw Bay along the western shore north of Bay City, and the nearby Saginaw River is ${sagTxt}.`);
+      parts.push(`The Saginaw River gauge recorded ${sag.flow} cfs at ${sag.flowAt.slice(11,16)} UTC. Flow here can reverse, so the sign matters.`);
     }
     // The AuSable, the occasional trip north, only in trout-relevant seasons.
     if ((doy >= 100 && doy <= 195) || (doy >= 255 && doy <= 300)) {
@@ -280,8 +284,8 @@ export default function Home({ almanac, archivedAlmanac, regional, rivers, gddAc
     }
     // Spring index leaf-out, shown only while it is still seasonally fresh (late winter into early summer)
     if (springIndex && springIndex.leafDoy != null && doy <= 165) {
-      const ld = doyToDate(springIndex.leafDoy).toLocaleDateString("en-US", { month: "long", day: "numeric" });
-      const anomTxt = springIndex.leafAnom == null || Math.abs(springIndex.leafAnom) < 1 ? "right on the long-term normal" : springIndex.leafAnom < 0 ? `${Math.abs(Math.round(springIndex.leafAnom))} days ahead of the normal` : `${Math.round(springIndex.leafAnom)} days behind the normal`;
+      const ld = new Date(Date.UTC(Number(firstFreeze.asOf.slice(0,4)),0,springIndex.leafDoy)).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone:"UTC" });
+      const anomTxt = springIndex.leafAnom == null ? "with no comparison available" : Math.abs(springIndex.leafAnom) < 1 ? "right on the long-term normal" : springIndex.leafAnom < 0 ? `${Math.abs(Math.round(springIndex.leafAnom))} days ahead of the normal` : `${Math.round(springIndex.leafAnom)} days behind the normal`;
       parts.push(`The national spring index put first leaf-out near ${ld} this year, ${anomTxt}.`);
     }
     // photoperiod and soil, the master clocks behind the calendar
@@ -289,7 +293,7 @@ export default function Home({ almanac, archivedAlmanac, regional, rivers, gddAc
       const h = Math.floor(forecast.daylightH), m = Math.round((forecast.daylightH - h) * 60);
       const dir = forecast.daylightDeltaMin > 0.2 ? "still lengthening" : forecast.daylightDeltaMin < -0.2 ? "shortening" : "near its turn";
       let soilTxt = "";
-      if (forecast.soilF != null) soilTxt = forecast.soilF < 50 ? `, and the soil at six inches is ${forecast.soilF} degrees, still too cold for warm-season planting` : doy >= 75 && doy <= 175 ? `, and the soil at six inches is ${forecast.soilF} degrees, one useful spring growth signal` : `, and the soil at six inches is ${forecast.soilF} degrees; this is a temperature reading, not a claim of active garden or mushroom growth`;
+      if (forecast.soilF != null) soilTxt = forecast.soilF < 50 ? `, and the modeled soil temperature at 6 cm is ${forecast.soilF} degrees, still too cold for warm-season planting` : doy >= 75 && doy <= 175 ? `, and the modeled soil temperature at 6 cm is ${forecast.soilF} degrees, one useful spring growth signal` : `, and the modeled soil temperature at 6 cm is ${forecast.soilF} degrees; this is a temperature reading, not a claim of active garden or mushroom growth`;
       parts.push(`Daylight is ${h} hours ${m} minutes, ${dir} about ${Math.abs(forecast.daylightDeltaMin)} minutes a day${soilTxt}.`);
     }
     // frost climatology: anchor the growing season in spring and again toward fall
@@ -309,9 +313,9 @@ export default function Home({ almanac, archivedAlmanac, regional, rivers, gddAc
     }).filter(Boolean).sort((x, y) => x.doy - y.doy);
     const activeHatch = upcoming.find((u) => u.active);
     const nextHatch = upcoming.find((u) => !u.active);
-    if (activeHatch && nextHatch) parts.push(`The ${activeHatch.name.replace(/ hatch.*/i, "")} is on now; the ${nextHatch.name.replace(/ hatch.*/i, "")} projects to ${fmtDate(nextHatch.doy)}, about ${nextHatch.doy - doy} days out.`);
+    if (activeHatch && nextHatch) parts.push(`The ${activeHatch.name.replace(/ hatch.*/i, "")} is in its usual hatch window. The ${nextHatch.name.replace(/ hatch.*/i, "")} projects to ${fmtDate(nextHatch.doy)}, about ${nextHatch.doy - doy} days out.`);
     else if (nextHatch) parts.push(`The next hatch worth waiting for is the ${nextHatch.name.replace(/ hatch.*/i, "")}, projected around ${fmtDate(nextHatch.doy)}, about ${nextHatch.doy - doy} days out.`);
-    else if (activeHatch) parts.push(`The ${activeHatch.name.replace(/ hatch.*/i, "")} is the hatch on the water now.`);
+    else if (activeHatch) parts.push(`The ${activeHatch.name.replace(/ hatch.*/i, "")} is in its usual hatch window.`);
     // the indicator linkage worth acting on right now
     const ind = activeIndicators(doy).find((i) => i.state === "active");
     if (ind) parts.push(ind.signal);
@@ -340,7 +344,7 @@ export default function Home({ almanac, archivedAlmanac, regional, rivers, gddAc
     }
     if (hotIdx != null && hotIdx > 0) { const [hot] = parts.splice(hotIdx, 1); parts.unshift(hot); }
     return parts.join(" ");
-  }, [rivers, stats, gddAnom, actualTotal, gddNow, thresholds, doy, birds, forecast, springIndex, bay, drought, riverForecast]);
+  }, [rivers, gddAnom, actualTotal, gddNow, thresholds, doy, birds, forecast, springIndex, bay, drought, riverForecast]);
 
   const indicators = useMemo(() => activeIndicators(doy).filter((i) => i.state !== "recent"), [doy]);
 
@@ -355,7 +359,7 @@ export default function Home({ almanac, archivedAlmanac, regional, rivers, gddAc
   // Computed garden planting window: live soil temperature and the frost outlook against each crop's
   // soil-temperature need, with frost-sensitive crops gated on the average last frost having passed.
   const garden = useMemo(() => {
-    const frostClear = !!forecast && (!forecast.frost || forecast.frost.length === 0);
+    const frostClear = sevenDayFrostClear(forecast);
     return gardenWindow(doy, forecast?.soilF ?? null, frostClear);
   }, [forecast, doy]);
   const showGarden = garden.length > 0;
@@ -370,7 +374,7 @@ export default function Home({ almanac, archivedAlmanac, regional, rivers, gddAc
     const chips = [];
     if (river && river.flow != null) {
       const arrow = river.trend === "rising" ? "\u2197" : river.trend === "dropping" ? "\u2198" : "\u2192";
-      chips.push({ k: "river", label: river.name, value: `${river.flow}`, unit: "cfs", sub: river.trend && river.trend !== "steady" ? `${arrow} ${river.trend}` : "steady" });
+      chips.push({ k: "river", label: river.name, value: `${river.flow}`, unit: "cfs", sub: river.trend ? `${arrow} ${river.trend}` : "gauge reading" });
     }
     const wTemp = river && river.temp != null ? Math.round(cToF(river.temp)) : (bay && bay.waterTempF != null ? bay.waterTempF : null);
     if (wTemp != null) chips.push({ k: "water", label: "Water", value: `${wTemp}`, unit: "\u00B0F", sub: river && river.temp != null ? "river" : "the bay" });
@@ -404,22 +408,28 @@ export default function Home({ almanac, archivedAlmanac, regional, rivers, gddAc
   };
 
   // Live instruments, each tagged with the tab it belongs to, so the grid can be split by theme.
+  const gaugeLabel = (gauge, key) => {
+    const date = gauge[key + "At"];
+    const status = gauge[key + "Provisional"] ? "provisional" : "approved";
+    return `USGS ${gauge.site} · ${status} · ${date.slice(0,16).replace("T"," ")} UTC`;
+  };
   const instruments = useMemo(() => {
     const a = [];
-    a.push({ tab: "water", Icon: Droplets, label: `${river ? river.name : "River"} flow`, value: river && river.flow != null ? river.flow : "n/a", unit: "cfs", sub: river && river.flow != null ? `USGS gauge${river.trend && river.trend !== "steady" ? ", " + river.trend : ""}` : "no live reading", live: !!(river && river.flow != null), accent: CAT.water.color });
-    a.push({ tab: "water", Icon: Fish, label: "River water", value: river && river.temp != null ? Math.round(cToF(river.temp)) : "n/a", unit: "deg F", sub: river && river.temp != null ? `${river.name}, USGS` : "no temperature sensor on this gauge", live: !!(river && river.temp != null), accent: CAT.fish.color });
-    a.push({ tab: "water", Icon: Waves, label: "Lake Huron level", value: regional.level != null ? regional.level.toFixed(2) : "176.95", unit: "m IGLD", sub: regional.level != null ? "Saginaw Bay, NOAA" : "seasonal normal", live: regional.level != null, accent: CAT.water.color });
-    if (bay && bay.windMph != null) a.push({ tab: "water", Icon: Compass, label: "Saginaw Bay wind", value: bay.windMph, unit: "mph", sub: `out of the ${degToCompass(bay.windDirDeg)}, buoy 45203${bay.waveFt != null ? `, ${bay.waveFt} ft seas` : ""}`, live: true, accent: CAT.water.color });
-    if (bay && bay.waterTempF != null) a.push({ tab: "water", Icon: Waves, label: "Bay water, buoy", value: bay.waterTempF, unit: "deg F", sub: bay.waterTempF >= 43 && bay.waterTempF <= 50 ? "in the walleye spawn window" : "Saginaw Bay buoy 45203", live: true, accent: CAT.fish.color });
-    if (bay && bay.iceConc != null && bay.iceConc >= 1) a.push({ tab: "water", Icon: Snowflake, label: "Bay ice cover", value: Math.round(bay.iceConc), unit: "percent", sub: `Saginaw Bay, GLERL satellite${bay.iceDate ? `, ${bay.iceDate}` : ""}`, live: true, accent: CAT.water.color });
-    else if (bay && bay.glseaF != null) a.push({ tab: "water", Icon: Thermometer, label: "Lake surface, satellite", value: bay.glseaF, unit: "deg F", sub: `GLSEA whole-bay average${bay.glseaDate ? `, ${bay.glseaDate}` : ""}`, live: true, accent: CAT.fish.color });
-    a.push({ tab: "garden", Icon: Sprout, label: "Soil, 6 inches", value: forecast?.soilF != null ? forecast.soilF : "n/a", unit: "deg F", sub: forecast?.soilF != null ? (forecast.soilF >= 50 ? "active; morels and warm-season planting" : "still cold for warm-season crops") : "unavailable", live: forecast?.soilF != null, accent: CAT.garden.color });
-    a.push({ tab: "garden", Icon: Snowflake, label: "Frost watch", value: forecast?.frost?.length ? forecast.frost[0].low : (forecast?.coldest != null ? forecast.coldest : "n/a"), unit: "deg F low", sub: forecast?.frost?.length ? `frost ${civilDateLabel(forecast.frost[0].date, { weekday: "short" })} night; protect tender plants` : (forecast?.coldest != null ? "no frost in the 7-day outlook" : "unavailable"), live: forecast?.coldest != null, accent: CAT.water.color });
-    if (forecast && forecast.snowDepthIn != null && forecast.snowDepthIn >= 0.5) a.push({ tab: "garden", Icon: Snowflake, label: "Snow on ground", value: forecast.snowDepthIn, unit: "in", sub: "modeled, Open-Meteo", live: true, accent: CAT.water.color });
-    a.push({ tab: "sky", Icon: Sunrise, label: "Daylight", value: forecast?.daylightH != null ? `${Math.floor(forecast.daylightH)}h ${Math.round((forecast.daylightH - Math.floor(forecast.daylightH)) * 60)}m` : "n/a", unit: "", sub: forecast?.daylightH != null ? `${forecast.daylightDeltaMin > 0 ? "+" : ""}${forecast.daylightDeltaMin} min/day${forecast.sunrise ? `, ${forecast.sunrise} to ${forecast.sunset}` : ""}` : "unavailable", live: forecast?.daylightH != null, accent: season.color });
-    a.push({ tab: "trends", Icon: Thermometer, label: "Bay City air, now", value: airF != null ? airF : normToday, unit: "deg F", sub: airF != null ? `current observation${regional.air.forecast ? ", " + regional.air.forecast.toLowerCase() : ""}` : "seasonal normal", live: airF != null, accent: season.color });
-    a.push({ tab: "trends", Icon: Sprout, label: "Degree days, actual", value: actualTotal != null ? actualTotal : gddNow, unit: "GDD50", sub: actualTotal != null ? "gridded estimate since Jan 1, Open-Meteo" : "modeled", live: actualTotal != null, accent: CAT.garden.color });
-    a.push({ tab: "trends", Icon: TreePine, label: "Season anomaly", value: gddAnom != null ? (gddAnom >= 0 ? "+" : "") + gddAnom : "0", unit: "GDD vs normal", sub: gddAnom != null ? "heat-sum difference; not a calendar-day shift" : "gridded degree days pending", live: gddAnom != null, accent: CAT.bird.color });
+    a.push({ tab: "water", Icon: Droplets, label: `${river ? river.name : "River"} flow`, value: river && river.flow != null ? river.flow : "n/a", unit: "cfs", sub: river && river.flow != null ? gaugeLabel(river,"flow") + (river.trend ? ` · ${river.trend} vs. 2 days ago` : "") : "no live reading", live: !!(river && river.flow != null), accent: CAT.water.color });
+    a.push({ tab: "water", Icon: Fish, label: "River water", value: river && river.temp != null ? Math.round(cToF(river.temp)) : "n/a", unit: "deg F", sub: river && river.temp != null ? gaugeLabel(river,"temp") : "no recent temperature reading", live: !!(river && river.temp != null), accent: CAT.fish.color });
+    a.push({ tab: "water", Icon: Waves, label: "Lake Huron level", value: regional.level != null ? regional.level.toFixed(2) : "n/a", unit: "m IGLD", sub: regional.level != null ? "Saginaw Bay, NOAA" : "reading unavailable", live: regional.level != null, accent: CAT.water.color });
+    if (bay && bay.windMph != null) a.push({ tab: "water", Icon: Compass, label: "Saginaw Bay wind", value: bay.windMph, unit: "mph", sub: `${bay.windDirDeg == null ? "" : degToCompass(bay.windDirDeg) + " · "}buoy 45203${bay.waveFt != null ? `, ${bay.waveFt} ft seas` : ""}`, live: true, accent: CAT.water.color });
+    if (bay?.waterTempF == null) a.push({ tab:"water", Icon:Waves, label:"Bay water, buoy", value:"n/a", unit:"", sub:"No verified reading from buoy 45203 in the past three hours.", live:false, accent:CAT.fish.color });
+    if (bay && bay.waterTempF != null) a.push({ tab: "water", Icon: Waves, label: "Bay water, buoy", value: bay.waterTempF, unit: "deg F", sub: `45203 · ${bay.observedAt.slice(0,16).replace("T"," ")} UTC`, live: true, accent: CAT.fish.color });
+    if (bay && bay.iceConc != null && bay.iceConc >= 1) a.push({ tab: "water", Icon: Snowflake, label: "Offshore ice grid", value: Math.round(bay.iceConc), unit: "percent", sub: `GLERL offshore cell${bay.iceDate ? `, ${bay.iceDate}` : ""}`, live: false, badge: "daily", accent: CAT.water.color });
+    else if (bay && bay.glseaF != null) a.push({ tab: "water", Icon: Thermometer, label: "Lake surface, satellite", value: bay.glseaF, unit: "deg F", sub: `GLSEA offshore cell${bay.glseaDate ? `, ${bay.glseaDate}` : ""}`, live: false, badge: "daily", accent: CAT.fish.color });
+    a.push({ tab: "garden", Icon: Sprout, label: "Soil, 6 cm", value: forecast?.soilF != null ? forecast.soilF : "n/a", unit: "deg F", sub: forecast?.soilF != null ? (forecast.soilF >= 50 ? "modeled near Bay City" : "still cold for warm-season crops") : "unavailable", live: false, accent: CAT.garden.color });
+    a.push({ tab: "garden", Icon: Snowflake, label: "Frost watch", value: forecast?.frost?.length ? forecast.frost[0].low : (forecast?.coldest != null ? forecast.coldest : "n/a"), unit: "deg F low", sub: forecast?.frost?.length ? `frost ${civilDateLabel(forecast.frost[0].date, { weekday: "short" })} night; protect tender plants` : (sevenDayFrostClear(forecast) ? "no frost in the 7-day outlook" : "incomplete outlook"), live: false, accent: CAT.water.color });
+    if (forecast && forecast.snowDepthIn != null && forecast.snowDepthIn >= 0.5) a.push({ tab: "garden", Icon: Snowflake, label: "Snow on ground", value: forecast.snowDepthIn, unit: "in", sub: "modeled, Open-Meteo", live: false, accent: CAT.water.color });
+    a.push({ tab: "sky", Icon: Sunrise, label: "Daylight", value: forecast?.daylightH != null ? `${Math.floor(forecast.daylightH)}h ${Math.round((forecast.daylightH - Math.floor(forecast.daylightH)) * 60)}m` : "n/a", unit: "", sub: forecast?.daylightH != null ? `${forecast.daylightDeltaMin > 0 ? "+" : ""}${forecast.daylightDeltaMin} min/day${forecast.sunrise ? `, ${forecast.sunrise} to ${forecast.sunset}` : ""}` : "unavailable", live: false, badge: "calculated", accent: season.color });
+    a.push({ tab: "trends", Icon: Thermometer, label: "Bay City air, now", value: airF ?? "n/a", unit: "deg F", sub: airF != null ? `current observation${regional.air.forecast ? ", " + regional.air.forecast.toLowerCase() : ""}` : "reading unavailable", live: airF != null, accent: season.color });
+    a.push({ tab: "trends", Icon: Sprout, label: "Grayling heat estimate", value: actualTotal ?? "n/a", unit: "GDD50", sub: actualTotal != null ? "gridded estimate since Jan 1, Open-Meteo" : "estimate unavailable", live: false, accent: CAT.garden.color });
+    a.push({ tab: "trends", Icon: TreePine, label: "Season anomaly", value: gddAnom != null ? (gddAnom >= 0 ? "+" : "") + gddAnom : "n/a", unit: "GDD vs normal", sub: gddAnom != null ? "heat-sum difference; not a calendar-day shift" : "gridded degree days pending", live: false, accent: CAT.bird.color });
     return a;
   }, [river, airF, normToday, regional, actualTotal, gddNow, gddAnom, forecast, bay, season]);
   const InstrumentGrid = ({ which }) => {
@@ -427,7 +437,7 @@ export default function Home({ almanac, archivedAlmanac, regional, rivers, gddAc
     if (!items.length) return null;
     return (
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 12, marginBottom: 18 }}>
-        {items.map((x, i) => <Instrument key={i} Icon={x.Icon} label={x.label} value={x.value} unit={x.unit} sub={x.sub} live={x.live} accent={x.accent} />)}
+        {items.map((x, i) => <Instrument key={i} Icon={x.Icon} label={x.label} value={x.value} unit={x.unit} sub={x.sub} badge={x.badge} live={x.live} accent={x.accent} />)}
       </div>
     );
   };
@@ -477,14 +487,17 @@ export default function Home({ almanac, archivedAlmanac, regional, rivers, gddAc
   // Null means no measurable environmental reading is available.
   const liveCheck = useMemo(() => {
     const soilF = forecast?.soilF ?? null;
-    const waterF = bay && bay.waterTempF != null ? bay.waterTempF : (river && river.temp != null ? Math.round(cToF(river.temp)) : null);
+    const riverF = river?.temp != null ? Math.round(cToF(river.temp)) : null;
     const frostN = forecast?.frost?.length || 0;
     return (name) => {
       const c = SIGNAL_CHECKS[name];
       if (!c) return null;
       if (c.kind === "soil") { if (soilF == null) return null; return { ok: soilF >= c.min, label: `soil ${soilF}\u00B0F`, want: `the cue is ${c.min}\u00B0F` }; }
-      if (c.kind === "water") { if (waterF == null) return null; const ok = (c.min == null || waterF >= c.min) && (c.max == null || waterF <= c.max); const want = c.min != null && c.max != null ? `the window is ${c.min} to ${c.max}\u00B0F` : c.max != null ? `the cue is ${c.max}\u00B0F or cooler` : `the cue is ${c.min}\u00B0F or warmer`; return { ok, label: `water ${waterF}\u00B0F`, want }; }
-      if (c.kind === "frost") { return { ok: frostN > 0, label: frostN > 0 ? "frost in the 7-day outlook" : "no frost in the 7-day outlook", want: "" }; }
+      if (c.kind === "water") {
+        const trout = name === "Brook and brown trout spawn";
+        const waterF = trout ? (river?.id === "saginaw" ? null : riverF) : bay?.waterTempF;
+        if (waterF == null) return null; const ok = (c.min == null || waterF >= c.min) && (c.max == null || waterF <= c.max); const want = c.min != null && c.max != null ? `the window is ${c.min} to ${c.max}\u00B0F` : c.max != null ? `the cue is ${c.max}\u00B0F or cooler` : `the cue is ${c.min}\u00B0F or warmer`; return { ok, label: `${trout ? river.name : "Saginaw Bay"} water ${waterF}\u00B0F`, want }; }
+      if (c.kind === "frost") { if (!frostN && !sevenDayFrostClear(forecast)) return null; return { ok: frostN > 0, label: frostN > 0 ? "frost in the 7-day outlook" : "no frost in the 7-day outlook", want: "" }; }
       return null;
     };
   }, [forecast, bay, river]);
@@ -494,13 +507,10 @@ export default function Home({ almanac, archivedAlmanac, regional, rivers, gddAc
 
   // Detect correlations: events from two different active groups whose windows genuinely overlap right now
   const correlations = useMemo(() => {
-    const inWindow = (e) => {
-      const eMod = e.e % 365;
-      return e.e > 365 ? (doy >= e.s || doy <= eMod) : (doy >= e.s && doy <= e.e);
-    };
-    const soon = (e) => e.s - doy > 0 && e.s - doy <= 21;
-    const live = EVENTS.filter((e) => (inWindow(e) || soon(e)) && eventMatches(e, activeTags));
-    const overlaps = (a, b) => !(Math.min(a.e, 365) < b.s || Math.min(b.e, 365) < a.s);
+    const live = EVENTS.filter(e => {
+      const timing=eventTiming(e,doy);
+      return (timing.active || timing.until <= 21) && eventMatches(e, activeTags);
+    });
     // find the closest-peaking cross-group, cross-category pair
     let best = null, bestGap = Infinity;
     for (const a of live) {
@@ -510,8 +520,8 @@ export default function Home({ almanac, archivedAlmanac, regional, rivers, gddAc
         if (a.cat === b.cat) continue;
         const gb = eventGroups(b).filter((g) => activeTags.includes(g));
         const differentGroups = ga.some((g) => !gb.includes(g)) || gb.some((g) => !ga.includes(g));
-        if (ga.length && gb.length && differentGroups && overlaps(a, b)) {
-          const gap = Math.abs((a.p % 365) - (b.p % 365));
+        if (ga.length && gb.length && differentGroups && overlap(a, b)) {
+          const gap = eventTiming(a,b.p).peakDistance;
           if (gap < bestGap) { bestGap = gap; best = [a, b]; }
         }
       }
@@ -523,7 +533,7 @@ export default function Home({ almanac, archivedAlmanac, regional, rivers, gddAc
 
   // banked daily record
   const auNow = rivers.find((r) => r.id === "ausable") || {};
-  const lyKey = (() => { const d = doyToDate(doy); return `${d.getFullYear() - 1}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; })();
+  const lyKey = String(Number(firstFreeze.asOf.slice(0,4))-1)+firstFreeze.asOf.slice(4);
   const lastYear = history.find((h) => h.date === lyKey) || null;
   const prettyDate = (s) => (s ? civilDateLabel(s, { month: "long", day: "numeric", year: "numeric" }) : "");
   const bankTrend = useMemo(() => history.filter((h) => h.gdd != null).slice(-60).map((h) => ({ doy: h.doy, gdd: h.gdd })), [history]);
@@ -587,6 +597,7 @@ export default function Home({ almanac, archivedAlmanac, regional, rivers, gddAc
         <meta name="description" content="An interpreted real-time read on the natural year across Saginaw Bay and northeastern Michigan: live river conditions, projected hatches, bird movement, and growing degree days, by Chris Izworski." />
         <link rel="canonical" href={SITE + "/"} />
         <link rel="stylesheet" href="/natural-year-dispatch.css" />
+        <link rel="stylesheet" href="/field-week.css" />
         <link rel="stylesheet" href="/first-freeze.css" />
         <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
         <link rel="stylesheet" href="/michigan-phenophase-geography.css" />
@@ -605,14 +616,9 @@ export default function Home({ almanac, archivedAlmanac, regional, rivers, gddAc
       </Head>
 
       <div style={{ maxWidth: 1080, margin: "0 auto", padding: "0 20px" }}>
-        <header style={{ paddingTop: 34, paddingBottom: 18, borderBottom: `2px solid ${season.color}` }}>
-          <div style={{ display: "flex", alignItems: "baseline", flexWrap: "wrap", gap: 12 }}>
-            <Compass size={22} color={season.color} style={{ position: "relative", top: 3 }} />
-            <h1 style={{ margin: 0, fontSize: 32, letterSpacing: "0.01em", fontWeight: 600 }}>Michigan Phenology</h1>
-            <span style={{ fontSize: 13, color: "#9a8f76", letterSpacing: "0.04em" }}>Saginaw Bay to the AuSable</span>
-            <span style={{ marginLeft: "auto", fontSize: 12.5, color: season.color, textTransform: "uppercase", letterSpacing: "0.1em", border: `1px solid ${season.color}`, borderRadius: 8, padding: "3px 10px" }}>{season.name}</span>
-          </div>
-          <p style={{ margin: "10px 0 0", fontSize: 14.5, color: "#7a7058", fontStyle: "italic" }}>{dateStr}.</p>
+        <header className="fw-header">
+          <h1>Michigan Phenology</h1>
+          <p>{dateStr} · By <a href="https://chrisizworski.com/chris-izworski/">Chris Izworski</a></p>
         </header>
 
         {alerts && alerts.length > 0 && (
@@ -626,26 +632,34 @@ export default function Home({ almanac, archivedAlmanac, regional, rivers, gddAc
           </div>
         )}
 
+        <FieldSelection.Provider value={{area,setArea,lens,setLens}}>
+          <FieldWeek today={firstFreeze.asOf} geography={geographyEvidence} countyBirds={firstFreeze.birds}
+            region={area} onRegion={setArea} initialPeriod={initialPeriod}
+            openMap={geographyEvidence ? openReportsMap : null} />
+          <NaturalYearDispatch read={naturalYear} geography={geographyEvidence} />
+        </FieldSelection.Provider>
+
+        <h2 className="fw-local">Saginaw Bay to the AuSable · {season.name}</h2>
         {moment && moment.chips.length > 0 && (
           <section style={{ marginTop: 18 }}>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
               {moment.chips.map((c, i) => {
                 const dest = { river: "water", water: "water", heat: "trends", moon: "sky", frost: "garden", day: "sky" }[c.k] || "water";
                 return (
-                <div key={i} onClick={() => pickTab(dest)} style={{ flex: "1 1 auto", minWidth: 90, border: "1px solid #e4dcc8", borderRadius: 12, padding: "8px 12px", background: "rgba(255,255,255,0.62)", textAlign: "center", cursor: "pointer" }}>
-                  <div style={{ fontSize: 9.5, letterSpacing: "0.08em", textTransform: "uppercase", color: "#9a8f76", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{c.label}</div>
-                  <div style={{ fontFamily: "Newsreader, Georgia, serif", fontSize: 19, color: "#2b2a1f", lineHeight: 1.2, whiteSpace: "nowrap" }}>{c.value}{c.unit ? <span style={{ fontSize: 11, color: "#7a7058" }}> {c.unit}</span> : null}</div>
-                  <div style={{ fontSize: 10.5, color: "#8a7d62", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{c.sub}</div>
-                </div>
+                <button className="fw-chip" type="button" key={i} onClick={() => pickTab(dest)} style={{ flex: "1 1 auto", minWidth: 90, border: "1px solid #e4dcc8", borderRadius: 12, padding: "8px 12px", background: "rgba(255,255,255,0.62)", textAlign: "center", cursor: "pointer" }}>
+                  <span style={{ display:"block", fontSize: 9.5, letterSpacing: "0.08em", textTransform: "uppercase", color: "#9a8f76", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{c.label}</span>
+                  <span style={{ display:"block", fontFamily: "Newsreader, Georgia, serif", fontSize: 19, color: "#2b2a1f", lineHeight: 1.2, whiteSpace: "nowrap" }}>{c.value}{c.unit ? <span style={{ fontSize: 11, color: "#7a7058" }}> {c.unit}</span> : null}</span>
+                  <span style={{ display:"block", fontSize: 10.5, color: "#625a46", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{c.sub}</span>
+                </button>
                 );
               })}
             </div>
             {(moment.hatching.length > 0 || moment.planting.length > 0 || moment.overhead || moment.color) && (
               <div style={{ marginTop: 9, fontSize: 13, color: "#5a513c", lineHeight: 1.6, display: "flex", flexWrap: "wrap", gap: "2px 16px" }}>
-                {moment.hatching.length > 0 && <span onClick={() => pickTab("water")} style={{ cursor: "pointer" }}><Egg size={12} style={{ verticalAlign: "-1px" }} color={CAT.hatch.color} /> <strong style={{ color: "#3a3527" }}>Hatching:</strong> {moment.hatching.join(", ")}</span>}
-                {moment.planting.length > 0 && <span onClick={() => pickTab("garden")} style={{ cursor: "pointer" }}><Sprout size={12} style={{ verticalAlign: "-1px" }} color={CAT.garden.color} /> <strong style={{ color: "#3a3527" }}>Plant now:</strong> {moment.planting.join(", ")}</span>}
-                {moment.overhead && <span onClick={() => pickTab("sky")} style={{ cursor: "pointer" }}><Sparkles size={12} style={{ verticalAlign: "-1px" }} color="#7b6db0" /> <strong style={{ color: "#3a3527" }}>Overhead:</strong> {moment.overhead}</span>}
-                {moment.color && <span onClick={() => pickTab("life")} style={{ cursor: "pointer" }}><Leaf size={12} style={{ verticalAlign: "-1px" }} color="#b5651d" /> <strong style={{ color: "#3a3527" }}>Color:</strong> {moment.color}</span>}
+                {moment.hatching.length > 0 && <span onClick={() => pickTab("water")} style={{ cursor: "pointer" }}><Egg size={12} style={{ verticalAlign: "-1px" }} color={CAT.hatch.color} /> <strong style={{ color: "#3a3527" }}>Hatch watch</strong> {moment.hatching.join(", ")}</span>}
+                {moment.planting.length > 0 && <span onClick={() => pickTab("garden")} style={{ cursor: "pointer" }}><Sprout size={12} style={{ verticalAlign: "-1px" }} color={CAT.garden.color} /> <strong style={{ color: "#3a3527" }}>Planting windows</strong> {moment.planting.join(", ")}</span>}
+                {moment.overhead && <span onClick={() => pickTab("sky")} style={{ cursor: "pointer" }}><Sparkles size={12} style={{ verticalAlign: "-1px" }} color="#7b6db0" /> <strong style={{ color: "#3a3527" }}>Overhead</strong> {moment.overhead}</span>}
+                {moment.color && <span onClick={() => pickTab("life")} style={{ cursor: "pointer" }}><Leaf size={12} style={{ verticalAlign: "-1px" }} color="#b5651d" /> <strong style={{ color: "#3a3527" }}>Color</strong> {moment.color}</span>}
               </div>
             )}
           </section>
@@ -659,7 +673,6 @@ export default function Home({ almanac, archivedAlmanac, regional, rivers, gddAc
           </div>
           <a className="ff-invite-link" href="/?experience=first-freeze#first-freeze">Explore the journey <span aria-hidden="true">→</span></a>
         </aside>
-        <NaturalYearDispatch read={naturalYear} geography={geographyEvidence} />
         <SeasonalFieldRead read={fieldRead} />
 
         {read && (
@@ -1159,19 +1172,18 @@ export default function Home({ almanac, archivedAlmanac, regional, rivers, gddAc
 export async function getServerSideProps({ res, query }) {
   res.setHeader("Cache-Control", "s-maxage=600, stale-while-revalidate=1800");
   const now = new Date();
-  const doy = michiganCivilDay(now);
+  const doy = dayOfYear(now);
   const T = (p, fb) => withTimeout(p, 8000, fb);
   // Live sources change through the day and are fetched every load. Daily-cadence signals
   // (spring index, observations, iNaturalist, drought, ice, lake-surface temp) are read once
   // from the banked bundle the cron refreshes daily, so the page makes one cheap call for all of them.
   // Every source is timeout-guarded so no single hung upstream can stall the page,
   // and everything runs in one parallel batch so worst-case latency is one timeout, not several.
-  const [regional, rivers, gddActual, birds, stats, forecast, gddHistory, history, almanacRows, buoy, alerts, signals, riverForecast, aurora, fieldRead, speciesTrials, naturalYear, geographyEvidence] = await Promise.all([
+  const [regional, rivers, gddActual, birds, forecast, gddHistory, history, almanacRows, buoy, alerts, signals, riverForecast, aurora, fieldRead, speciesTrials, naturalYear, geographyEvidence] = await Promise.all([
     T(fetchRegional(), { air: { tempF: null, forecast: null }, level: null }),
     T(fetchRivers(), []),
     T(fetchGddActual(), null),
     T(fetchBirds(), []),
-    T(fetchAusableStats(), { medianFlow: null }),
     T(fetchForecast(), { soilF: null, daylightH: null, daylightDeltaMin: null, sunrise: null, sunset: null, lows: [], frost: [], coldest: null, windSpeedMph: null, windDirDeg: null, snowDepthIn: null }),
     T(fetchGddHistory(), null),
     T(readHistory(), []),
@@ -1187,13 +1199,14 @@ export async function getServerSideProps({ res, query }) {
     T(readGeographyEvidence(), null),
   ]);
   const sig = signals || emptySignals();
-  const bay = { ...buoy, ...(sig.bayDaily || {}) };
+
   // Foundry pilot: classify independent NOAA, modeled weather and county bird
   // evidence once on the server. Never treat offshore ice as a park access signal.
   const firstFreeze = buildFirstFreezeEvidence({
     now, bay: sig.bayDaily || {}, forecast, birds,
     signalGeneratedAt: sig.generatedAt || null, waterfowlBank:waterfowlSurveyBank
   });
+  const bay = bayEvidence(buoy, sig.bayDaily || {}, firstFreeze);
   const sky = skyTonight(43.5945, -83.8889, now);
   const latestAlmanac = (almanacRows || []).slice(-1)[0] || null;
   const localDateParts = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: "America/Detroit", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(now).filter(p => p.type !== "literal").map(p => [p.type, p.value]));
@@ -1204,7 +1217,9 @@ export async function getServerSideProps({ res, query }) {
     props: {
       almanac: recentAlmanac,
       archivedAlmanac: recentAlmanac ? null : latestAlmanac,
-      regional, rivers, gddActual, birds, stats, forecast, gddHistory, history, riverForecast, sky, aurora, fieldRead, speciesTrials, naturalYear, geographyEvidence, firstFreeze,
+      regional, rivers, gddActual, birds, forecast, gddHistory, history, riverForecast, sky, aurora, fieldRead, speciesTrials, naturalYear, geographyEvidence, firstFreeze,
+      initialArea: validRegion(query?.region),
+      initialPeriod: query?.period === "next" || months.includes(query?.period) ? query.period : "now",
       firstFreezeFocused: query?.experience === "first-freeze",
       springIndex: sig.springIndex || emptySignals().springIndex,
       observations: sig.observations || [], inat: sig.inat || [], drought: sig.drought || null,

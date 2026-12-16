@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { FieldSelection } from "./FieldSelection";
+import { useContext, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 const MichiganPhenophaseMap = dynamic(() => import("./MichiganPhenophaseMap"), {ssr:false});
 const PhenophaseTimeMachine = dynamic(() => import("./PhenophaseTimeMachine"), {ssr:false});
-import { Leaf, Flower2, Bird, Waves, CloudSun, MapPin, ArrowRight, CalendarDays, Microscope, ExternalLink, Compass, Clock3, Binoculars } from "lucide-react";
+import { Leaf, Flower2, Bird, Waves, CloudSun, MapPin, ArrowRight, CalendarDays, Microscope, ExternalLink, Compass, Clock3, PawPrint } from "lucide-react";
 
-const ICONS = {plants: Flower2, birds: Bird, wildlife: Binoculars, weather: CloudSun, water: Waves};
+const ICONS = {plants: Flower2, birds: Bird, wildlife: PawPrint, weather: CloudSun, water: Waves};
 const LABEL = {plants:"Plants",birds:"Birds",wildlife:"Wildlife",weather:"Weather",water:"Water"};
 const labelDate = s => {
   if (!s) return "Date unavailable";
@@ -16,10 +17,10 @@ const percent = mmdd => Math.max(0,Math.min(100,100*(dayFromSpring(mmdd)-90)/92)
 const nextMonth = day => new Date(Date.UTC(2027,0,day)).toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:"UTC"});
 const plainAnchor = href => href.startsWith("#") || href.startsWith("/");
 const DETAIL = {
-  now: {title:"The field desk for this part of the year",description:"Recent reports and the specialist tools whose usual seasons overlap this date."},
+  now: {title:"What’s changing statewide",description:"Reports and usual watch windows appear separately."},
   next: {title:"The next chapters of the natural year",description:"These are broad calendar windows, not a countdown to a verified emergence or migration."},
   regions: {title:"How differently spring is reported",description:"Two independent biological clocks, shown as historical public-reporting windows by region."},
-  map: {title:"Reported phenophases around Michigan",description:"Regional evidence from existing public observation networks, gathered automatically without requesting visitor submissions."},
+  map: {title:"Regional reports",description:"Choose a marker or use the area list to update the guide."},
   history: {title:"The Living Season Time Machine",description:"Replay only actual dated collection snapshots and discover how reports changed across Michigan, without manufacturing gaps or daily biological events."},
 };
 
@@ -72,7 +73,7 @@ function HistoricalBand({name, entry, note, href}) {
 }
 
 export default function NaturalYearDispatch({read,geography}) {
-  const [view,setView]=useState("now");
+  const {lens:view,setLens:setView}=useContext(FieldSelection);
   const [region,setRegion]=useState("saginaw-bay");
   useEffect(()=>{
     // Only known view names may be deep-linked. The page retains its / canonical;
@@ -80,29 +81,34 @@ export default function NaturalYearDispatch({read,geography}) {
     const requested=new URLSearchParams(window.location.search).get("view");
     if(["now","map","history","next","regions"].includes(requested))setView(requested);
   },[]);
+  const mapView=<div id="field-map" tabIndex={-1}>
+    <a className="fw-back" href="#field-week">↑ Back to the field guide</a>
+    <MichiganPhenophaseMap data={geography} />
+  </div>;
   if (!read) return <section className="ny-dispatch ny-fallback" aria-label="Natural year guide">
     <div className="ny-upper"><span className="ny-eyebrow">The field dispatch</span><h2>Explore the living natural year</h2>
       <p>Recent report synthesis is temporarily unavailable. The specialist trackers remain accessible; none of these links confirms an event today.</p>
     </div>
+    {view==="map"&&geography&&mapView}
     <nav className="ny-fallback-links" aria-label="Specialist phenology tools">
       <a href="/michigan-trillium">Trillium</a><a href="/hummingbird-tracker">Hummingbirds</a><a href="/frog-chorus">Frog chorus</a><a href="/firefly-tracker">Fireflies</a>
     </nav>
   </section>;
   const chosen=read.historicalRegions.find(r=>r.id===region)||read.historicalRegions[0];
-  const current=read.active.slice(0,4);
-  const future=read.upcoming.slice(0,5);
+  const current=read.active;
+  const future=read.upcoming;
   const recent=read.reports.slice(0,4);
   return <section className="ny-dispatch" id="living-season" aria-labelledby="ny-dispatch-heading">
     <div className="ny-upper">
       <div className="ny-heading">
         <span className="ny-eyebrow"><Compass size={16}/> Natural-year dispatch / Michigan</span>
-        <h2 id="ny-dispatch-heading">Follow the season as it changes.</h2>
-        <p>A dated observer's notebook, the next natural events to watch, and a path into the deeper scientific trackers already on this site.</p>
+        <h2 id="ny-dispatch-heading">Michigan’s natural year</h2>
+        <p>Compare dated reports, revisit an earlier week or see how spring timing differs by region.</p>
       </div>
       <div className="ny-dateline">
         <span className="ny-dateline-label"><CalendarDays size={14}/> Analysis through</span>
         <strong>{labelDate(read.asOfDate)}</strong>
-        <small>Reports are Michigan-wide, not Bay City confirmations</small>
+        <small>Statewide sample</small>
       </div>
     </div>
     <div className="ny-control" role="group" aria-label="Choose the natural-year lens">
@@ -111,7 +117,7 @@ export default function NaturalYearDispatch({read,geography}) {
     </div>
     <div className="ny-inner">
       <div className="ny-view-heading"><h3>{DETAIL[view].title}</h3><p>{DETAIL[view].description}</p></div>
-      {view==="map" && <MichiganPhenophaseMap data={geography} />}
+      {view==="map" && mapView}
       {view==="history" && <PhenophaseTimeMachine />}
       {view==="now" && <div className="ny-columns">
         <article className="ny-notebook">
@@ -119,7 +125,7 @@ export default function NaturalYearDispatch({read,geography}) {
           <p className="ny-scope">USA-NPN Nature's Notebook · Michigan statewide query · recent dated phenophases</p>
           {recent.length ? <>
             <div className="ny-reports">{recent.map((o,i)=><Report entry={o} key={o.name+o.phase+o.date+i}/>)}</div>
-            {read.reports.length>4 && <details className="ny-more"><summary>Two more statewide reports</summary>{read.reports.slice(4).map((o,i)=><Report entry={o} key={o.name+o.date+i}/>)}</details>}
+            {read.reports.length>4 && <details className="ny-more"><summary>More statewide reports</summary>{read.reports.slice(4).map((o,i)=><Report entry={o} key={o.name+o.date+i}/>)}</details>}
           </> : <p className="ny-empty">{read.reportsState==="archive-only" ? "The observation feed is older than our freshness limit. No reports are presented as current." : "No recent statewide phenophase reports passed the date and quality checks. That is not evidence of species absence."}</p>}
           <div className="ny-notebook-footer">
             <a href="https://www.usanpn.org/data" target="_blank" rel="noreferrer">Explore the source network <ExternalLink size={12}/></a>
@@ -141,7 +147,7 @@ export default function NaturalYearDispatch({read,geography}) {
             {read.historicalRegions.map(r=><option value={r.id} key={r.id}>{r.name}</option>)}
           </select>
         </div>
-        <p className="ny-region-scope">{chosen.scopeNote}. These two reporting histories are not interchangeable with the Saginaw Bay weather readings above.</p>
+        <p className="ny-region-scope">{chosen.scopeNote}. These histories describe spring reporting patterns. Local weather instruments appear separately below.</p>
         <div className="ny-history-grid">
           <HistoricalBand name="Large-flowered trillium" entry={chosen.trillium} note={"Flowering-annotated public reports · "+chosen.trilliumSampleRegion} href="/michigan-trillium"/>
           <HistoricalBand name="Ruby-throated hummingbird" entry={chosen.hummingbird} note={"First public spring reports"+(chosen.birdSampleRegion?" · "+chosen.birdSampleRegion:"")} href="/hummingbird-tracker"/>

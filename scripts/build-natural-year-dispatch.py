@@ -45,8 +45,18 @@ def in_window(doy, start, end):
     return start <= doy <= end if start <= end else doy >= start or doy <= end
 
 
-def wait_days(doy, start):
-    return (start - doy) % 365
+def window_day(today):
+    # The editorial registry has 365 month/day positions. Feb 29 shares
+    # Feb 28's windows. Calculate elapsed waits using actual civil dates.
+    reference = today.replace(day=28) if (today.month, today.day) == (2, 29) else today
+    return reference.replace(year=2025).timetuple().tm_yday
+
+
+def wait_days(today, start):
+    target = (dt.date(2025, 1, 1) + dt.timedelta(days=start - 1)).replace(year=today.year)
+    if target < today:
+        target = target.replace(year=today.year + 1)
+    return (target - today).days
 
 
 def valid_benchmark(entry, *, bird):
@@ -131,7 +141,7 @@ def build(catalog, signals, trials, today):
     if len(catalog.get("regions", [])) != 7 or len(catalog.get("experiences", [])) < 8:
         raise ValueError("Incomplete region or specialist registry")
     ids, routes = set(), set()
-    now_doy = (today - dt.date(today.year, 1, 1)).days + 1
+    now_doy = window_day(today)
     active, upcoming = [], []
     for t in catalog["experiences"]:
         sid, href = t.get("id"), t.get("url")
@@ -143,7 +153,7 @@ def build(catalog, signals, trials, today):
             raise ValueError("Bad calendar or route entry for " + str(sid))
         ids.add(sid)
         state = "usual-calendar-window" if in_window(now_doy, start, end) else "upcoming-calendar-window"
-        wait = 0 if state == "usual-calendar-window" else wait_days(now_doy, start)
+        wait = 0 if state == "usual-calendar-window" else wait_days(today, start)
         entry = {
             "id": sid, "title": t["title"], "category": t["category"],
             "url": href, "linkLabel": t["linkLabel"], "scope": t["scope"],
