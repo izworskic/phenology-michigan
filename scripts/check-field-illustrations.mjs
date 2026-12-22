@@ -1,3 +1,6 @@
+import { verify } from "./credit-webp.mjs";
+import { field, works, seasons, sheetTitle, imageMap, structured } from "../lib/illustrations.mjs";
+import { credit, person, site } from "../lib/art-credits.mjs";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { noteFor } from "./field-drawing-notes.mjs";
@@ -275,6 +278,7 @@ if (spawnSync("convert", ["-version"]).status === 0) {
       assert.equal(entries.length, library.length + 1);
       assert.equal(bytes.toString("ascii", 8, 12), "WEBP");
       assert.ok(bytes.length <= 512 * 1024);
+      verify(bytes, "Example Warbler");
     },
   });
   assert.equal(result.status, "generated");
@@ -286,3 +290,26 @@ assert.doesNotMatch(code, /fetch\(|process\.env|api\.openai|node:fs/);
 console.log(
   "PASS weekly illustration dates, scope, original plates, reuse, review, outages, privacy and seasonal fallback",
 );
+
+assert.equal(works.length, 36 + library.length);
+assert.equal(new Set(works.map(w => w.id)).size, works.length);
+assert.equal(new Set(works.map(w => w.src)).size, works.length);
+for (const { season } of seasons) {
+  verify(readFileSync("public/almanac/" + season.toLowerCase() + ".webp"), sheetTitle(season));
+}
+for (const w of works) {
+  const bytes = readFileSync("public" + w.src);
+  const raw = verify(bytes, w.subject);
+  assert.throws(() => verify(raw, w.subject));
+  assert.throws(() => verify(bytes, w.subject + " altered"));
+  if (!field.includes(w)) {
+    assert.equal(raw.readUInt16LE(26), w.width);
+    assert.equal(raw.readUInt16LE(28), w.height);
+  }
+  const item = structured["@graph"][1].image.find(i => i.contentUrl === site + w.src);
+  assert.equal(item.creditText, credit);
+  assert.equal(item.contributor["@id"], person);
+  assert.ok(imageMap.includes("<image:loc>" + item.contentUrl + "</image:loc>"));
+  assert.ok(w.alt && !w.alt.includes("Chris Izworski"));
+}
+console.log("PASS original and derived files, exact metadata, gallery and sitemap for", works.length, "illustrations");

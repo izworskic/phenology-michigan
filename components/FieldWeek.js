@@ -1,6 +1,7 @@
 import { useFieldImage } from "./useFieldImage";
 import React, { useContext, useEffect } from "react";
 import { FieldSelection } from "./FieldSelection";
+import { artist, credit, person, profile } from "../lib/art-credits.mjs";
 import { essayFor } from "../lib/almanac.mjs";
 import { fromGuide } from "../lib/almanac-route.mjs";
 import { fieldWindow, routeFor, regions, months, shortDate } from "../lib/field-week.mjs";
@@ -46,18 +47,28 @@ function destination(essay, area, period) {
   return fromGuide(routeFor(watch, area).href + call, area, period);
 }
 
+function ArtCredit() {
+  return <span className="al-art-credit">
+    <meta itemProp="creditText" content={credit} />
+    <link itemProp="contributor" href={person} />
+    AI-generated illustration · Series art direction by <a href={profile}>{artist}</a>
+    {" · "}<a href="/illustrations">See the collection</a>
+  </span>;
+}
+
 function FieldDrawing({essay,reports,onMissing}){
   const {ref,unavailable,onError}=useFieldImage(essay.src);
   useEffect(()=>{
     if(unavailable)onMissing(essay.src);
   },[unavailable,onMissing,essay.src]);
   const {day,source}=essay.record;
-  return <figure className="al-plate al-weekly">
+  return <figure itemScope itemType="https://schema.org/ImageObject" className="al-plate al-weekly">
     <span className="al-crop">
-      <img ref={ref} onError={onError} width="1536" height="1024" src={essay.src} alt={essay.alt}/>
+      <img ref={ref} onError={onError} width="1536" height="1024" itemProp="contentUrl" src={essay.src} alt={essay.alt}/>
     </span>
     <figcaption>Field illustration · {essay.subject}
       <span>{source} report · {source==="eBird"?reports.sample.county:reports.place} · <time dateTime={day}>{shortDate(day)}</time></span>
+      <ArtCredit />
     </figcaption>
   </figure>
 }
@@ -67,21 +78,21 @@ function Plate({ essay }) {
   const { ref, unavailable: failed, onError } = useFieldImage(src);
   if (failed) return null;
   return (
-    <figure className="al-plate">
+    <figure itemScope itemType="https://schema.org/ImageObject" className="al-plate">
       <span
         className="al-crop"
         style={{ "--col": essay.slot % 3, "--row": Math.floor(essay.slot / 3) }}
       >
         <img
           ref={ref}
-          src={src}
+          itemProp="contentUrl" src={src}
           width="1536"
           height="1024"
           alt={essay.illustration}
           onError={onError}
         />
       </span>
-      <figcaption>Field illustration · {essay.caption}</figcaption>
+      <figcaption>Field illustration · {essay.caption}<ArtCredit /></figcaption>
     </figure>
   );
 }

@@ -19,6 +19,7 @@ import {
   weekOf,
 } from "./weekly-illustrations.mjs";
 import { noteFor } from "./field-drawing-notes.mjs";
+import { stamp } from "./credit-webp.mjs";
 import { subjectKey } from "../lib/field-illustrations.mjs";
 
 export const model = "gpt-image-2.6-flare";
@@ -89,7 +90,7 @@ export async function requestImage(prompt, key, send = fetch) {
   return bytes;
 }
 
-export function encodeWebP(bytes) {
+export function encodeWebP(bytes, subject) {
   const env = { PATH: process.env.PATH, LANG: "C" };
   for (const quality of [82, 70]) {
     const result = spawnSync(
@@ -116,7 +117,8 @@ export function encodeWebP(bytes) {
       0,
       "ImageMagick could not encode the field drawing",
     );
-    if (result.stdout.length <= 512 * 1024) return result.stdout;
+    const image = stamp(result.stdout, subject);
+    if (image.length <= 512 * 1024) return image;
   }
   throw Error("WebP exceeds the page budget");
 }
@@ -135,7 +137,7 @@ export async function draw(
   assert.ok(key, "No API key available");
   await beforeCall();
   const png = await requestImage(brief.prompt, key, send);
-  const webp = encodeWebP(png);
+  const webp = encodeWebP(png, r.subject);
   save(r.id, webp, next);
   return {
     status: "generated",
