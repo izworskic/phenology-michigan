@@ -1,7 +1,8 @@
+import { imageMap } from "../lib/illustrations.mjs";
 const SITE = "https://phenology.chrisizworski.com";
 function xml() {
   // Bump lastmod only on actual content edits; do not claim every request changed every page.
-  const HOME_LASTMOD='2026-10-14';
+  const HOME_LASTMOD='2026-12-22';
   const MICHIGAN_LASTMOD='2026-10-14';
   const WISCONSIN_LASTMOD='2026-10-14';
   const FIREFLY_LASTMOD='2026-10-15';
@@ -33,6 +34,7 @@ function xml() {
   <url><loc>${SITE}/wisconsin-bloom-tracker</loc><lastmod>${WISCONSIN_LASTMOD}</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>${SITE}/wisconsin-bloom-tracker/door-county-cherries</loc><lastmod>${WISCONSIN_LASTMOD}</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
   <url><loc>${SITE}/wisconsin-bloom-tracker/uw-arboretum</loc><lastmod>${WISCONSIN_LASTMOD}</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  ${imageMap}
 </urlset>`;
 }
 export async function getServerSideProps({ res }) {

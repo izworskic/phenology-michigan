@@ -243,8 +243,33 @@ async function checkWeekly(browser,width){
   await page.close();
   console.log("PASS dated drawing, county switch, essay return, list, stale and missing plate at",width);
 }
+async function checkGallery(browser,width) {
+  const page=await browser.newPage({viewport:{width,height:860},javaScriptEnabled:false});
+  await page.route("**/*",r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
+  const res=await page.goto(BASE+"/illustrations");
+  assert.equal(res.status(),200);
+  const count=36+require("../data/field-illustrations/library.json").length;
+  assert.equal(await page.locator("main figure img").count(),count);
+  assert.equal(await page.locator("main figure small").filter({hasText:"Chris Izworski"}).count(),count);
+  assert.equal(await page.locator("link[rel=canonical]").getAttribute("href"),"https://phenology.chrisizworski.com/illustrations");
+  const items=JSON.parse((await page.locator('script[type="application/ld+json"]').allTextContents()).find(s=>s.includes("ImageGallery")))["@graph"][1].image;
+  const locations=await page.locator("main figure img").evaluateAll(async images=>Promise.all(images.map(async img=>{
+    img.loading="eager";
+    await img.decode();
+    return img.getAttribute("src");
+  })));
+  assert.deepEqual(locations.map(path=>"https://phenology.chrisizworski.com"+path).sort(),items.map(i=>i.contentUrl).sort());
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  const map=await page.request.get(BASE+"/sitemap.xml");
+  const xml=await map.text();
+  for(const i of items)assert.ok(xml.includes("<image:loc>"+i.contentUrl+"</image:loc>"));
+  if(process.env.SHOTS)await page.screenshot({path:process.env.SHOTS+"/illustrations-"+width+".png"});
+  await page.close();
+  console.log("PASS gallery without JS, all images decoded, credits, sitemap and width",width);
+}
+
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||"/usr/bin/google-chrome",headless:true});
-  try{for(const width of [1440,390]){await check(browser,width);await checkWeekly(browser,width);}}
+  try{for(const width of [1440,390]){await checkGallery(browser,width);await check(browser,width);await checkWeekly(browser,width);}}
   finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

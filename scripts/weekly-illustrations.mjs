@@ -1,4 +1,5 @@
 // Read-only planning is safe to run without a key. The paid worker is separate.
+import { verify } from "./credit-webp.mjs";
 import { special } from "./field-drawing-notes.mjs";
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { pathToFileURL } from "node:url";
@@ -128,7 +129,9 @@ export function checkLibrary(entries = library, { verifyFiles = true } = {}) {
     assert.ok(!files.has(filename), "One permanent drawing per subject");
     files.add(filename);
     if (!verifyFiles) continue;
-    const data = readFileSync(root + filename);
+    const file = readFileSync(root + filename);
+    assert.ok(file.length <= 512 * 1024);
+    const data = verify(file, item.subject);
     assert.ok(
       data.length > 1000 &&
         data.length <= 512 * 1024 &&
@@ -136,7 +139,7 @@ export function checkLibrary(entries = library, { verifyFiles = true } = {}) {
         data.toString("ascii", 8, 12) === "WEBP",
     );
     assert.equal(data.readUInt32LE(4) + 8, data.length);
-    // Only deliver static, lossy WebP with no EXIF, XMP or secondary chunks.
+    // Verify the original static bitstream after the exact public credit check.
     assert.equal(data.toString("ascii", 12, 16), "VP8 ");
     const bytes = data.readUInt32LE(16);
     assert.equal(20 + bytes + (bytes % 2), data.length);

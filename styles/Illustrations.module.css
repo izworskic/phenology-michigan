@@ -1,0 +1,27 @@
+.book {
+  color: #253b31;
+  background: #fffbf1;
+  font: 1.18rem/1.55 Newsreader, Georgia, serif;
+  padding: clamp(24px,5vw,72px) max(5vw, (100% - 1180px) / 2);
+  overflow-wrap: anywhere;
+}
+.book :is(section, figure) { scroll-margin-top: 5rem }
+.book section { border-top: 1px solid #c6bba5; padding: 2.5rem 0 }
+.book :is(h1,h2,h3) { font: 500 2rem/1.1 Fraunces, Georgia, serif; margin: 0 0 1rem; color: #243d34 }
+.book h1 { margin-top: 2rem; font-size: clamp(2.8rem,7vw,5.8rem); letter-spacing: -.04em }
+.book h2 { font-size: clamp(2rem,5vw,3.8rem) }
+.book h3 { font-size: 1.42rem; margin: .5rem 0 }
+.book p { max-width: 63ch; margin: .6rem 0 1rem }
+.book a { color: #265845; text-decoration-thickness: 1px; text-underline-offset: .2em }
+.book a:focus-visible { outline: 3px solid #954516; outline-offset: 3px }
+.book nav { display:flex; flex-wrap: wrap; gap: 0 1.4rem; padding: 1rem 0 1.5rem }
+.book nav a, .read { display:inline-block; padding: .65rem 0 }
+.book figure { margin: 0 }
+.book img { width:100%; height:auto; display:block; background:#f8efd9 }
+.book figcaption { padding: 1.2rem .3rem 0 }
+.label, .book small { font: .87rem/1.5 system-ui,sans-serif; color:#684727; display:block }
+.label { font-size:.76rem; text-transform: uppercase; letter-spacing:.09em; font-weight:600 }
+.grid, .lead { display:grid; gap:2rem; margin: 2rem 0; grid-template-columns: repeat(3,minmax(0,1fr)) }
+.lead { grid-template-columns: 1.55fr 1fr; align-items:center }
+@media(max-width:940px) { .grid { grid-template-columns: repeat(2,minmax(0,1fr)) } }
+@media(max-width:650px) { .grid, .lead { grid-template-columns: 1fr } .lead { gap:0 } }

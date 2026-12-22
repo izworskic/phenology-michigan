@@ -436,3 +436,13 @@
   padding: 8px 0 0;
   min-height: 44px;
 }
+
+.al-plate figcaption .al-art-credit {
+  display: block;
+  margin-top: .45rem;
+  font: normal .83rem/1.45 Georgia, serif;
+  color: #55432c;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.al-art-credit a { color: inherit; text-decoration: underline; text-underline-offset: .16em; }
