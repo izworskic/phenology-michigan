@@ -7,6 +7,12 @@ import {Bird,Flower2,Wind,CalendarDays,MapPin,ArrowRight,CheckCircle2,AlertCircl
 import HummingbirdMap from '../components/HummingbirdMap';
 import {REGIONS,seasonState,datesFor,monthDay,readout} from '../lib/hummingbirds';
 
+const preferredPicture = {
+  "@type": "ImageObject", url: "https://images.unsplash.com/photo-1634516723800-cbb1650264db?auto=format&fit=crop&w=640&q=80",
+  width: 640, height: 427,
+  caption: "Ruby-throated Hummingbird hovering near a red bee balm flower"
+};
+
 const HUMMINGBIRD_PHOTO='https://images.unsplash.com/photo-1634516723800-cbb1650264db?auto=format&fit=crop&w=640&q=80';
 const HUMMINGBIRD_CREDIT='https://unsplash.com/photos/a-hummingbird-hovering-over-a-red-flower-d1cfklf8cwE';
 const URL='https://phenology.chrisizworski.com/hummingbird-tracker';
@@ -70,7 +76,7 @@ export default function HummingbirdTracker(){
  const origin=Date.parse(plotYear+'-04-01T12:00:00Z');
  const position=day=>Math.max(0,Math.min(100,((Date.parse(day+'T12:00:00Z')-origin)/86400000)/65*100));
  const schema={'@context':'https://schema.org','@graph':[
-  {'@type':'WebPage','@id':URL+'#webpage',url:URL,name:TITLE,description:DESCRIPTION,author:{'@id':'https://chrisizworski.com/#person'},isPartOf:{'@id':'https://phenology.chrisizworski.com/#website'}},
+  {'@type':'WebPage',primaryImageOfPage:preferredPicture,'@id':URL+'#webpage',url:URL,name:TITLE,description:DESCRIPTION,author:{'@id':'https://chrisizworski.com/#person'},isPartOf:{'@id':'https://phenology.chrisizworski.com/#website'}},
   {'@type':'WebApplication','@id':URL+'#app',name:'Michigan Hummingbird Arrival Tracker',url:URL,description:DESCRIPTION,applicationCategory:'WeatherApplication',operatingSystem:'Any',isAccessibleForFree:true,creator:{'@id':'https://chrisizworski.com/#person'}},
   {'@type':'FAQPage',mainEntity:FAQ.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))},
   {'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Michigan Phenology',item:'https://phenology.chrisizworski.com/'},{'@type':'ListItem',position:2,name:'Hummingbird Tracker',item:URL}]}
@@ -80,9 +86,18 @@ export default function HummingbirdTracker(){
    <title>{TITLE} | Chris Izworski</title><meta name="description" content={DESCRIPTION}/><link rel="canonical" href={URL}/>
    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1"/>
    <meta property="og:type" content="website"/><meta property="og:url" content={URL}/><meta property="og:title" content={TITLE}/><meta property="og:description" content={DESCRIPTION}/>
-   <meta name="twitter:card" content="summary"/><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/><link rel="stylesheet" href="/hummingbird-tracker.css"/>
+   <meta name="twitter:card" content="summary_large_image"/><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/><link rel="stylesheet" href="/hummingbird-tracker.css"/>
    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema)}}/>
-  </Head>
+  
+      <meta property="og:image" content={preferredPicture.url} />
+      <meta property="og:image:alt" content={preferredPicture.caption} />
+      <meta property="og:image:width" content={String(preferredPicture.width)} />
+      <meta property="og:image:height" content={String(preferredPicture.height)} />
+      <meta name="twitter:image" content={preferredPicture.url} />
+      <meta name="twitter:image:alt" content={preferredPicture.caption} />
+      <meta name="twitter:title" content={TITLE} />
+      <meta name="twitter:description" content={DESCRIPTION} />
+    </Head>
   <header className="hum-top hum-wrap"><AlmanacLink className="hum-brand">MICHIGAN <span>PHENOLOGY</span></AlmanacLink><nav aria-label="Tracker navigation"><a href="#map">Migration map</a><a href="#regional-timeline">Arrival timeline</a><a href="#feeder-guide">Feeder guide</a><a href="/firefly-tracker">Fireflies ↗</a></nav></header>
   <main>
    <section className="hum-hero">

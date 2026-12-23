@@ -2,20 +2,20 @@ import { imageMap } from "../lib/illustrations.mjs";
 const SITE = "https://phenology.chrisizworski.com";
 function xml() {
   // Bump lastmod only on actual content edits; do not claim every request changed every page.
-  const HOME_LASTMOD='2026-12-22';
-  const MICHIGAN_LASTMOD='2026-10-14';
+  const HOME_LASTMOD='2026-12-23';
+  const MICHIGAN_LASTMOD='2026-12-23';
   const WISCONSIN_LASTMOD='2026-10-14';
-  const FIREFLY_LASTMOD='2026-10-15';
-  const SALAMANDER_LASTMOD='2026-10-16';
-  const HUMMINGBIRD_LASTMOD='2026-10-15';
-  const TRILLIUM_LASTMOD='2026-10-15';
-  const WOODCOCK_LASTMOD='2026-10-16';
-  const LAKE_SMOKE_LASTMOD='2026-10-16';
-  const FROST_LASTMOD='2026-10-17';
-  const FROG_LASTMOD='2026-10-16';
+  const FIREFLY_LASTMOD='2026-12-23';
+  const SALAMANDER_LASTMOD='2026-12-23';
+  const HUMMINGBIRD_LASTMOD='2026-12-23';
+  const TRILLIUM_LASTMOD='2026-12-23';
+  const WOODCOCK_LASTMOD='2026-12-23';
+  const LAKE_SMOKE_LASTMOD='2026-12-23';
+  const FROST_LASTMOD='2026-12-23';
+  const FROG_LASTMOD='2026-12-23';
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
-  <url><loc>${SITE}/</loc><lastmod>${HOME_LASTMOD}</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>
+  <url><loc>${SITE}/</loc><lastmod>${HOME_LASTMOD}</lastmod><changefreq>daily</changefreq><priority>1.0</priority><image:image><image:loc>${SITE}/og-card.png</image:loc></image:image></url>
   <url>
     <loc>${SITE}/bloom-tracker</loc>
     <lastmod>${MICHIGAN_LASTMOD}</lastmod>
@@ -26,10 +26,10 @@ function xml() {
   <url><loc>${SITE}/michigan-trillium</loc><lastmod>${TRILLIUM_LASTMOD}</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>${SITE}/hummingbird-tracker</loc><lastmod>${HUMMINGBIRD_LASTMOD}</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>${SITE}/frosty-mornings</loc><lastmod>${FROST_LASTMOD}</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url>
-  <url><loc>${SITE}/lake-smoke</loc><lastmod>${LAKE_SMOKE_LASTMOD}</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url>
-  <url><loc>${SITE}/frog-chorus</loc><lastmod>${FROG_LASTMOD}</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url>
-  <url><loc>${SITE}/woodcock-sky-dance</loc><lastmod>${WOODCOCK_LASTMOD}</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
-  <url><loc>${SITE}/firefly-tracker</loc><lastmod>${FIREFLY_LASTMOD}</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>${SITE}/lake-smoke</loc><lastmod>${LAKE_SMOKE_LASTMOD}</lastmod><changefreq>daily</changefreq><priority>0.9</priority><image:image><image:loc>${SITE}/lake-smoke/lake-smoke-hero.jpg</image:loc></image:image></url>
+  <url><loc>${SITE}/frog-chorus</loc><lastmod>${FROG_LASTMOD}</lastmod><changefreq>daily</changefreq><priority>0.9</priority><image:image><image:loc>${SITE}/frog-media/photos/peeper.webp</image:loc></image:image></url>
+  <url><loc>${SITE}/woodcock-sky-dance</loc><lastmod>${WOODCOCK_LASTMOD}</lastmod><changefreq>weekly</changefreq><priority>0.9</priority><image:image><image:loc>${SITE}/woodcock-media/woodcock-ground.webp</image:loc></image:image></url>
+  <url><loc>${SITE}/firefly-tracker</loc><lastmod>${FIREFLY_LASTMOD}</lastmod><changefreq>weekly</changefreq><priority>0.9</priority><image:image><image:loc>${SITE}/almanac/plates/detroit-summer-a-meadow-at-dusk.webp</image:loc></image:image></url>
   <url><loc>${SITE}/salamander-migration</loc><lastmod>${SALAMANDER_LASTMOD}</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>${SITE}/wisconsin-bloom-tracker</loc><lastmod>${WISCONSIN_LASTMOD}</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>${SITE}/wisconsin-bloom-tracker/door-county-cherries</loc><lastmod>${WISCONSIN_LASTMOD}</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
