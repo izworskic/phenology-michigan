@@ -9,6 +9,12 @@ import {WoodcockAudioProvider,SkyDanceStage,StageCards,SoundQuiz,WoodcockFieldGu
 import {WOODCOCK_SITES,distanceMiles} from '../lib/woodcock-sites';
 import {REGIONS} from '../lib/woodcock';
 
+const preferredPicture = {
+  "@type": "ImageObject", url: "https://phenology.chrisizworski.com/woodcock-media/woodcock-ground.webp",
+  width: 1400, height: 933,
+  caption: "American woodcock on pine needles, with a long bill and eyes set high on its head"
+};
+
 const URL='https://phenology.chrisizworski.com/woodcock-sky-dance';
 const TITLE='Michigan Woodcock Sky Dance Forecast 2027 | When & Where to Watch';
 const DESCRIPTION='When does the American woodcock sky dance happen in Michigan? See sunset-based peent listening times, spring timing by region, a 7-night weather outlook, and where to look.';
@@ -21,7 +27,7 @@ const FAQ=[
   ['Can I watch a woodcock sky dance in October?','A fall courtship forecast would be misleading. This page treats autumn and winter as off season and shows broad upcoming spring planning windows, not a fabricated live activity score.']
 ];
 const LD={'@context':'https://schema.org','@graph':[
-  {'@type':'WebPage','@id':URL+'#webpage',url:URL,name:TITLE,description:DESCRIPTION,inLanguage:'en-US',author:{'@id':'https://chrisizworski.com/#person'}},
+  {'@type':'WebPage',primaryImageOfPage:preferredPicture,'@id':URL+'#webpage',url:URL,name:TITLE,description:DESCRIPTION,inLanguage:'en-US',author:{'@id':'https://chrisizworski.com/#person'}},
   {'@type':'WebApplication','@id':URL+'#app',name:'Michigan Woodcock Sky Dance Forecast',applicationCategory:'WeatherApplication',operatingSystem:'Any',isAccessibleForFree:true,url:URL,description:DESCRIPTION,author:{'@id':'https://chrisizworski.com/#person'}},
   {'@type':'FAQPage','@id':URL+'#faq',mainEntity:FAQ.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))},
   {'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Michigan Phenology',item:'https://phenology.chrisizworski.com/'},{'@type':'ListItem',position:2,name:'Woodcock Sky Dance',item:URL}]}
@@ -100,10 +106,20 @@ export default function WoodcockPage(){
     <Head>
       <title>{TITLE}</title><meta name="description" content={DESCRIPTION}/><link rel="canonical" href={URL}/>
       <meta property="og:type" content="website"/><meta property="og:title" content={TITLE}/><meta property="og:description" content={DESCRIPTION}/><meta property="og:url" content={URL}/>
-      <meta name="twitter:card" content="summary"/>
+      <meta name="twitter:card" content="summary_large_image"/>
       <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(LD)}}/>
       <link rel="stylesheet" href="/woodcock.css"/>
       <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    
+      <meta property="og:image" content={preferredPicture.url} />
+      <meta property="og:image:alt" content={preferredPicture.caption} />
+      <meta property="og:image:width" content={String(preferredPicture.width)} />
+      <meta property="og:image:height" content={String(preferredPicture.height)} />
+      <meta name="twitter:image" content={preferredPicture.url} />
+      <meta name="twitter:image:alt" content={preferredPicture.caption} />
+      <meta name="twitter:title" content={TITLE} />
+      <meta name="twitter:description" content={DESCRIPTION} />
+      <meta name="robots" content="max-image-preview:large" />
     </Head>
     <header className="woodcock-nav woodcock-container">
       <AlmanacLink className="woodcock-mark">MICHIGAN <span>PHENOLOGY</span></AlmanacLink>

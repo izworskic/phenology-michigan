@@ -29,7 +29,7 @@ const bloomStructuredData = {
       contentUrl: BLOOM_IMAGE,
       width: 1200,
       height: 630,
-      caption: "Michigan Bloom Tracker — live flower-season trip decisions and seasonal timing",
+      caption: "Michigan Bloom Tracker showing the off-season planning view",
       representativeOfPage: true,
       creator: { "@id": CHRIS_PERSON },
     },
@@ -138,11 +138,11 @@ export default function App({ Component, pageProps }) {
         {isBloomTracker && <meta property="og:image:type" content="image/png" />}
         {isBloomTracker && <meta property="og:image:width" content="1200" />}
         {isBloomTracker && <meta property="og:image:height" content="630" />}
-        {isBloomTracker && <meta property="og:image:alt" content="Michigan Bloom Tracker preview for live bloom conditions and seasonal flower timing" />}
+        {isBloomTracker && <meta property="og:image:alt" content="Michigan Bloom Tracker showing the off-season planning view" />}
         {isBloomTracker && <meta name="twitter:title" content={BLOOM_TITLE} />}
         {isBloomTracker && <meta name="twitter:description" content="See what’s blooming in Michigan, what is worth the drive this weekend, and when cherries, tulips, peonies, lilacs, lavender and sunflowers typically peak." />}
         {isBloomTracker && <meta name="twitter:image" content={BLOOM_IMAGE} />}
-        {isBloomTracker && <meta name="twitter:image:alt" content="Michigan Bloom Tracker preview for live bloom conditions and seasonal flower timing" />}
+        {isBloomTracker && <meta name="twitter:image:alt" content="Michigan Bloom Tracker showing the off-season planning view" />}
         {isBloomTracker && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(bloomStructuredData) }} />}
       </Head>
       <style jsx global>{`
@@ -166,6 +166,11 @@ export default function App({ Component, pageProps }) {
       `}</style>
       {isWisconsinBloom && <WisconsinAnalytics />}
       <Component {...pageProps} />
+      {isBloomTracker && <figure style={{maxWidth:480, width:"92%", margin:"2rem auto", fontSize:"0.9rem", lineHeight:1.5}}>
+        <img src={BLOOM_IMAGE} width={1200} height={630} loading="lazy" decoding="async"
+          style={{display:"block", width:"100%", height:"auto", borderRadius:8, marginBottom:8}} alt="Michigan Bloom Tracker showing the off-season planning view" />
+        <figcaption>Michigan Bloom Tracker by Chris Izworski. Example of the off-season planning view.</figcaption>
+      </figure>}
       {isBloomTracker && <nav className="bloom-authority-link">Explore the other Great Lakes bloom guide: <a href="/wisconsin-bloom-tracker">Wisconsin Bloom Tracker 2027 — Door County, Madison, lavender and sunflowers</a> · <a href="/firefly-tracker">Michigan Firefly Emergence Tracker</a> · <a href="/salamander-migration">Michigan Salamander Migration Tracker</a> · <a href="/woodcock-sky-dance">Michigan Woodcock Sky Dance</a> · <a href="/michigan-trillium">Michigan Trilliums</a> · <a href="/hummingbird-tracker">Michigan Hummingbird Arrival Tracker</a> · <a href="/frog-chorus">Michigan Frog Chorus Forecast</a> · <a href="/lake-smoke">Great Lakes Lake Smoke Predictor</a> · <a href="/frosty-mornings">Michigan Frosty Morning Predictor</a></nav>}
       {isHome && !isFirstFreezeFocus && (
         <nav className="bloom-authority-link" aria-label="Featured seasonal tool">

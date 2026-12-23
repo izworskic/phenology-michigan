@@ -7,6 +7,12 @@ import FrogMap from '../components/FrogMap';
 import {FrogAudioProvider,FrogPlayButton,MediaCredit,frogMedia} from '../components/FrogAudio';
 import {REGIONS,SPECIES,dateKey,speciesForRegion,speciesWindow,seasonalStatus} from '../lib/frogs';
 
+const preferredPicture = {
+  "@type": "ImageObject", url: "https://phenology.chrisizworski.com/frog-media/photos/peeper.webp",
+  width: 1200, height: 900,
+  caption: "Tan northern spring peeper perched on a broad green leaf"
+};
+
 const URL='https://phenology.chrisizworski.com/frog-chorus';
 const TITLE='Michigan Frog Chorus Forecast: When Will Spring Peepers Start Calling?';
 const DESC='Predict the best evenings to hear spring peepers, wood frogs and other Michigan frogs. 9-region interactive map, 7-night weather outlook, seasonal calendar and real frog calls.';
@@ -111,16 +117,25 @@ export default function FrogChorus(){
   const best=[...outlook].filter(x=>x.bestScore!=null).sort((a,b)=>b.bestScore-a.bestScore)[0];
   const springWindow=candidates.filter(s=>s.earliest).map(s=>monthDay(s.start+region.shift));
   const jsonLd={'@context':'https://schema.org','@graph':[
-    {'@type':'WebPage','@id':URL+'#webpage',url:URL,name:TITLE,description:DESC,author:{'@id':'https://chrisizworski.com/#person'}},
+    {'@type':'WebPage',primaryImageOfPage:preferredPicture,'@id':URL+'#webpage',url:URL,name:TITLE,description:DESC,author:{'@id':'https://chrisizworski.com/#person'}},
     {'@type':'WebApplication','@id':URL+'#app',name:'Michigan Frog Chorus Tracker',applicationCategory:'WeatherApplication',operatingSystem:'Any',url:URL,isAccessibleForFree:true,author:{'@id':'https://chrisizworski.com/#person'}},
     {'@type':'FAQPage',mainEntity:FAQ.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))},
     {'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Michigan Phenology',item:'https://phenology.chrisizworski.com/'},{'@type':'ListItem',position:2,name:'Frog Chorus Tracker',item:URL}]}
   ]};
   return <FrogAudioProvider><div className="frog-page">
     <Head><title>{TITLE} | Chris Izworski</title><meta name="description" content={DESC}/><link rel="canonical" href={URL}/><meta name="robots" content="index,follow,max-image-preview:large"/>
-      <meta property="og:title" content={TITLE}/><meta property="og:description" content={DESC}/><meta property="og:url" content={URL}/><meta property="og:type" content="website"/><meta name="twitter:card" content="summary"/>
+      <meta property="og:title" content={TITLE}/><meta property="og:description" content={DESC}/><meta property="og:url" content={URL}/><meta property="og:type" content="website"/><meta name="twitter:card" content="summary_large_image"/>
       <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/><link rel="stylesheet" href="/frog-chorus.css"/>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(jsonLd)}}/></Head>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(jsonLd)}}/>
+      <meta property="og:image" content={preferredPicture.url} />
+      <meta property="og:image:alt" content={preferredPicture.caption} />
+      <meta property="og:image:width" content={String(preferredPicture.width)} />
+      <meta property="og:image:height" content={String(preferredPicture.height)} />
+      <meta name="twitter:image" content={preferredPicture.url} />
+      <meta name="twitter:image:alt" content={preferredPicture.caption} />
+      <meta name="twitter:title" content={TITLE} />
+      <meta name="twitter:description" content={DESC} />
+    </Head>
     <header className="frog-header frog-shell"><AlmanacLink className="frog-brand">MICHIGAN PHENOLOGY <span>/ FROG CHORUS</span></AlmanacLink>
       <nav aria-label="Page navigation"><a href="#forecast">Forecast</a><a href="#map">Map</a><a href="#calls">Soundboard</a><a href="#identify">Identify a call</a><a href="/firefly-tracker">Fireflies ↗</a></nav></header>
     <main>

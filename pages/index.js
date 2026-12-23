@@ -644,6 +644,9 @@ export default function Home({ almanac, archivedAlmanac, regional, rivers, gddAc
         <meta property="og:description" content="The natural year of Saginaw Bay and the AuSable, interpreted in real time." />
         <meta property="og:url" content={SITE + "/"} /><meta property="og:type" content="website" />
         <meta property="og:site_name" content="Michigan Phenology" />
+        <meta name="robots" content="max-image-preview:large" />
+        <meta property="og:image:alt" content="Michigan Phenology calendar with the cycle of the seasons" />
+        <meta name="twitter:image:alt" content="Michigan Phenology calendar with the cycle of the seasons" />
         <meta property="og:image" content={SITE + "/og-card.png"} />
         <meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" />
         <meta name="twitter:card" content="summary_large_image" />
@@ -1179,6 +1182,11 @@ export default function Home({ almanac, archivedAlmanac, regional, rivers, gddAc
           </details>
         )}
 
+        <figure style={{maxWidth:480, width:"92%", margin:"2rem auto", fontSize:"0.9rem", lineHeight:1.5}}>
+        <img src="https://phenology.chrisizworski.com/og-card.png" width={1200} height={630} loading="lazy" decoding="async"
+          style={{display:"block", width:"100%", height:"auto", borderRadius:8, marginBottom:8}} alt="Michigan Phenology calendar with the cycle of the seasons" />
+        <figcaption>Michigan Phenology by Chris Izworski. A calendar of the natural year around Saginaw Bay.</figcaption>
+      </figure>
         <footer style={{ marginTop: 28, paddingTop: 16, borderTop: "1px solid #e4dcc8", fontSize: 12, color: "#9a8f76", lineHeight: 1.55 }}>
           <p style={{color:"#5b503c"}}>The opening illustrations were made with AI. They picture the subject of each essay. Dates and places for field observations appear with the reports.</p>
           This almanac draws on the <a href="https://michigantroutreport.com">Michigan Trout Report</a>, the <a href="https://michiganbirdingreport.com">Michigan Birding Report</a>, <a href="https://greatlakeslevels.org">Great Lakes Lake Levels</a>, and <a href="https://freighterviewfarms.com">Freighter View Farms</a>. Live data from USGS, NWS, NOAA CO-OPS and NDBC, GLERL CoastWatch, NOAA SWPC, eBird, iNaturalist, USA-NPN, US Drought Monitor, and Open-Meteo. Built and maintained by <a href="https://chrisizworski.com/chris-izworski/">Chris Izworski</a>. Updated {generatedAt}.

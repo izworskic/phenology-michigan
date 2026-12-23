@@ -6,6 +6,12 @@ import FireflyCartoMap from '../components/FireflyCartoMap';
 import {useRouter} from 'next/router';
 import {REGIONS,seasonalWindow,development,viewingLabel} from '../lib/fireflies';
 
+const preferredPicture = {
+  "@type": "ImageObject", url: "https://phenology.chrisizworski.com/almanac/plates/detroit-summer-a-meadow-at-dusk.webp",
+  width: 512, height: 340,
+  caption: "A summer meadow at dusk in firefly season"
+};
+
 const URL='https://phenology.chrisizworski.com/firefly-tracker';
 const PAGE_TITLE='Michigan Firefly Tracker: Emergence Timing & 7-Night Viewing Forecast';
 const DESCRIPTION='When do lightning bugs appear in Michigan? Explore regional firefly-season timing, a 7-night NWS weather outlook, historical degree-day context and where to watch.';
@@ -88,7 +94,7 @@ export default function FireflyTracker(){
   const updated=data?.generatedAt?new Intl.DateTimeFormat('en-US',{timeZone:'America/Detroit',dateStyle:'medium',timeStyle:'short'}).format(new Date(data.generatedAt)):null;
   const schema={
     '@context':'https://schema.org','@graph':[
-      {'@type':'WebPage','@id':URL+'#webpage',url:URL,name:PAGE_TITLE,description:DESCRIPTION,isPartOf:{'@id':'https://phenology.chrisizworski.com/#website'},author:{'@id':'https://chrisizworski.com/#person'}},
+      {'@type':'WebPage',primaryImageOfPage:preferredPicture,'@id':URL+'#webpage',url:URL,name:PAGE_TITLE,description:DESCRIPTION,isPartOf:{'@id':'https://phenology.chrisizworski.com/#website'},author:{'@id':'https://chrisizworski.com/#person'}},
       {'@type':'WebApplication','@id':URL+'#app',name:'Michigan Firefly Tracker',url:URL,description:DESCRIPTION,applicationCategory:'WeatherApplication',operatingSystem:'Any',isAccessibleForFree:true,author:{'@id':'https://chrisizworski.com/#person'},creator:{'@id':'https://chrisizworski.com/#person'}},
       {'@type':'FAQPage',mainEntity:QUESTIONS.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))},
       {'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Michigan Phenology',item:'https://phenology.chrisizworski.com/'},{'@type':'ListItem',position:2,name:'Firefly Tracker',item:URL}]}
@@ -99,8 +105,17 @@ export default function FireflyTracker(){
       <title>{PAGE_TITLE} | Chris Izworski</title><meta name='description' content={DESCRIPTION}/><link rel='canonical' href={URL}/>
       <meta name='robots' content='index,follow,max-image-preview:large,max-snippet:-1'/>
       <meta property='og:type' content='website'/><meta property='og:title' content={PAGE_TITLE}/><meta property='og:description' content={DESCRIPTION}/><meta property='og:url' content={URL}/>
-      <meta name='twitter:card' content='summary'/><link rel='stylesheet' href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'/><link rel='stylesheet' href='/firefly-tracker.css'/>
+      <meta name='twitter:card' content='summary_large_image'/><link rel='stylesheet' href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'/><link rel='stylesheet' href='/firefly-tracker.css'/>
       <script type='application/ld+json' dangerouslySetInnerHTML={{__html:JSON.stringify(schema)}}/>
+    
+      <meta property="og:image" content={preferredPicture.url} />
+      <meta property="og:image:alt" content={preferredPicture.caption} />
+      <meta property="og:image:width" content={String(preferredPicture.width)} />
+      <meta property="og:image:height" content={String(preferredPicture.height)} />
+      <meta name="twitter:image" content={preferredPicture.url} />
+      <meta name="twitter:image:alt" content={preferredPicture.caption} />
+      <meta name="twitter:title" content={PAGE_TITLE} />
+      <meta name="twitter:description" content={DESCRIPTION} />
     </Head>
     <header className='firefly-shell firefly-top'>
       <AlmanacLink>MICHIGAN PHENOLOGY <span style={{color:'#a1c786'}}> / FIREFLIES</span></AlmanacLink>
@@ -193,6 +208,11 @@ export default function FireflyTracker(){
           <ul className='firefly-sources'>{REFERENCES.map(([label,url])=><li key={url}><a href={url} target='_blank' rel='noopener noreferrer'>{label}</a></li>)}</ul>
         </section>
       </div>
+    <figure style={{maxWidth:480, width:"92%", margin:"2rem auto", fontSize:"0.9rem", lineHeight:1.5}}>
+        <img src={preferredPicture.url} width={512} height={340} loading="lazy" decoding="async"
+          style={{display:"block", width:"100%", height:"auto", borderRadius:8, marginBottom:8}} alt="A summer meadow at dusk in firefly season" />
+        <figcaption>A summer meadow at dusk. AI-assisted illustration directed by Chris Izworski.</figcaption>
+      </figure>
     </main>
     <footer className='firefly-shell firefly-foot'>Built by <a href='https://chrisizworski.com/chris-izworski/'>Chris Izworski</a> · <AlmanacLink>Michigan Phenology</AlmanacLink> · <a href='/bloom-tracker'>Michigan Bloom Tracker</a>. Interpretive nature forecast; not an official NOAA product.</footer>
   </div>;
