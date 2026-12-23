@@ -18,7 +18,7 @@ import TEMPERATURE_ARCHIVE from '../data/trillium-thermal-history.json';
 import {fitThermalModel} from '../lib/trillium-thermal.mjs';
 import {buildBenchmark,targetBloomYear} from '../lib/trillium-history.mjs';
 const preferredPicture = {
-  "@type": "ImageObject", url: "https://commons.wikimedia.org/wiki/Special:FilePath/Large_Flowered_Trillium.jpg?width=1000",
+  "@type": "ImageObject", url: "https://upload.wikimedia.org/wikipedia/commons/0/06/Large_Flowered_Trillium.jpg",
   width: 600, height: 800,
   caption: "White large-flowered trillium growing in Michigan woodland, photographed at Al Sabo Preserve"
 };
@@ -26,7 +26,7 @@ const preferredPicture = {
 const URL='https://phenology.chrisizworski.com/michigan-trillium';
 const TITLE='Michigan Trillium Bloom Tracker 2027: When & Where to See Trilliums';
 const DESC='When do trilliums bloom in Michigan? Explore spring heat buildup, 2019–2026 flowering reports, regional timing, a 7-day forecast and 10 documented public trails.';
-const PHOTO='https://commons.wikimedia.org/wiki/Special:FilePath/Large_Flowered_Trillium.jpg?width=1000';
+const PHOTO='https://upload.wikimedia.org/wikipedia/commons/0/06/Large_Flowered_Trillium.jpg';
 const CARTO='https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=cb1_2y8f_1_1ee5e3a872c91d0ebf5d7b88';
 const OSM='https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
 const FAQs=[

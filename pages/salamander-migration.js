@@ -9,7 +9,7 @@ import SalamanderBigNight from '../components/SalamanderBigNight';
 import {REGIONS,isSeason} from '../lib/salamanders.mjs';
 
 const preferredPicture = {
-  "@type": "ImageObject", url: "https://commons.wikimedia.org/wiki/Special:FilePath/Spotted_Salamander_(14882862316).jpg?width=900",
+  "@type": "ImageObject", url: "https://upload.wikimedia.org/wikipedia/commons/3/30/Spotted_Salamander_%2814882862316%29.jpg",
   width: 701, height: 526,
   caption: "Spotted salamander with yellow spots along a dark body"
 };
@@ -147,7 +147,7 @@ export default function SalamanderMigration(){
     </section>
     <section className="sala-section" id="field-guide"><div className="sala-section-title"><div><span className="sala-overline">Meet the nocturnal travelers</span><h2>Two Michigan salamanders to know</h2></div><p>These mole salamanders spend much of the year hidden underground. A spring migration can be one of the few times people notice them.</p></div>
      <div className="sala-species">
-      <article><img loading="lazy" alt="Spotted salamander with yellow spots along a dark body" src="https://commons.wikimedia.org/wiki/Special:FilePath/Spotted_Salamander_(14882862316).jpg?width=900"/><div><span className="sala-overline">Ambystoma maculatum</span><h3>Spotted salamander</h3><p>Distinctive rows of round yellow spots on a dark body. Often breeds in temporary woodland pools following spring rains.</p><small>Photo: Evan H. C. Grant / USGS · Public domain (<a href="https://commons.wikimedia.org/wiki/File:Spotted_Salamander_(14882862316).jpg" target="_blank" rel="noreferrer">source</a>)</small></div></article>
+      <article><img loading="lazy" alt="Spotted salamander with yellow spots along a dark body" src="https://upload.wikimedia.org/wikipedia/commons/3/30/Spotted_Salamander_%2814882862316%29.jpg"/><div><span className="sala-overline">Ambystoma maculatum</span><h3>Spotted salamander</h3><p>Distinctive rows of round yellow spots on a dark body. Often breeds in temporary woodland pools following spring rains.</p><small>Photo: Evan H. C. Grant / USGS · Public domain (<a href="https://commons.wikimedia.org/wiki/File:Spotted_Salamander_(14882862316).jpg" target="_blank" rel="noreferrer">source</a>)</small></div></article>
       <article><img loading="lazy" alt="Blue-spotted salamander with pale blue spots on a dark body" src="https://commons.wikimedia.org/wiki/Special:FilePath/Blue-spotted_Salamander.jpg?width=900"/><div><span className="sala-overline">Ambystoma laterale</span><h3>Blue-spotted salamander</h3><p>Smaller, with flecks and patches of blue on dark skin. Particularly famous for its spring migration in Marquette.</p><small>Photo: Evan S. Grimes / USGS · Public domain (<a href="https://commons.wikimedia.org/wiki/File:Blue-spotted_Salamander.jpg" target="_blank" rel="noreferrer">source</a>)</small></div></article>
      </div>
     </section>

@@ -10,7 +10,7 @@ import FrostVerificationHistory from '../components/FrostVerificationHistory';
 import FrostCartoMap from '../components/FrostCartoMap';
 import FrostFieldGuide from '../components/FrostFieldGuide';
 const preferredPicture = {
-  "@type": "ImageObject", url: "https://commons.wikimedia.org/wiki/Special:FilePath/Erlenbusch_Sunrise_on_a_Frosty_Morning_%2815798533428%29.jpg?width=1920",
+  "@type": "ImageObject", url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/Erlenbusch_Sunrise_on_a_Frosty_Morning_%2815798533428%29.jpg/1920px-Erlenbusch_Sunrise_on_a_Frosty_Morning_%2815798533428%29.jpg",
   width: 1920, height: 1280,
   caption: "Hoarfrost on prairie grasses and a lone tree at sunrise in North Dakota"
 };
@@ -121,7 +121,7 @@ export default function FrostyMornings(){
     <div className='fm-top'><AlmanacLink>MICHIGAN PHENOLOGY</AlmanacLink><nav aria-label='Page sections'><a href='#field-guide'>Field guide</a><a href='#forecast'>The forecast</a><a href='#frost-explorer'>Explore the data</a><a href='#overnight-journey'>Overnight cooling</a><a href='#sunrise-guide'>Sunrise plan</a><a href='#frost-verification'>Past mornings</a><a href='#places'>Michigan map</a><a href='#science'>How it works</a><a href='/lake-smoke'>Lake smoke ↗</a></nav></div>
     <header className='fm-hero'>
       <img className='fm-hero-image' loading='eager' decoding='async'
-        src='https://commons.wikimedia.org/wiki/Special:FilePath/Erlenbusch_Sunrise_on_a_Frosty_Morning_%2815798533428%29.jpg?width=1920'
+        src='https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/Erlenbusch_Sunrise_on_a_Frosty_Morning_%2815798533428%29.jpg/1920px-Erlenbusch_Sunrise_on_a_Frosty_Morning_%2815798533428%29.jpg'
         alt='Authentic photograph: crystalline hoarfrost covers prairie grasses and a lone tree beneath a pink and lavender winter sunrise in North Dakota'/>
       <div className='fm-hero-shade'/>
       <div className='fm-wrap fm-hero-content'><div className='fm-eyebrow'>Michigan's living calendar · a sunrise worth noticing</div>
