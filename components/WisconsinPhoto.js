@@ -23,6 +23,8 @@ export default function WisconsinPhoto({
       <div className="wi-photo-frame">
         <img
           src={photo.imageUrl}
+          width={photo.width}
+          height={photo.height}
           alt={photo.alt}
           loading={priority ? "eager" : "lazy"}
           decoding="async"

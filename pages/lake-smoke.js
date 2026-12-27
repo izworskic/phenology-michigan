@@ -1,3 +1,4 @@
+import { primaryPicture, toolAuthor } from "../lib/tool-picture.mjs";
 import AlmanacLink from "../components/AlmanacLink";
 import Head from 'next/head';
 import {useEffect,useMemo,useRef,useState} from 'react';
@@ -7,6 +8,7 @@ import {GREAT_LAKES} from '../lib/lakeSmokeGeography.mjs';
 import {historyForSite,easternDay} from '../lib/lakeSmokeArchive.mjs';
 import {playableCamera,cameraFor,EMBEDDABLE_IDS,CAMERA_REVIEW_DATE} from '../lib/lakeSmokeCameras.mjs';
 const preferredPicture = {
+  creditText: "Edward Stojakovic · Wikimedia Commons · Cropped for layout", license: "https://creativecommons.org/licenses/by/2.0/",
   "@type": "ImageObject", url: "https://phenology.chrisizworski.com/lake-smoke/lake-smoke-hero.jpg",
   width: 1280, height: 960,
   caption: "Actual lake smoke rising from Lake Michigan during a January cold outbreak"
@@ -428,8 +430,9 @@ export default function LakeSmoke(){
   const filtered=locations.filter(x=>filter==='All lakes'||x.lake===filter);
   const anyForecast=data&&data.activeLocations>0;
   const schema={'@context':'https://schema.org','@graph':[
-    {'@type':'WebPage',primaryImageOfPage:preferredPicture,'@id':CANONICAL+'#webpage',url:CANONICAL,name:TITLE,description:DESCRIPTION,author:{'@id':'https://chrisizworski.com/#person'}},
-    {'@type':'WebApplication','@id':CANONICAL+'#app',name:'Great Lakes Lake Smoke Predictor',url:CANONICAL,description:DESCRIPTION,applicationCategory:'WeatherApplication',operatingSystem:'Any',isAccessibleForFree:true,creator:{'@id':'https://chrisizworski.com/#person'}},
+    toolAuthor,
+    {'@type':'WebPage',primaryImageOfPage:primaryPicture(preferredPicture),image:{'@id':preferredPicture.url},'@id':CANONICAL+'#webpage',url:CANONICAL,name:TITLE,description:DESCRIPTION,author:{'@id':'https://chrisizworski.com/#person'}},
+    {'@type':'WebApplication',image:{'@id':preferredPicture.url},'@id':CANONICAL+'#app',name:'Great Lakes Lake Smoke Predictor',url:CANONICAL,description:DESCRIPTION,applicationCategory:'WeatherApplication',operatingSystem:'Any',isAccessibleForFree:true,creator:{'@id':'https://chrisizworski.com/#person'}},
     {'@type':'FAQPage',mainEntity:QUESTIONS.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))}
   ]};
   return <div className='smoke-tool'>

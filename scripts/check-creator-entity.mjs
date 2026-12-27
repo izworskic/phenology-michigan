@@ -17,3 +17,19 @@ assert.ok(bloom.includes("publisher: { \"@id\": CHRIS_PERSON }"), "Bloom publish
 assert.ok(tracker.includes(`Built by <a href="${profile}">Chris Izworski</a>`), "Bloom Tracker needs visible profile credit");
 
 console.log("Phenology creator entity checks passed.");
+
+const { toolAuthor, primaryPicture } = await import("../lib/tool-picture.mjs");
+assert.deepEqual(toolAuthor, { "@type":"Person", "@id":person, name:"Chris Izworski", url:"https://chrisizworski.com/" });
+const subject = { "@type":"ImageObject", url:"https://example.org/photo.jpg", caption:"Spring", width:240, height:160, creditText:"Photographer" };
+const primary = primaryPicture(subject);
+assert.equal(primary.contentUrl, subject.url);
+assert.equal(primary["@id"], subject.url);
+assert.equal(primary.creditText, subject.creditText);
+assert.ok(!primary.creator && !primary.contributor);
+assert.throws(() => primaryPicture({...subject,creditText:""}), /Incomplete/);
+for (const slug of ["michigan-trillium","salamander-migration","lake-smoke","frog-chorus","firefly-tracker","hummingbird-tracker","woodcock-sky-dance","frosty-mornings","wisconsin-bloom-tracker"]) {
+  const html = readFileSync("pages/"+slug+".js", "utf8");
+  assert.ok(html.includes("primaryImageOfPage:primaryPicture(preferredPicture)"), slug);
+  assert.equal(html.split("image:{'@id':preferredPicture.url}").length, 3, slug);
+  if (slug !== "frosty-mornings") assert.match(html, /'@graph':\[\s*toolAuthor,/, slug);
+}

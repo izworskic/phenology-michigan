@@ -587,7 +587,8 @@ export default function Home({ almanac, archivedAlmanac, regional, rivers, gddAc
         "@type": "WebPage", "@id": SITE + "/#webpage", url: SITE + "/", isPartOf: { "@id": SITE + "/#website" },
         name: "Michigan Phenology by Chris Izworski: Saginaw Bay and the AuSable in Real Time",
         description: "An interpreted real-time read on the natural year across Saginaw Bay and northeastern Michigan: live river conditions, projected hatches, bird movement, and growing degree days, by Chris Izworski.",
-        author: { "@id": "https://chrisizworski.com/#person" }, publisher: { "@id": "https://chrisizworski.com/#person" }, primaryImageOfPage: SITE + "/og-card.png", inLanguage: "en-US",
+        author: { "@id": "https://chrisizworski.com/#person" }, publisher: { "@id": "https://chrisizworski.com/#person" }, image: SITE + "/og-card.png",
+        primaryImageOfPage: { "@type": "ImageObject", contentUrl: SITE + "/og-card.png", url: SITE + "/og-card.png", width: 1200, height: 630, encodingFormat: "image/png", caption: "Michigan Phenology calendar with the cycle of the seasons" }, inLanguage: "en-US",
         breadcrumb: { "@id": SITE + "/#breadcrumb" },
       },
       {

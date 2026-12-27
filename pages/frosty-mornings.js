@@ -1,3 +1,4 @@
+import { primaryPicture } from "../lib/tool-picture.mjs";
 import AlmanacLink from "../components/AlmanacLink";
 import Head from 'next/head';
 import dynamic from 'next/dynamic';
@@ -10,6 +11,7 @@ import FrostVerificationHistory from '../components/FrostVerificationHistory';
 import FrostCartoMap from '../components/FrostCartoMap';
 import FrostFieldGuide from '../components/FrostFieldGuide';
 const preferredPicture = {
+  creditText: "Krista Lundgren / U.S. Fish & Wildlife Service",
   "@type": "ImageObject", url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/Erlenbusch_Sunrise_on_a_Frosty_Morning_%2815798533428%29.jpg/1920px-Erlenbusch_Sunrise_on_a_Frosty_Morning_%2815798533428%29.jpg",
   width: 1920, height: 1280,
   caption: "Hoarfrost on prairie grasses and a lone tree at sunrise in North Dakota"
@@ -33,8 +35,8 @@ const QUESTIONS=[
 const person={'@type':'Person','@id':'https://chrisizworski.com/#person',name:'Chris Izworski',url:'https://chrisizworski.com/'};
 const schema={'@context':'https://schema.org','@graph':[
   person,
-  {'@type':'WebPage',primaryImageOfPage:preferredPicture,'@id':CANONICAL_URL+'#page',url:CANONICAL_URL,name:TITLE,description:DESCRIPTION,isPartOf:{'@type':'WebSite',url:'https://phenology.chrisizworski.com/'},author:{'@id':person['@id']},publisher:{'@id':person['@id']}},
-  {'@type':'WebApplication','@id':CANONICAL_URL+'#app',name:'Michigan Frosty Morning Predictor',url:CANONICAL_URL,description:DESCRIPTION,applicationCategory:'WeatherApplication',operatingSystem:'Any',isAccessibleForFree:true,creator:{'@id':person['@id']}},
+  {'@type':'WebPage',primaryImageOfPage:primaryPicture(preferredPicture),image:{'@id':preferredPicture.url},'@id':CANONICAL_URL+'#page',url:CANONICAL_URL,name:TITLE,description:DESCRIPTION,isPartOf:{'@type':'WebSite',url:'https://phenology.chrisizworski.com/'},author:{'@id':person['@id']},publisher:{'@id':person['@id']}},
+  {'@type':'WebApplication',image:{'@id':preferredPicture.url},'@id':CANONICAL_URL+'#app',name:'Michigan Frosty Morning Predictor',url:CANONICAL_URL,description:DESCRIPTION,applicationCategory:'WeatherApplication',operatingSystem:'Any',isAccessibleForFree:true,creator:{'@id':person['@id']}},
   {'@type':'FAQPage',mainEntity:QUESTIONS.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))}
 ]};
 const day=date=>date?new Intl.DateTimeFormat('en-US',{timeZone:'UTC',weekday:'short',month:'short',day:'numeric'}).format(new Date(date+'T12:00:00Z')):'—';
@@ -120,7 +122,7 @@ export default function FrostyMornings(){
     </Head>
     <div className='fm-top'><AlmanacLink>MICHIGAN PHENOLOGY</AlmanacLink><nav aria-label='Page sections'><a href='#field-guide'>Field guide</a><a href='#forecast'>The forecast</a><a href='#frost-explorer'>Explore the data</a><a href='#overnight-journey'>Overnight cooling</a><a href='#sunrise-guide'>Sunrise plan</a><a href='#frost-verification'>Past mornings</a><a href='#places'>Michigan map</a><a href='#science'>How it works</a><a href='/lake-smoke'>Lake smoke ↗</a></nav></div>
     <header className='fm-hero'>
-      <img className='fm-hero-image' loading='eager' decoding='async'
+      <img width={preferredPicture.width} height={preferredPicture.height} className='fm-hero-image' loading='eager' decoding='async'
         src='https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/Erlenbusch_Sunrise_on_a_Frosty_Morning_%2815798533428%29.jpg/1920px-Erlenbusch_Sunrise_on_a_Frosty_Morning_%2815798533428%29.jpg'
         alt='Authentic photograph: crystalline hoarfrost covers prairie grasses and a lone tree beneath a pink and lavender winter sunrise in North Dakota'/>
       <div className='fm-hero-shade'/>

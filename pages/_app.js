@@ -74,6 +74,7 @@ const bloomStructuredData = {
       isPartOf: { "@id": "https://phenology.chrisizworski.com/#website" },
       mainEntity: { "@id": `${BLOOM_URL}#app` },
       primaryImageOfPage: { "@id": `${BLOOM_URL}#primaryimage` },
+      image: { "@id": `${BLOOM_URL}#primaryimage` },
       breadcrumb: { "@id": `${BLOOM_URL}#breadcrumb` },
       author: { "@id": CHRIS_PERSON },
       creator: { "@id": CHRIS_PERSON },
