@@ -16332,6 +16332,303 @@
       ],
       "available": 11,
       "method": "one-day-ahead_hourly_nws_noaa_ice_gated"
+    },
+    {
+      "date": "2026-12-27",
+      "issuedAt": "2026-12-27T17:25:41.752Z",
+      "targetDay": "2026-12-28",
+      "sites": [
+        {
+          "id": "marquette",
+          "iceState": "sampled-clear",
+          "waterAt": "2026-12-26T12:00:00.000Z",
+          "forecastAt": "2026-12-27T17:07:12.000Z",
+          "next": {
+            "time": "2026-12-28T10:00:00.000Z",
+            "score": 79,
+            "gapC": 8.4,
+            "windMph": 5,
+            "windFrom": "SW",
+            "drift": "lakeward"
+          },
+          "view": {
+            "time": "2026-12-28T11:00:00.000Z",
+            "score": 79,
+            "gapC": 8.4,
+            "windMph": 5,
+            "windFrom": "S",
+            "drift": "alongshore"
+          }
+        },
+        {
+          "id": "munising",
+          "iceState": "unavailable",
+          "waterAt": "2026-12-27T07:51:04.000Z",
+          "forecastAt": "2026-12-27T17:07:12.000Z",
+          "next": null,
+          "view": null
+        },
+        {
+          "id": "grand-marais",
+          "iceState": "sampled-clear",
+          "waterAt": "2026-12-26T12:00:00.000Z",
+          "forecastAt": "2026-12-27T17:07:12.000Z",
+          "next": {
+            "time": "2026-12-28T10:00:00.000Z",
+            "score": 79,
+            "gapC": 7.8,
+            "windMph": 5,
+            "windFrom": "S",
+            "drift": "lakeward"
+          },
+          "view": {
+            "time": "2026-12-28T12:00:00.000Z",
+            "score": 79,
+            "gapC": 7.3,
+            "windMph": 5,
+            "windFrom": "SE",
+            "drift": "alongshore"
+          }
+        },
+        {
+          "id": "whitefish-point",
+          "iceState": "sampled-clear",
+          "waterAt": "2026-12-26T12:00:00.000Z",
+          "forecastAt": "2026-12-27T17:09:07.000Z",
+          "next": {
+            "time": "2026-12-28T13:00:00.000Z",
+            "score": 79,
+            "gapC": 8,
+            "windMph": 10,
+            "windFrom": "SE",
+            "drift": "alongshore"
+          },
+          "view": {
+            "time": "2026-12-28T13:00:00.000Z",
+            "score": 79,
+            "gapC": 8,
+            "windMph": 10,
+            "windFrom": "SE",
+            "drift": "alongshore"
+          }
+        },
+        {
+          "id": "frankfort",
+          "iceState": "sampled-clear",
+          "waterAt": "2026-12-26T12:00:00.000Z",
+          "forecastAt": "2026-12-27T17:09:07.000Z",
+          "next": {
+            "time": "2026-12-28T10:00:00.000Z",
+            "score": 60,
+            "gapC": 6.1,
+            "windMph": 5,
+            "windFrom": "SE",
+            "drift": "lakeward"
+          },
+          "view": {
+            "time": "2026-12-28T10:00:00.000Z",
+            "score": 60,
+            "gapC": 6.1,
+            "windMph": 5,
+            "windFrom": "SE",
+            "drift": "lakeward"
+          }
+        },
+        {
+          "id": "ludington",
+          "iceState": "sampled-clear",
+          "waterAt": "2026-12-26T12:00:00.000Z",
+          "forecastAt": "2026-12-27T17:03:33.000Z",
+          "next": {
+            "time": "2026-12-28T12:00:00.000Z",
+            "score": 79,
+            "gapC": 7.5,
+            "windMph": 3,
+            "windFrom": "E",
+            "drift": "lakeward"
+          },
+          "view": {
+            "time": "2026-12-28T12:00:00.000Z",
+            "score": 79,
+            "gapC": 7.5,
+            "windMph": 3,
+            "windFrom": "E",
+            "drift": "lakeward"
+          }
+        },
+        {
+          "id": "grand-haven",
+          "iceState": "sampled-clear",
+          "waterAt": "2026-12-26T12:00:00.000Z",
+          "forecastAt": "2026-12-27T17:03:33.000Z",
+          "next": {
+            "time": "2026-12-28T10:00:00.000Z",
+            "score": 79,
+            "gapC": 7.2,
+            "windMph": 5,
+            "windFrom": "ENE",
+            "drift": "lakeward"
+          },
+          "view": {
+            "time": "2026-12-28T10:00:00.000Z",
+            "score": 79,
+            "gapC": 7.2,
+            "windMph": 5,
+            "windFrom": "ENE",
+            "drift": "lakeward"
+          }
+        },
+        {
+          "id": "st-joseph",
+          "iceState": "sampled-clear",
+          "waterAt": "2026-12-26T12:00:00.000Z",
+          "forecastAt": "2026-12-27T16:44:55.000Z",
+          "next": {
+            "time": "2026-12-28T15:00:00.000Z",
+            "score": 79,
+            "gapC": 9.3,
+            "windMph": 5,
+            "windFrom": "E",
+            "drift": "lakeward"
+          },
+          "view": {
+            "time": "2026-12-28T15:00:00.000Z",
+            "score": 79,
+            "gapC": 9.3,
+            "windMph": 5,
+            "windFrom": "E",
+            "drift": "lakeward"
+          }
+        },
+        {
+          "id": "mackinaw-city",
+          "iceState": "sampled-clear",
+          "waterAt": "2026-12-26T12:00:00.000Z",
+          "forecastAt": "2026-12-27T17:09:07.000Z",
+          "next": {
+            "time": "2026-12-28T10:00:00.000Z",
+            "score": 60,
+            "gapC": 5.3,
+            "windMph": 5,
+            "windFrom": "E",
+            "drift": "shoreward"
+          },
+          "view": {
+            "time": "2026-12-28T10:00:00.000Z",
+            "score": 60,
+            "gapC": 5.3,
+            "windMph": 5,
+            "windFrom": "E",
+            "drift": "shoreward"
+          }
+        },
+        {
+          "id": "alpena",
+          "iceState": "unavailable",
+          "waterAt": "2026-12-27T07:51:04.000Z",
+          "forecastAt": "2026-12-27T17:09:07.000Z",
+          "next": null,
+          "view": null
+        },
+        {
+          "id": "tawas",
+          "iceState": "sampled-clear",
+          "waterAt": "2026-12-26T12:00:00.000Z",
+          "forecastAt": "2026-12-27T17:09:07.000Z",
+          "next": {
+            "time": "2026-12-28T10:00:00.000Z",
+            "score": 60,
+            "gapC": 4.6,
+            "windMph": 10,
+            "windFrom": "N",
+            "drift": "alongshore"
+          },
+          "view": {
+            "time": "2026-12-28T10:00:00.000Z",
+            "score": 60,
+            "gapC": 4.6,
+            "windMph": 10,
+            "windFrom": "N",
+            "drift": "alongshore"
+          }
+        },
+        {
+          "id": "saginaw-bay",
+          "iceState": "sampled-clear",
+          "waterAt": "2026-12-26T12:00:00.000Z",
+          "forecastAt": "2026-12-27T08:24:05.000Z",
+          "next": {
+            "time": "2026-12-28T13:00:00.000Z",
+            "score": 60,
+            "gapC": 4.3,
+            "windMph": 6,
+            "windFrom": "N",
+            "drift": "alongshore"
+          },
+          "view": {
+            "time": "2026-12-28T13:00:00.000Z",
+            "score": 60,
+            "gapC": 4.3,
+            "windMph": 6,
+            "windFrom": "N",
+            "drift": "alongshore"
+          }
+        },
+        {
+          "id": "lexington",
+          "iceState": "sampled-clear",
+          "waterAt": "2026-12-26T12:00:00.000Z",
+          "forecastAt": "2026-12-27T08:24:05.000Z",
+          "next": {
+            "time": "2026-12-28T12:00:00.000Z",
+            "score": 60,
+            "gapC": 4.4,
+            "windMph": 10,
+            "windFrom": "NE",
+            "drift": "shoreward"
+          },
+          "view": {
+            "time": "2026-12-28T12:00:00.000Z",
+            "score": 60,
+            "gapC": 4.4,
+            "windMph": 10,
+            "windFrom": "NE",
+            "drift": "shoreward"
+          }
+        },
+        {
+          "id": "monroe",
+          "iceState": "unavailable",
+          "waterAt": null,
+          "forecastAt": "2026-12-27T08:24:05.000Z",
+          "next": null,
+          "view": null
+        },
+        {
+          "id": "oswego",
+          "iceState": "sampled-clear",
+          "waterAt": "2026-12-26T12:00:00.000Z",
+          "forecastAt": "2026-12-27T14:57:39.000Z",
+          "next": {
+            "time": "2026-12-28T10:00:00.000Z",
+            "score": 60,
+            "gapC": 5.3,
+            "windMph": 6,
+            "windFrom": "NE",
+            "drift": "shoreward"
+          },
+          "view": {
+            "time": "2026-12-28T10:00:00.000Z",
+            "score": 60,
+            "gapC": 5.3,
+            "windMph": 6,
+            "windFrom": "NE",
+            "drift": "shoreward"
+          }
+        }
+      ],
+      "available": 12,
+      "method": "one-day-ahead_hourly_nws_noaa_ice_gated"
     }
   ]
 }
