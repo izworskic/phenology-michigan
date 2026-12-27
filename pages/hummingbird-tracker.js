@@ -1,3 +1,4 @@
+import { primaryPicture, toolAuthor } from "../lib/tool-picture.mjs";
 import AlmanacLink from "../components/AlmanacLink";
 import { currentRegionalEnvelope } from "../lib/spring-response-admission.mjs";
 import Head from 'next/head';
@@ -8,6 +9,7 @@ import HummingbirdMap from '../components/HummingbirdMap';
 import {REGIONS,seasonState,datesFor,monthDay,readout} from '../lib/hummingbirds';
 
 const preferredPicture = {
+  creditText: "Joshua J. Cotten · Unsplash", license: "https://unsplash.com/license",
   "@type": "ImageObject", url: "https://images.unsplash.com/photo-1634516723800-cbb1650264db?auto=format&fit=crop&w=640&q=80",
   width: 640, height: 427,
   caption: "Ruby-throated Hummingbird hovering near a red bee balm flower"
@@ -76,8 +78,9 @@ export default function HummingbirdTracker(){
  const origin=Date.parse(plotYear+'-04-01T12:00:00Z');
  const position=day=>Math.max(0,Math.min(100,((Date.parse(day+'T12:00:00Z')-origin)/86400000)/65*100));
  const schema={'@context':'https://schema.org','@graph':[
-  {'@type':'WebPage',primaryImageOfPage:preferredPicture,'@id':URL+'#webpage',url:URL,name:TITLE,description:DESCRIPTION,author:{'@id':'https://chrisizworski.com/#person'},isPartOf:{'@id':'https://phenology.chrisizworski.com/#website'}},
-  {'@type':'WebApplication','@id':URL+'#app',name:'Michigan Hummingbird Arrival Tracker',url:URL,description:DESCRIPTION,applicationCategory:'WeatherApplication',operatingSystem:'Any',isAccessibleForFree:true,creator:{'@id':'https://chrisizworski.com/#person'}},
+  toolAuthor,
+  {'@type':'WebPage',primaryImageOfPage:primaryPicture(preferredPicture),image:{'@id':preferredPicture.url},'@id':URL+'#webpage',url:URL,name:TITLE,description:DESCRIPTION,author:{'@id':'https://chrisizworski.com/#person'},isPartOf:{'@id':'https://phenology.chrisizworski.com/#website'}},
+  {'@type':'WebApplication',image:{'@id':preferredPicture.url},'@id':URL+'#app',name:'Michigan Hummingbird Arrival Tracker',url:URL,description:DESCRIPTION,applicationCategory:'WeatherApplication',operatingSystem:'Any',isAccessibleForFree:true,creator:{'@id':'https://chrisizworski.com/#person'}},
   {'@type':'FAQPage',mainEntity:FAQ.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))},
   {'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Michigan Phenology',item:'https://phenology.chrisizworski.com/'},{'@type':'ListItem',position:2,name:'Hummingbird Tracker',item:URL}]}
  ]};

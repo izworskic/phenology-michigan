@@ -1,3 +1,4 @@
+import { primaryPicture, toolAuthor } from "../lib/tool-picture.mjs";
 import AlmanacLink from "../components/AlmanacLink";
 import { currentRegionalEnvelope } from "../lib/spring-response-admission.mjs";
 import Head from 'next/head';
@@ -8,6 +9,7 @@ import {FrogAudioProvider,FrogPlayButton,MediaCredit,frogMedia} from '../compone
 import {REGIONS,SPECIES,dateKey,speciesForRegion,speciesWindow,seasonalStatus} from '../lib/frogs';
 
 const preferredPicture = {
+  creditText: "Sara L Giles, CC0", license: "https://creativecommons.org/publicdomain/zero/1.0/",
   "@type": "ImageObject", url: "https://phenology.chrisizworski.com/frog-media/photos/peeper.webp",
   width: 1200, height: 900,
   caption: "Tan northern spring peeper perched on a broad green leaf"
@@ -117,8 +119,9 @@ export default function FrogChorus(){
   const best=[...outlook].filter(x=>x.bestScore!=null).sort((a,b)=>b.bestScore-a.bestScore)[0];
   const springWindow=candidates.filter(s=>s.earliest).map(s=>monthDay(s.start+region.shift));
   const jsonLd={'@context':'https://schema.org','@graph':[
-    {'@type':'WebPage',primaryImageOfPage:preferredPicture,'@id':URL+'#webpage',url:URL,name:TITLE,description:DESC,author:{'@id':'https://chrisizworski.com/#person'}},
-    {'@type':'WebApplication','@id':URL+'#app',name:'Michigan Frog Chorus Tracker',applicationCategory:'WeatherApplication',operatingSystem:'Any',url:URL,isAccessibleForFree:true,author:{'@id':'https://chrisizworski.com/#person'}},
+    toolAuthor,
+    {'@type':'WebPage',primaryImageOfPage:primaryPicture(preferredPicture),image:{'@id':preferredPicture.url},'@id':URL+'#webpage',url:URL,name:TITLE,description:DESC,author:{'@id':'https://chrisizworski.com/#person'}},
+    {'@type':'WebApplication',image:{'@id':preferredPicture.url},'@id':URL+'#app',name:'Michigan Frog Chorus Tracker',applicationCategory:'WeatherApplication',operatingSystem:'Any',url:URL,isAccessibleForFree:true,author:{'@id':'https://chrisizworski.com/#person'}},
     {'@type':'FAQPage',mainEntity:FAQ.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))},
     {'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Michigan Phenology',item:'https://phenology.chrisizworski.com/'},{'@type':'ListItem',position:2,name:'Frog Chorus Tracker',item:URL}]}
   ]};

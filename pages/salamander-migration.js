@@ -1,3 +1,4 @@
+import { primaryPicture, toolAuthor } from "../lib/tool-picture.mjs";
 import AlmanacLink from "../components/AlmanacLink";
 import { currentRegionalEnvelope } from "../lib/spring-response-admission.mjs";
 import Head from 'next/head';
@@ -9,6 +10,7 @@ import SalamanderBigNight from '../components/SalamanderBigNight';
 import {REGIONS,isSeason} from '../lib/salamanders.mjs';
 
 const preferredPicture = {
+  creditText: "Evan H. C. Grant / USGS",
   "@type": "ImageObject", url: "https://upload.wikimedia.org/wikipedia/commons/3/30/Spotted_Salamander_%2814882862316%29.jpg",
   width: 701, height: 526,
   caption: "Spotted salamander with yellow spots along a dark body"
@@ -101,8 +103,9 @@ export default function SalamanderMigration(){
  const status=off?'Outside spring migration season':unavailable?'Forecast not available':!freshNow?'NWS update uncertain':tonight?.label||'Tonight’s assessment incomplete';
  const updated=data?.generatedAt?new Intl.DateTimeFormat('en-US',{dateStyle:'medium',timeStyle:'short',timeZone:'America/Detroit'}).format(new Date(data.generatedAt)):null;
  const structured={'@context':'https://schema.org','@graph':[
-  {'@type':'WebPage',primaryImageOfPage:preferredPicture,'@id':URL+'#webpage',url:URL,name:TITLE,description:DESC,author:{'@id':'https://chrisizworski.com/#person'},isPartOf:{'@id':'https://phenology.chrisizworski.com/#website'}},
-  {'@type':'WebApplication','@id':URL+'#app',name:'Michigan Salamander Migration Tracker',url:URL,applicationCategory:'WeatherApplication',operatingSystem:'Any',isAccessibleForFree:true,creator:{'@id':'https://chrisizworski.com/#person'}},
+  toolAuthor,
+  {'@type':'WebPage',primaryImageOfPage:primaryPicture(preferredPicture),image:{'@id':preferredPicture.url},'@id':URL+'#webpage',url:URL,name:TITLE,description:DESC,author:{'@id':'https://chrisizworski.com/#person'},isPartOf:{'@id':'https://phenology.chrisizworski.com/#website'}},
+  {'@type':'WebApplication',image:{'@id':preferredPicture.url},'@id':URL+'#app',name:'Michigan Salamander Migration Tracker',url:URL,applicationCategory:'WeatherApplication',operatingSystem:'Any',isAccessibleForFree:true,creator:{'@id':'https://chrisizworski.com/#person'}},
   {'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Michigan Phenology',item:'https://phenology.chrisizworski.com/'},{'@type':'ListItem',position:2,name:'Salamander Migration',item:URL}]},
   {'@type':'FAQPage',mainEntity:QUESTIONS.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))}
  ]};
@@ -147,7 +150,7 @@ export default function SalamanderMigration(){
     </section>
     <section className="sala-section" id="field-guide"><div className="sala-section-title"><div><span className="sala-overline">Meet the nocturnal travelers</span><h2>Two Michigan salamanders to know</h2></div><p>These mole salamanders spend much of the year hidden underground. A spring migration can be one of the few times people notice them.</p></div>
      <div className="sala-species">
-      <article><img loading="lazy" alt="Spotted salamander with yellow spots along a dark body" src="https://upload.wikimedia.org/wikipedia/commons/3/30/Spotted_Salamander_%2814882862316%29.jpg"/><div><span className="sala-overline">Ambystoma maculatum</span><h3>Spotted salamander</h3><p>Distinctive rows of round yellow spots on a dark body. Often breeds in temporary woodland pools following spring rains.</p><small>Photo: Evan H. C. Grant / USGS · Public domain (<a href="https://commons.wikimedia.org/wiki/File:Spotted_Salamander_(14882862316).jpg" target="_blank" rel="noreferrer">source</a>)</small></div></article>
+      <article><img width={preferredPicture.width} height={preferredPicture.height} loading="lazy" alt="Spotted salamander with yellow spots along a dark body" src="https://upload.wikimedia.org/wikipedia/commons/3/30/Spotted_Salamander_%2814882862316%29.jpg"/><div><span className="sala-overline">Ambystoma maculatum</span><h3>Spotted salamander</h3><p>Distinctive rows of round yellow spots on a dark body. Often breeds in temporary woodland pools following spring rains.</p><small>Photo: Evan H. C. Grant / USGS · Public domain (<a href="https://commons.wikimedia.org/wiki/File:Spotted_Salamander_(14882862316).jpg" target="_blank" rel="noreferrer">source</a>)</small></div></article>
       <article><img loading="lazy" alt="Blue-spotted salamander with pale blue spots on a dark body" src="https://commons.wikimedia.org/wiki/Special:FilePath/Blue-spotted_Salamander.jpg?width=900"/><div><span className="sala-overline">Ambystoma laterale</span><h3>Blue-spotted salamander</h3><p>Smaller, with flecks and patches of blue on dark skin. Particularly famous for its spring migration in Marquette.</p><small>Photo: Evan S. Grimes / USGS · Public domain (<a href="https://commons.wikimedia.org/wiki/File:Blue-spotted_Salamander.jpg" target="_blank" rel="noreferrer">source</a>)</small></div></article>
      </div>
     </section>

@@ -1,3 +1,5 @@
+import { primaryPicture, toolAuthor } from "../lib/tool-picture.mjs";
+import { wisconsinPhotoFor } from "../lib/bloom/wisconsin-visuals.mjs";
 import AlmanacLink from "../components/AlmanacLink";
 import Head from 'next/head';
 import Script from 'next/script';
@@ -6,6 +8,13 @@ import {ArrowUpRight, MapPin, Flower2, RefreshCcw, ExternalLink, ArrowRight, Shi
 import WISCONSIN from '../data/wisconsin-bloom.json';
 import WisconsinPhoto from '../components/WisconsinPhoto';
 import {trackWisconsinEvent,trackWisconsinClick} from '../lib/bloom/wisconsin-analytics.mjs';
+
+const lilacs = wisconsinPhotoFor('uw-arboretum');
+const preferredPicture = {
+  "@type": "ImageObject", url: lilacs.imageUrl,
+  width: lilacs.width, height: lilacs.height, caption: lilacs.alt,
+  creditText: lilacs.creator + " · " + lilacs.license, license: lilacs.licenseUrl
+};
 
 const SITE = 'https://phenology.chrisizworski.com';
 const URL = SITE + '/wisconsin-bloom-tracker';
@@ -116,8 +125,9 @@ export default function WisconsinBloomTracker(){
   const anyVerified=WISCONSIN.destinations.some(stop=>verifiedObservation(stop,observations,now));
   const latestSources=WISCONSIN.destinations.map(stop=>verifiedObservation(stop,observations,now)).filter(Boolean);
   const schema={'@context':'https://schema.org','@graph':[
-    {'@type':'WebApplication','@id':URL+'#app',name:'Wisconsin Bloom Tracker 2027',url:URL,description:'Wisconsin cherry blossoms, lilacs, lavender and sunflower trip planning with official source links and no unsourced peak claims.',applicationCategory:'TravelApplication',operatingSystem:'Any',isAccessibleForFree:true,author:{'@id':'https://chrisizworski.com/#person'}},
-    {'@type':'WebPage','@id':URL+'#webpage',url:URL,name:'Wisconsin Bloom Tracker 2027: Cherry Blossoms & Map',mainEntity:{'@id':URL+'#app'},author:{'@id':'https://chrisizworski.com/#person'},primaryImageOfPage:{'@type':'ImageObject',url:'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a8/Lilacs_at_UW_Arboretum_Longenecker_Horticultural_Garden.jpg/1280px-Lilacs_at_UW_Arboretum_Longenecker_Horticultural_Garden.jpg',caption:'Historical UW Arboretum lilacs, not live'}},
+    toolAuthor,
+    {'@type':'WebApplication',image:{'@id':preferredPicture.url},'@id':URL+'#app',name:'Wisconsin Bloom Tracker 2027',url:URL,description:'Wisconsin cherry blossoms, lilacs, lavender and sunflower trip planning with official source links and no unsourced peak claims.',applicationCategory:'TravelApplication',operatingSystem:'Any',isAccessibleForFree:true,author:{'@id':'https://chrisizworski.com/#person'}},
+    {'@type':'WebPage','@id':URL+'#webpage',url:URL,name:'Wisconsin Bloom Tracker 2027: Cherry Blossoms & Map',mainEntity:{'@id':URL+'#app'},author:{'@id':'https://chrisizworski.com/#person'},primaryImageOfPage:primaryPicture(preferredPicture),image:{'@id':preferredPicture.url}},
     {'@type':'ItemList','@id':URL+'#destinations',numberOfItems:WISCONSIN.destinations.length,itemListElement:WISCONSIN.destinations.map((d,i)=>({'@type':'ListItem',position:i+1,name:d.name,url:d.guide?URL+'/'+d.id:URL+'#wi-'+d.id}))},
     {'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Phenology',item:SITE+'/'},{'@type':'ListItem',position:2,name:'Wisconsin Bloom Tracker',item:URL}]},
     {'@type':'FAQPage',mainEntity:FAQ.map(x=>({'@type':'Question',name:x.question,acceptedAnswer:{'@type':'Answer',text:x.answer}}))}
@@ -133,7 +143,7 @@ export default function WisconsinBloomTracker(){
       <meta property="og:type" content="website"/><meta property="og:url" content={URL}/><meta property="og:site_name" content="Great Lakes Phenology"/>
       <meta property="og:title" content="Wisconsin Bloom Tracker 2027 — When to See Flowers"/>
       <meta property="og:description" content="Nine Wisconsin bloom experiences with map, source checks, tickets, parking and seasonal planning."/>
-      <meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="Wisconsin Bloom Tracker 2027: Blossoms, Lilacs & Map"/><meta name="twitter:description" content="Find Door County cherry blossoms, UW lilacs, island lavender and sunflower fields. Compare nine places, access rules and official bloom reports."/><meta property="og:image" content="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a8/Lilacs_at_UW_Arboretum_Longenecker_Horticultural_Garden.jpg/1280px-Lilacs_at_UW_Arboretum_Longenecker_Horticultural_Garden.jpg"/><meta property="og:image:type" content="image/jpeg"/><meta property="og:image:alt" content="Historical reference photo of UW Arboretum lilac gardens, not live"/><meta name="twitter:image" content="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a8/Lilacs_at_UW_Arboretum_Longenecker_Horticultural_Garden.jpg/1280px-Lilacs_at_UW_Arboretum_Longenecker_Horticultural_Garden.jpg"/><meta name="twitter:image:alt" content="UW Arboretum lilacs photographed in an earlier season, not live"/>
+      <meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="Wisconsin Bloom Tracker 2027: Blossoms, Lilacs & Map"/><meta name="twitter:description" content="Find Door County cherry blossoms, UW lilacs, island lavender and sunflower fields. Compare nine places, access rules and official bloom reports."/><meta property="og:image" content={preferredPicture.url}/><meta property="og:image:width" content={String(preferredPicture.width)}/><meta property="og:image:height" content={String(preferredPicture.height)}/><meta property="og:image:type" content="image/jpeg"/><meta property="og:image:alt" content="Historical reference photo of UW Arboretum lilac gardens, not live"/><meta name="twitter:image" content={preferredPicture.url}/><meta name="twitter:image:alt" content="UW Arboretum lilacs photographed in an earlier season, not live"/>
       <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema)}}/>
     </Head>
     <main className="wisconsin-bloom" onClickCapture={trackWisconsinClick}>

@@ -1,3 +1,5 @@
+import { primaryPicture, toolAuthor } from "../lib/tool-picture.mjs";
+import { credit, person, gallery } from "../lib/art-credits.mjs";
 import AlmanacLink from "../components/AlmanacLink";
 import { currentRegionalEnvelope } from "../lib/spring-response-admission.mjs";
 import Head from 'next/head';
@@ -7,6 +9,7 @@ import {useRouter} from 'next/router';
 import {REGIONS,seasonalWindow,development,viewingLabel} from '../lib/fireflies';
 
 const preferredPicture = {
+  creditText: credit, contributor: { "@id": person }, encodingFormat: "image/webp",
   "@type": "ImageObject", url: "https://phenology.chrisizworski.com/almanac/plates/detroit-summer-a-meadow-at-dusk.webp",
   width: 512, height: 340,
   caption: "A summer meadow at dusk in firefly season"
@@ -94,8 +97,9 @@ export default function FireflyTracker(){
   const updated=data?.generatedAt?new Intl.DateTimeFormat('en-US',{timeZone:'America/Detroit',dateStyle:'medium',timeStyle:'short'}).format(new Date(data.generatedAt)):null;
   const schema={
     '@context':'https://schema.org','@graph':[
-      {'@type':'WebPage',primaryImageOfPage:preferredPicture,'@id':URL+'#webpage',url:URL,name:PAGE_TITLE,description:DESCRIPTION,isPartOf:{'@id':'https://phenology.chrisizworski.com/#website'},author:{'@id':'https://chrisizworski.com/#person'}},
-      {'@type':'WebApplication','@id':URL+'#app',name:'Michigan Firefly Tracker',url:URL,description:DESCRIPTION,applicationCategory:'WeatherApplication',operatingSystem:'Any',isAccessibleForFree:true,author:{'@id':'https://chrisizworski.com/#person'},creator:{'@id':'https://chrisizworski.com/#person'}},
+      toolAuthor,
+      {'@type':'WebPage',primaryImageOfPage:primaryPicture(preferredPicture),image:{'@id':preferredPicture.url},'@id':URL+'#webpage',url:URL,name:PAGE_TITLE,description:DESCRIPTION,isPartOf:{'@id':'https://phenology.chrisizworski.com/#website'},author:{'@id':'https://chrisizworski.com/#person'}},
+      {'@type':'WebApplication',image:{'@id':preferredPicture.url},'@id':URL+'#app',name:'Michigan Firefly Tracker',url:URL,description:DESCRIPTION,applicationCategory:'WeatherApplication',operatingSystem:'Any',isAccessibleForFree:true,author:{'@id':'https://chrisizworski.com/#person'},creator:{'@id':'https://chrisizworski.com/#person'}},
       {'@type':'FAQPage',mainEntity:QUESTIONS.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))},
       {'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Michigan Phenology',item:'https://phenology.chrisizworski.com/'},{'@type':'ListItem',position:2,name:'Firefly Tracker',item:URL}]}
     ]
@@ -211,7 +215,7 @@ export default function FireflyTracker(){
     <figure style={{maxWidth:480, width:"92%", margin:"2rem auto", fontSize:"0.9rem", lineHeight:1.5}}>
         <img src={preferredPicture.url} width={512} height={340} loading="lazy" decoding="async"
           style={{display:"block", width:"100%", height:"auto", borderRadius:8, marginBottom:8}} alt="A summer meadow at dusk in firefly season" />
-        <figcaption>A summer meadow at dusk. AI-assisted illustration directed by Chris Izworski.</figcaption>
+        <figcaption>A summer meadow at dusk. <a href={gallery + "#detroit-summer-a-meadow-at-dusk"}>{credit}</a>.</figcaption>
       </figure>
     </main>
     <footer className='firefly-shell firefly-foot'>Built by <a href='https://chrisizworski.com/chris-izworski/'>Chris Izworski</a> · <AlmanacLink>Michigan Phenology</AlmanacLink> · <a href='/bloom-tracker'>Michigan Bloom Tracker</a>. Interpretive nature forecast; not an official NOAA product.</footer>

@@ -2,17 +2,18 @@ import { imageMap } from "../lib/illustrations.mjs";
 const SITE = "https://phenology.chrisizworski.com";
 function xml() {
   // Bump lastmod only on actual content edits; do not claim every request changed every page.
-  const HOME_LASTMOD='2026-12-23';
-  const MICHIGAN_LASTMOD='2026-12-23';
+  const HOME_LASTMOD='2026-12-26';
+  const MICHIGAN_LASTMOD='2026-12-26';
+  const WISCONSIN_TOOL_LASTMOD='2026-12-26';
   const WISCONSIN_LASTMOD='2026-10-14';
-  const FIREFLY_LASTMOD='2026-12-23';
-  const SALAMANDER_LASTMOD='2026-12-23';
-  const HUMMINGBIRD_LASTMOD='2026-12-23';
-  const TRILLIUM_LASTMOD='2026-12-23';
-  const WOODCOCK_LASTMOD='2026-12-23';
-  const LAKE_SMOKE_LASTMOD='2026-12-23';
-  const FROST_LASTMOD='2026-12-23';
-  const FROG_LASTMOD='2026-12-23';
+  const FIREFLY_LASTMOD='2026-12-26';
+  const SALAMANDER_LASTMOD='2026-12-26';
+  const HUMMINGBIRD_LASTMOD='2026-12-26';
+  const TRILLIUM_LASTMOD='2026-12-26';
+  const WOODCOCK_LASTMOD='2026-12-26';
+  const LAKE_SMOKE_LASTMOD='2026-12-26';
+  const FROST_LASTMOD='2026-12-26';
+  const FROG_LASTMOD='2026-12-26';
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url><loc>${SITE}/</loc><lastmod>${HOME_LASTMOD}</lastmod><changefreq>daily</changefreq><priority>1.0</priority><image:image><image:loc>${SITE}/og-card.png</image:loc></image:image></url>
@@ -31,7 +32,7 @@ function xml() {
   <url><loc>${SITE}/woodcock-sky-dance</loc><lastmod>${WOODCOCK_LASTMOD}</lastmod><changefreq>weekly</changefreq><priority>0.9</priority><image:image><image:loc>${SITE}/woodcock-media/woodcock-ground.webp</image:loc></image:image></url>
   <url><loc>${SITE}/firefly-tracker</loc><lastmod>${FIREFLY_LASTMOD}</lastmod><changefreq>weekly</changefreq><priority>0.9</priority><image:image><image:loc>${SITE}/almanac/plates/detroit-summer-a-meadow-at-dusk.webp</image:loc></image:image></url>
   <url><loc>${SITE}/salamander-migration</loc><lastmod>${SALAMANDER_LASTMOD}</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
-  <url><loc>${SITE}/wisconsin-bloom-tracker</loc><lastmod>${WISCONSIN_LASTMOD}</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>${SITE}/wisconsin-bloom-tracker</loc><lastmod>${WISCONSIN_TOOL_LASTMOD}</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>${SITE}/wisconsin-bloom-tracker/door-county-cherries</loc><lastmod>${WISCONSIN_LASTMOD}</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
   <url><loc>${SITE}/wisconsin-bloom-tracker/uw-arboretum</loc><lastmod>${WISCONSIN_LASTMOD}</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
   ${imageMap}

@@ -39,7 +39,12 @@ export default function Illustrations() {
       <meta property="og:url" content={gallery} />
       <meta property="og:image" content={site + hero.src} />
       <meta property="og:image:alt" content={hero.alt} />
+      <meta property="og:image:type" content="image/webp" />
+      <meta property="og:image:width" content={String(hero.width || 1536)} />
+      <meta property="og:image:height" content={String(hero.height || 1024)} />
       <meta name="twitter:card" content="summary_large_image" />
+      <meta name="twitter:image" content={site + hero.src} />
+      <meta name="twitter:image:alt" content={hero.alt} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structured).replaceAll("<", "\\u003c") }} />
     </Head>
     <main className={styles.book}>

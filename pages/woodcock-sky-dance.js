@@ -1,3 +1,4 @@
+import { primaryPicture, toolAuthor } from "../lib/tool-picture.mjs";
 import AlmanacLink from "../components/AlmanacLink";
 import { currentSingleRegion } from "../lib/spring-response-admission.mjs";
 import Head from 'next/head';
@@ -10,6 +11,7 @@ import {WOODCOCK_SITES,distanceMiles} from '../lib/woodcock-sites';
 import {REGIONS} from '../lib/woodcock';
 
 const preferredPicture = {
+  creditText: "© Rev. Lee A. Payne, Jr., CC BY 4.0", license: "https://creativecommons.org/licenses/by/4.0/",
   "@type": "ImageObject", url: "https://phenology.chrisizworski.com/woodcock-media/woodcock-ground.webp",
   width: 1400, height: 933,
   caption: "American woodcock on pine needles, with a long bill and eyes set high on its head"
@@ -27,8 +29,9 @@ const FAQ=[
   ['Can I watch a woodcock sky dance in October?','A fall courtship forecast would be misleading. This page treats autumn and winter as off season and shows broad upcoming spring planning windows, not a fabricated live activity score.']
 ];
 const LD={'@context':'https://schema.org','@graph':[
-  {'@type':'WebPage',primaryImageOfPage:preferredPicture,'@id':URL+'#webpage',url:URL,name:TITLE,description:DESCRIPTION,inLanguage:'en-US',author:{'@id':'https://chrisizworski.com/#person'}},
-  {'@type':'WebApplication','@id':URL+'#app',name:'Michigan Woodcock Sky Dance Forecast',applicationCategory:'WeatherApplication',operatingSystem:'Any',isAccessibleForFree:true,url:URL,description:DESCRIPTION,author:{'@id':'https://chrisizworski.com/#person'}},
+  toolAuthor,
+  {'@type':'WebPage',primaryImageOfPage:primaryPicture(preferredPicture),image:{'@id':preferredPicture.url},'@id':URL+'#webpage',url:URL,name:TITLE,description:DESCRIPTION,inLanguage:'en-US',author:{'@id':'https://chrisizworski.com/#person'}},
+  {'@type':'WebApplication',image:{'@id':preferredPicture.url},'@id':URL+'#app',name:'Michigan Woodcock Sky Dance Forecast',applicationCategory:'WeatherApplication',operatingSystem:'Any',isAccessibleForFree:true,url:URL,description:DESCRIPTION,author:{'@id':'https://chrisizworski.com/#person'}},
   {'@type':'FAQPage','@id':URL+'#faq',mainEntity:FAQ.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))},
   {'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Michigan Phenology',item:'https://phenology.chrisizworski.com/'},{'@type':'ListItem',position:2,name:'Woodcock Sky Dance',item:URL}]}
 ]};
