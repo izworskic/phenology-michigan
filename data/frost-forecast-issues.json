@@ -28499,8 +28499,23 @@
         "windMph": 4.6
       },
       "verification": {
-        "status": "pending",
-        "reason": "Sunrise-time nearby station weather has not yet been retrieved."
+        "status": "station_weather_compared",
+        "checkedAt": "2026-12-30T22:02:34.314Z",
+        "stationId": "KAPN",
+        "distanceKm": 10.6,
+        "observedAt": "2026-12-30T12:55:00.000Z",
+        "observed": {
+          "tempF": 19.4,
+          "dewF": 15.8,
+          "windMph": 0
+        },
+        "difference": {
+          "tempF": -6.6,
+          "dewF": -6.2,
+          "windMph": -4.6
+        },
+        "weatherAgreement": "mixed",
+        "note": "Nearby NWS station air-weather comparison only. This neither confirms nor disproves hoarfrost at the forecast grid."
       },
       "sourceGridUpdatedAt": "2026-12-29T21:13:10+00:00"
     },
@@ -28518,8 +28533,23 @@
         "windMph": 4.6
       },
       "verification": {
-        "status": "pending",
-        "reason": "Sunrise-time nearby station weather has not yet been retrieved."
+        "status": "station_weather_compared",
+        "checkedAt": "2026-12-30T22:02:34.314Z",
+        "stationId": "KARB",
+        "distanceKm": 6.3,
+        "observedAt": "2026-12-30T12:55:00.000Z",
+        "observed": {
+          "tempF": 26.6,
+          "dewF": 19.4,
+          "windMph": 20.7
+        },
+        "difference": {
+          "tempF": 1.6,
+          "dewF": -1.6,
+          "windMph": 16.1
+        },
+        "weatherAgreement": "mixed",
+        "note": "Nearby NWS station air-weather comparison only. This neither confirms nor disproves hoarfrost at the forecast grid."
       },
       "sourceGridUpdatedAt": "2026-12-29T20:24:21+00:00"
     },
@@ -28537,8 +28567,23 @@
         "windMph": 3.5
       },
       "verification": {
-        "status": "pending",
-        "reason": "Sunrise-time nearby station weather has not yet been retrieved."
+        "status": "station_weather_compared",
+        "checkedAt": "2026-12-30T22:02:34.314Z",
+        "stationId": "KBAX",
+        "distanceKm": 2.9,
+        "observedAt": "2026-12-30T13:35:00.000Z",
+        "observed": {
+          "tempF": 23,
+          "dewF": 21.2,
+          "windMph": 4
+        },
+        "difference": {
+          "tempF": -5,
+          "dewF": -3.8,
+          "windMph": 0.5
+        },
+        "weatherAgreement": "close",
+        "note": "Nearby NWS station air-weather comparison only. This neither confirms nor disproves hoarfrost at the forecast grid."
       },
       "sourceGridUpdatedAt": "2026-12-29T20:24:21+00:00"
     },
@@ -28556,8 +28601,23 @@
         "windMph": 2.3
       },
       "verification": {
-        "status": "pending",
-        "reason": "Sunrise-time nearby station weather has not yet been retrieved."
+        "status": "station_weather_compared",
+        "checkedAt": "2026-12-30T22:02:34.314Z",
+        "stationId": "KMBS",
+        "distanceKm": 17.4,
+        "observedAt": "2026-12-30T12:55:00.000Z",
+        "observed": {
+          "tempF": 23,
+          "dewF": 19.4,
+          "windMph": 16.6
+        },
+        "difference": {
+          "tempF": -2,
+          "dewF": -0.6,
+          "windMph": 14.3
+        },
+        "weatherAgreement": "mixed",
+        "note": "Nearby NWS station air-weather comparison only. This neither confirms nor disproves hoarfrost at the forecast grid."
       },
       "sourceGridUpdatedAt": "2026-12-29T20:24:21+00:00"
     },
@@ -28575,8 +28635,23 @@
         "windMph": 0
       },
       "verification": {
-        "status": "pending",
-        "reason": "Sunrise-time nearby station weather has not yet been retrieved."
+        "status": "station_weather_compared",
+        "checkedAt": "2026-12-30T22:02:34.314Z",
+        "stationId": "KGLR",
+        "distanceKm": 2.1,
+        "observedAt": "2026-12-30T12:55:00.000Z",
+        "observed": {
+          "tempF": 10.4,
+          "dewF": 3.2,
+          "windMph": 0
+        },
+        "difference": {
+          "tempF": -9.6,
+          "dewF": -11.8,
+          "windMph": 0
+        },
+        "weatherAgreement": "different",
+        "note": "Nearby NWS station air-weather comparison only. This neither confirms nor disproves hoarfrost at the forecast grid."
       },
       "sourceGridUpdatedAt": "2026-12-29T21:13:10+00:00"
     },
@@ -28594,8 +28669,23 @@
         "windMph": 0
       },
       "verification": {
-        "status": "pending",
-        "reason": "Sunrise-time nearby station weather has not yet been retrieved."
+        "status": "station_weather_compared",
+        "checkedAt": "2026-12-30T22:02:34.314Z",
+        "stationId": "KGRR",
+        "distanceKm": 14.9,
+        "observedAt": "2026-12-30T12:55:00.000Z",
+        "observed": {
+          "tempF": 26.6,
+          "dewF": 21.2,
+          "windMph": 12.4
+        },
+        "difference": {
+          "tempF": 1.6,
+          "dewF": 4.2,
+          "windMph": 12.4
+        },
+        "weatherAgreement": "mixed",
+        "note": "Nearby NWS station air-weather comparison only. This neither confirms nor disproves hoarfrost at the forecast grid."
       },
       "sourceGridUpdatedAt": "2026-12-29T22:03:30+00:00"
     },
@@ -28613,8 +28703,23 @@
         "windMph": 4.6
       },
       "verification": {
-        "status": "pending",
-        "reason": "Sunrise-time nearby station weather has not yet been retrieved."
+        "status": "station_weather_compared",
+        "checkedAt": "2026-12-30T22:02:34.314Z",
+        "stationId": "KIWD",
+        "distanceKm": 9.7,
+        "observedAt": "2026-12-30T13:34:00.000Z",
+        "observed": {
+          "tempF": 10.4,
+          "dewF": 8.6,
+          "windMph": 29
+        },
+        "difference": {
+          "tempF": -11.6,
+          "dewF": -11.4,
+          "windMph": 24.4
+        },
+        "weatherAgreement": "different",
+        "note": "Nearby NWS station air-weather comparison only. This neither confirms nor disproves hoarfrost at the forecast grid."
       },
       "sourceGridUpdatedAt": "2026-12-29T21:02:25+00:00"
     },
@@ -28632,8 +28737,23 @@
         "windMph": 0
       },
       "verification": {
-        "status": "pending",
-        "reason": "Sunrise-time nearby station weather has not yet been retrieved."
+        "status": "station_weather_compared",
+        "checkedAt": "2026-12-30T22:02:34.314Z",
+        "stationId": "KAZO",
+        "distanceKm": 7.8,
+        "observedAt": "2026-12-30T12:55:00.000Z",
+        "observed": {
+          "tempF": 24.8,
+          "dewF": 21.2,
+          "windMph": 0
+        },
+        "difference": {
+          "tempF": -0.2,
+          "dewF": 4.2,
+          "windMph": 0
+        },
+        "weatherAgreement": "close",
+        "note": "Nearby NWS station air-weather comparison only. This neither confirms nor disproves hoarfrost at the forecast grid."
       },
       "sourceGridUpdatedAt": "2026-12-29T22:03:30+00:00"
     },
@@ -28651,8 +28771,23 @@
         "windMph": 1.2
       },
       "verification": {
-        "status": "pending",
-        "reason": "Sunrise-time nearby station weather has not yet been retrieved."
+        "status": "station_weather_compared",
+        "checkedAt": "2026-12-30T22:02:34.314Z",
+        "stationId": "KLAN",
+        "distanceKm": 6.1,
+        "observedAt": "2026-12-30T12:55:00.000Z",
+        "observed": {
+          "tempF": 19.4,
+          "dewF": 19.4,
+          "windMph": 0
+        },
+        "difference": {
+          "tempF": -4.6,
+          "dewF": 2.4,
+          "windMph": -1.2
+        },
+        "weatherAgreement": "close",
+        "note": "Nearby NWS station air-weather comparison only. This neither confirms nor disproves hoarfrost at the forecast grid."
       },
       "sourceGridUpdatedAt": "2026-12-29T22:03:30+00:00"
     },
@@ -28670,8 +28805,23 @@
         "windMph": 2.3
       },
       "verification": {
-        "status": "pending",
-        "reason": "Sunrise-time nearby station weather has not yet been retrieved."
+        "status": "station_weather_compared",
+        "checkedAt": "2026-12-30T22:02:34.314Z",
+        "stationId": "KSAW",
+        "distanceKm": 20.7,
+        "observedAt": "2026-12-30T13:45:00.000Z",
+        "observed": {
+          "tempF": 19.4,
+          "dewF": 17.6,
+          "windMph": 4
+        },
+        "difference": {
+          "tempF": -7.6,
+          "dewF": -5.4,
+          "windMph": 1.7
+        },
+        "weatherAgreement": "mixed",
+        "note": "Nearby NWS station air-weather comparison only. This neither confirms nor disproves hoarfrost at the forecast grid."
       },
       "sourceGridUpdatedAt": "2026-12-29T21:02:25+00:00"
     },
@@ -28689,8 +28839,23 @@
         "windMph": 0
       },
       "verification": {
-        "status": "pending",
-        "reason": "Sunrise-time nearby station weather has not yet been retrieved."
+        "status": "station_weather_compared",
+        "checkedAt": "2026-12-30T22:02:34.314Z",
+        "stationId": "KP53",
+        "distanceKm": 0.2,
+        "observedAt": "2026-12-30T13:56:00.000Z",
+        "observed": {
+          "tempF": 21.9,
+          "dewF": 19.9,
+          "windMph": 29
+        },
+        "difference": {
+          "tempF": -2.1,
+          "dewF": -1.1,
+          "windMph": 29
+        },
+        "weatherAgreement": "mixed",
+        "note": "Nearby NWS station air-weather comparison only. This neither confirms nor disproves hoarfrost at the forecast grid."
       },
       "sourceGridUpdatedAt": "2026-12-29T21:02:25+00:00"
     },
@@ -28708,11 +28873,254 @@
         "windMph": 0
       },
       "verification": {
+        "status": "station_weather_compared",
+        "checkedAt": "2026-12-30T22:02:34.314Z",
+        "stationId": "KTVC",
+        "distanceKm": 4.7,
+        "observedAt": "2026-12-30T12:55:00.000Z",
+        "observed": {
+          "tempF": 19.4,
+          "dewF": 17.6,
+          "windMph": 0
+        },
+        "difference": {
+          "tempF": -5.6,
+          "dewF": -3.4,
+          "windMph": 0
+        },
+        "weatherAgreement": "mixed",
+        "note": "Nearby NWS station air-weather comparison only. This neither confirms nor disproves hoarfrost at the forecast grid."
+      },
+      "sourceGridUpdatedAt": "2026-12-29T21:13:10+00:00"
+    },
+    {
+      "siteId": "alpena",
+      "date": "2026-12-31",
+      "issuedAt": "2026-12-30T22:02:34.314Z",
+      "sunriseAt": "2026-12-31T13:12:00.000Z",
+      "predicted": {
+        "score": 72,
+        "photoStatus": "low",
+        "sampleAt": "2026-12-31T13:00:00.000Z",
+        "tempF": 28,
+        "dewF": 23,
+        "windMph": 3.5
+      },
+      "verification": {
         "status": "pending",
         "reason": "Sunrise-time nearby station weather has not yet been retrieved."
       },
-      "sourceGridUpdatedAt": "2026-12-29T21:13:10+00:00"
+      "sourceGridUpdatedAt": "2026-12-30T21:25:24+00:00"
+    },
+    {
+      "siteId": "ann-arbor",
+      "date": "2026-12-31",
+      "issuedAt": "2026-12-30T22:02:34.314Z",
+      "sunriseAt": "2026-12-31T13:04:00.000Z",
+      "predicted": {
+        "score": 85,
+        "photoStatus": "possible",
+        "sampleAt": "2026-12-31T13:00:00.000Z",
+        "tempF": 25,
+        "dewF": 20,
+        "windMph": 2.3
+      },
+      "verification": {
+        "status": "pending",
+        "reason": "Sunrise-time nearby station weather has not yet been retrieved."
+      },
+      "sourceGridUpdatedAt": "2026-12-30T20:24:03+00:00"
+    },
+    {
+      "siteId": "bad-axe",
+      "date": "2026-12-31",
+      "issuedAt": "2026-12-30T22:02:34.314Z",
+      "sunriseAt": "2026-12-31T13:06:00.000Z",
+      "predicted": {
+        "score": 71,
+        "photoStatus": "low",
+        "sampleAt": "2026-12-31T13:00:00.000Z",
+        "tempF": 26,
+        "dewF": 21,
+        "windMph": 4.6
+      },
+      "verification": {
+        "status": "pending",
+        "reason": "Sunrise-time nearby station weather has not yet been retrieved."
+      },
+      "sourceGridUpdatedAt": "2026-12-30T20:24:03+00:00"
+    },
+    {
+      "siteId": "bay-city",
+      "date": "2026-12-31",
+      "issuedAt": "2026-12-30T22:02:34.314Z",
+      "sunriseAt": "2026-12-31T13:09:00.000Z",
+      "predicted": {
+        "score": 72,
+        "photoStatus": "low",
+        "sampleAt": "2026-12-31T13:00:00.000Z",
+        "tempF": 27,
+        "dewF": 22,
+        "windMph": 3.5
+      },
+      "verification": {
+        "status": "pending",
+        "reason": "Sunrise-time nearby station weather has not yet been retrieved."
+      },
+      "sourceGridUpdatedAt": "2026-12-30T20:24:03+00:00"
+    },
+    {
+      "siteId": "gaylord",
+      "date": "2026-12-31",
+      "issuedAt": "2026-12-30T22:02:34.314Z",
+      "sunriseAt": "2026-12-31T13:17:00.000Z",
+      "predicted": {
+        "score": 74,
+        "photoStatus": "low",
+        "sampleAt": "2026-12-31T13:00:00.000Z",
+        "tempF": 26,
+        "dewF": 23,
+        "windMph": 4.6
+      },
+      "verification": {
+        "status": "pending",
+        "reason": "Sunrise-time nearby station weather has not yet been retrieved."
+      },
+      "sourceGridUpdatedAt": "2026-12-30T21:25:24+00:00"
+    },
+    {
+      "siteId": "grand-rapids",
+      "date": "2026-12-31",
+      "issuedAt": "2026-12-30T22:02:34.314Z",
+      "sunriseAt": "2026-12-31T13:14:00.000Z",
+      "predicted": {
+        "score": 89,
+        "photoStatus": "strong",
+        "sampleAt": "2026-12-31T13:00:00.000Z",
+        "tempF": 28,
+        "dewF": 26,
+        "windMph": 3.5
+      },
+      "verification": {
+        "status": "pending",
+        "reason": "Sunrise-time nearby station weather has not yet been retrieved."
+      },
+      "sourceGridUpdatedAt": "2026-12-30T21:03:28+00:00"
+    },
+    {
+      "siteId": "ironwood",
+      "date": "2026-12-31",
+      "issuedAt": "2026-12-30T22:02:34.314Z",
+      "sunriseAt": "2026-12-31T13:44:00.000Z",
+      "predicted": {
+        "score": 79,
+        "photoStatus": "low",
+        "sampleAt": "2026-12-31T14:00:00.000Z",
+        "tempF": 22,
+        "dewF": 22,
+        "windMph": 3.5
+      },
+      "verification": {
+        "status": "pending",
+        "reason": "Sunrise-time nearby station weather has not yet been retrieved."
+      },
+      "sourceGridUpdatedAt": "2026-12-30T20:11:48+00:00"
+    },
+    {
+      "siteId": "kalamazoo",
+      "date": "2026-12-31",
+      "issuedAt": "2026-12-30T22:02:34.314Z",
+      "sunriseAt": "2026-12-31T13:11:00.000Z",
+      "predicted": {
+        "score": 87,
+        "photoStatus": "strong",
+        "sampleAt": "2026-12-31T13:00:00.000Z",
+        "tempF": 27,
+        "dewF": 22,
+        "windMph": 3.5
+      },
+      "verification": {
+        "status": "pending",
+        "reason": "Sunrise-time nearby station weather has not yet been retrieved."
+      },
+      "sourceGridUpdatedAt": "2026-12-30T21:03:28+00:00"
+    },
+    {
+      "siteId": "lansing",
+      "date": "2026-12-31",
+      "issuedAt": "2026-12-30T22:02:34.314Z",
+      "sunriseAt": "2026-12-31T13:08:00.000Z",
+      "predicted": {
+        "score": 83,
+        "photoStatus": "possible",
+        "sampleAt": "2026-12-31T13:00:00.000Z",
+        "tempF": 25,
+        "dewF": 21,
+        "windMph": 3.5
+      },
+      "verification": {
+        "status": "pending",
+        "reason": "Sunrise-time nearby station weather has not yet been retrieved."
+      },
+      "sourceGridUpdatedAt": "2026-12-30T21:03:28+00:00"
+    },
+    {
+      "siteId": "marquette",
+      "date": "2026-12-31",
+      "issuedAt": "2026-12-30T22:02:34.314Z",
+      "sunriseAt": "2026-12-31T13:33:00.000Z",
+      "predicted": {
+        "score": 64,
+        "photoStatus": "low",
+        "sampleAt": "2026-12-31T14:00:00.000Z",
+        "tempF": 28,
+        "dewF": 23,
+        "windMph": 5.8
+      },
+      "verification": {
+        "status": "pending",
+        "reason": "Sunrise-time nearby station weather has not yet been retrieved."
+      },
+      "sourceGridUpdatedAt": "2026-12-30T20:11:48+00:00"
+    },
+    {
+      "siteId": "munising",
+      "date": "2026-12-31",
+      "issuedAt": "2026-12-30T22:02:34.314Z",
+      "sunriseAt": "2026-12-31T13:30:00.000Z",
+      "predicted": {
+        "score": 80,
+        "photoStatus": "low",
+        "sampleAt": "2026-12-31T13:00:00.000Z",
+        "tempF": 24,
+        "dewF": 22,
+        "windMph": 2.3
+      },
+      "verification": {
+        "status": "pending",
+        "reason": "Sunrise-time nearby station weather has not yet been retrieved."
+      },
+      "sourceGridUpdatedAt": "2026-12-30T20:11:48+00:00"
+    },
+    {
+      "siteId": "traverse-city",
+      "date": "2026-12-31",
+      "issuedAt": "2026-12-30T22:02:34.314Z",
+      "sunriseAt": "2026-12-31T13:20:00.000Z",
+      "predicted": {
+        "score": 79,
+        "photoStatus": "low",
+        "sampleAt": "2026-12-31T13:00:00.000Z",
+        "tempF": 30,
+        "dewF": 27,
+        "windMph": 3.5
+      },
+      "verification": {
+        "status": "pending",
+        "reason": "Sunrise-time nearby station weather has not yet been retrieved."
+      },
+      "sourceGridUpdatedAt": "2026-12-30T21:25:24+00:00"
     }
   ],
-  "lastRunAt": "2026-12-29T22:12:18.649Z"
+  "lastRunAt": "2026-12-30T22:02:34.314Z"
 }
