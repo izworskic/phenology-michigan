@@ -16772,6 +16772,149 @@
       ],
       "available": 1,
       "method": "one-day-ahead_hourly_nws_noaa_ice_gated"
+    },
+    {
+      "date": "2026-12-30",
+      "issuedAt": "2026-12-30T18:32:13.336Z",
+      "targetDay": "2026-12-31",
+      "sites": [
+        {
+          "id": "marquette",
+          "iceState": "unavailable",
+          "waterAt": null,
+          "forecastAt": "2026-12-30T18:21:44.000Z",
+          "next": null,
+          "view": null
+        },
+        {
+          "id": "munising",
+          "iceState": "unavailable",
+          "waterAt": null,
+          "forecastAt": "2026-12-30T18:21:44.000Z",
+          "next": null,
+          "view": null
+        },
+        {
+          "id": "grand-marais",
+          "iceState": "sampled-clear",
+          "waterAt": "2026-12-29T12:00:00.000Z",
+          "forecastAt": "2026-12-30T18:21:44.000Z",
+          "next": {
+            "time": "2026-12-31T10:00:00.000Z",
+            "score": 79,
+            "gapC": 8,
+            "windMph": 5,
+            "windFrom": "S",
+            "drift": "lakeward"
+          },
+          "view": {
+            "time": "2026-12-31T10:00:00.000Z",
+            "score": 79,
+            "gapC": 8,
+            "windMph": 5,
+            "windFrom": "S",
+            "drift": "lakeward"
+          }
+        },
+        {
+          "id": "whitefish-point",
+          "iceState": "unavailable",
+          "waterAt": "2026-12-29T12:00:00.000Z",
+          "forecastAt": "2026-12-30T18:27:20.000Z",
+          "next": null,
+          "view": null
+        },
+        {
+          "id": "frankfort",
+          "iceState": "unavailable",
+          "waterAt": null,
+          "forecastAt": "2026-12-30T18:27:20.000Z",
+          "next": null,
+          "view": null
+        },
+        {
+          "id": "ludington",
+          "iceState": "unavailable",
+          "waterAt": null,
+          "forecastAt": "2026-12-30T18:21:10.000Z",
+          "next": null,
+          "view": null
+        },
+        {
+          "id": "grand-haven",
+          "iceState": "unavailable",
+          "waterAt": null,
+          "forecastAt": "2026-12-30T18:21:10.000Z",
+          "next": null,
+          "view": null
+        },
+        {
+          "id": "st-joseph",
+          "iceState": "sampled-clear",
+          "waterAt": null,
+          "forecastAt": "2026-12-30T18:00:11.000Z",
+          "next": null,
+          "view": null
+        },
+        {
+          "id": "mackinaw-city",
+          "iceState": "unavailable",
+          "waterAt": "2026-12-29T12:00:00.000Z",
+          "forecastAt": "2026-12-30T18:26:08.000Z",
+          "next": null,
+          "view": null
+        },
+        {
+          "id": "alpena",
+          "iceState": "unavailable",
+          "waterAt": null,
+          "forecastAt": "2026-12-30T18:26:08.000Z",
+          "next": null,
+          "view": null
+        },
+        {
+          "id": "tawas",
+          "iceState": "unavailable",
+          "waterAt": null,
+          "forecastAt": "2026-12-30T18:27:20.000Z",
+          "next": null,
+          "view": null
+        },
+        {
+          "id": "saginaw-bay",
+          "iceState": "unavailable",
+          "waterAt": null,
+          "forecastAt": "2026-12-30T18:24:08.000Z",
+          "next": null,
+          "view": null
+        },
+        {
+          "id": "lexington",
+          "iceState": "unavailable",
+          "waterAt": "2026-12-29T12:00:00.000Z",
+          "forecastAt": "2026-12-30T18:24:08.000Z",
+          "next": null,
+          "view": null
+        },
+        {
+          "id": "monroe",
+          "iceState": "unavailable",
+          "waterAt": null,
+          "forecastAt": "2026-12-30T18:24:08.000Z",
+          "next": null,
+          "view": null
+        },
+        {
+          "id": "oswego",
+          "iceState": "unavailable",
+          "waterAt": "2026-12-29T12:00:00.000Z",
+          "forecastAt": "2026-12-30T18:22:26.000Z",
+          "next": null,
+          "view": null
+        }
+      ],
+      "available": 1,
+      "method": "one-day-ahead_hourly_nws_noaa_ice_gated"
     }
   ]
 }
