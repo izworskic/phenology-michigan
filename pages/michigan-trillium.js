@@ -147,8 +147,8 @@ export default function MichiganTrillium({initialHistory={},initialThermalModels
       <meta property="og:image:alt" content={preferredPicture.caption} />
       <meta property="og:image:width" content={String(preferredPicture.width)} />
       <meta property="og:image:height" content={String(preferredPicture.height)} />
-      <meta name="twitter:image" content={preferredPicture.url} />
-      <meta name="twitter:image:alt" content={preferredPicture.caption} />
+      <meta name="twitter:image" content={"https://chrisizworski.com/assets/x-cards/michigan-trillium-bloom-tracker-2027-when-whe-9226e9cb-chris-izworski.jpg"} />
+      <meta name="twitter:image:alt" content={"Michigan Trillium Bloom Tracker 2027: When & Where to See Trilliums. Page by Chris Izworski."} />
       <meta name="twitter:title" content={`${TITLE} | Chris Izworski`} />
       <meta name="twitter:description" content={`${DESC} By Chris Izworski.`} />
     </Head>

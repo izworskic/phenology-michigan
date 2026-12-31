@@ -116,8 +116,8 @@ export default function FireflyTracker(){
       <meta property="og:image:alt" content={preferredPicture.caption} />
       <meta property="og:image:width" content={String(preferredPicture.width)} />
       <meta property="og:image:height" content={String(preferredPicture.height)} />
-      <meta name="twitter:image" content={preferredPicture.url} />
-      <meta name="twitter:image:alt" content={preferredPicture.caption} />
+      <meta name="twitter:image" content={"https://chrisizworski.com/assets/x-cards/michigan-firefly-tracker-emergence-timing-7-n-5dcdc8b7-chris-izworski.jpg"} />
+      <meta name="twitter:image:alt" content={"A summer meadow at dusk in firefly season. Page by Chris Izworski."} />
       <meta name="twitter:title" content={`${PAGE_TITLE} | Chris Izworski`} />
       <meta name="twitter:description" content={`${DESCRIPTION} By Chris Izworski.`} />
     </Head>

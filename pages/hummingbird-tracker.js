@@ -96,8 +96,8 @@ export default function HummingbirdTracker(){
       <meta property="og:image:alt" content={preferredPicture.caption} />
       <meta property="og:image:width" content={String(preferredPicture.width)} />
       <meta property="og:image:height" content={String(preferredPicture.height)} />
-      <meta name="twitter:image" content={preferredPicture.url} />
-      <meta name="twitter:image:alt" content={preferredPicture.caption} />
+      <meta name="twitter:image" content={"https://chrisizworski.com/assets/x-cards/michigan-hummingbird-arrival-tracker-2027-mig-5f4bc752-chris-izworski.jpg"} />
+      <meta name="twitter:image:alt" content={"Michigan Hummingbird Arrival Tracker 2027: Migration Map & Feeder Dates. Page by Chris Izworski."} />
       <meta name="twitter:title" content={`${TITLE} | Chris Izworski`} />
       <meta name="twitter:description" content={`${DESCRIPTION} By Chris Izworski.`} />
     </Head>

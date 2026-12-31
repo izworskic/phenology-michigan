@@ -115,8 +115,8 @@ export default function SalamanderMigration(){
       <meta property="og:image:alt" content={preferredPicture.caption} />
       <meta property="og:image:width" content={String(preferredPicture.width)} />
       <meta property="og:image:height" content={String(preferredPicture.height)} />
-      <meta name="twitter:image" content={preferredPicture.url} />
-      <meta name="twitter:image:alt" content={preferredPicture.caption} />
+      <meta name="twitter:image" content={"https://chrisizworski.com/assets/x-cards/michigan-salamander-migration-tracker-f899a273-chris-izworski.jpg"} />
+      <meta name="twitter:image:alt" content={"Michigan Salamander Migration Tracker. Page by Chris Izworski."} />
       <meta name="twitter:title" content={`${TITLE} | Chris Izworski`} />
       <meta name="twitter:description" content={`${DESC} By Chris Izworski.`} />
     </Head>
