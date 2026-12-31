@@ -642,9 +642,9 @@ export default function Home({ almanac, archivedAlmanac, regional, rivers, gddAc
         <link rel="stylesheet" href="/phenophase-time-machine.css" />
         <link rel="stylesheet" href="/regional-reports.css" />
         <meta property="og:title" content="Michigan Phenology by Chris Izworski" />
-        <meta property="og:description" content="The natural year of Saginaw Bay and the AuSable, interpreted in real time." />
+        <meta property="og:description" content="The natural year of Saginaw Bay and the AuSable, interpreted in real time. By Chris Izworski." />
         <meta property="og:url" content={SITE + "/"} /><meta property="og:type" content="website" />
-        <meta property="og:site_name" content="Michigan Phenology" />
+        <meta property="og:site_name" content="Michigan Phenology | Chris Izworski" />
         <meta name="robots" content="max-image-preview:large" />
         <meta property="og:image:alt" content="Michigan Phenology calendar with the cycle of the seasons" />
         <meta name="twitter:image:alt" content="Michigan Phenology calendar with the cycle of the seasons" />
@@ -652,7 +652,7 @@ export default function Home({ almanac, archivedAlmanac, regional, rivers, gddAc
         <meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Michigan Phenology by Chris Izworski" />
-        <meta name="twitter:description" content="The natural year of Saginaw Bay and the AuSable, interpreted in real time." />
+        <meta name="twitter:description" content="The natural year of Saginaw Bay and the AuSable, interpreted in real time. By Chris Izworski." />
         <meta name="twitter:image" content={SITE + "/og-card.png"} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personLd) }} />
       </Head>

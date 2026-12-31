@@ -107,8 +107,8 @@ export default function WoodcockPage(){
   const opening=spring?.opens?fmtYearDate(spring.opens):monthName(region.window[0]);
   return <WoodcockAudioProvider><div className="woodcock-tool">
     <Head>
-      <title>{TITLE}</title><meta name="description" content={DESCRIPTION}/><link rel="canonical" href={URL}/>
-      <meta property="og:type" content="website"/><meta property="og:title" content={TITLE}/><meta property="og:description" content={DESCRIPTION}/><meta property="og:url" content={URL}/>
+      <title>{`${TITLE} | Chris Izworski`}</title><meta name="description" content={`${DESCRIPTION} By Chris Izworski.`}/><link rel="canonical" href={URL}/>
+      <meta property="og:type" content="website"/><meta property="og:title" content={`${TITLE} | Chris Izworski`}/><meta property="og:description" content={`${DESCRIPTION} By Chris Izworski.`}/><meta property="og:url" content={URL}/>
       <meta name="twitter:card" content="summary_large_image"/>
       <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(LD)}}/>
       <link rel="stylesheet" href="/woodcock.css"/>
@@ -120,8 +120,8 @@ export default function WoodcockPage(){
       <meta property="og:image:height" content={String(preferredPicture.height)} />
       <meta name="twitter:image" content={preferredPicture.url} />
       <meta name="twitter:image:alt" content={preferredPicture.caption} />
-      <meta name="twitter:title" content={TITLE} />
-      <meta name="twitter:description" content={DESCRIPTION} />
+      <meta name="twitter:title" content={`${TITLE} | Chris Izworski`} />
+      <meta name="twitter:description" content={`${DESCRIPTION} By Chris Izworski.`} />
       <meta name="robots" content="max-image-preview:large" />
     </Head>
     <header className="woodcock-nav woodcock-container">

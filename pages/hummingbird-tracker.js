@@ -86,9 +86,9 @@ export default function HummingbirdTracker(){
  ]};
  return <div className="hum-tool">
   <Head>
-   <title>{TITLE} | Chris Izworski</title><meta name="description" content={DESCRIPTION}/><link rel="canonical" href={URL}/>
+   <title>{`${TITLE} | Chris Izworski`}</title><meta name="description" content={`${DESCRIPTION} By Chris Izworski.`}/><link rel="canonical" href={URL}/>
    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1"/>
-   <meta property="og:type" content="website"/><meta property="og:url" content={URL}/><meta property="og:title" content={TITLE}/><meta property="og:description" content={DESCRIPTION}/>
+   <meta property="og:type" content="website"/><meta property="og:url" content={URL}/><meta property="og:title" content={`${TITLE} | Chris Izworski`}/><meta property="og:description" content={`${DESCRIPTION} By Chris Izworski.`}/>
    <meta name="twitter:card" content="summary_large_image"/><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/><link rel="stylesheet" href="/hummingbird-tracker.css"/>
    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema)}}/>
   
@@ -98,8 +98,8 @@ export default function HummingbirdTracker(){
       <meta property="og:image:height" content={String(preferredPicture.height)} />
       <meta name="twitter:image" content={preferredPicture.url} />
       <meta name="twitter:image:alt" content={preferredPicture.caption} />
-      <meta name="twitter:title" content={TITLE} />
-      <meta name="twitter:description" content={DESCRIPTION} />
+      <meta name="twitter:title" content={`${TITLE} | Chris Izworski`} />
+      <meta name="twitter:description" content={`${DESCRIPTION} By Chris Izworski.`} />
     </Head>
   <header className="hum-top hum-wrap"><AlmanacLink className="hum-brand">MICHIGAN <span>PHENOLOGY</span></AlmanacLink><nav aria-label="Tracker navigation"><a href="#map">Migration map</a><a href="#regional-timeline">Arrival timeline</a><a href="#feeder-guide">Feeder guide</a><a href="/firefly-tracker">Fireflies ↗</a></nav></header>
   <main>

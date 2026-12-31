@@ -26,8 +26,19 @@ assert.ok(validateNaturalYearDispatch(DISPATCH,new Date(DISPATCH.asOfDate+"T16:0
 assert.equal(validateNaturalYearDispatch(DISPATCH,new Date(Date.parse(DISPATCH.asOfDate+"T16:00:00Z")+20*86400000)),null,"Outdated dispatch must never be shown as current");
 assert.equal(validateNaturalYearDispatch({...DISPATCH,asOfDate:"2099-01-01"},new Date(DISPATCH.asOfDate+"T16:00:00Z")),null,"Future reports must not be published");
 assert.equal(validateNaturalYearDispatch({...DISPATCH,active:[{...DISPATCH.active[0],url:"https://evil.example/"}]},new Date(DISPATCH.asOfDate+"T16:00:00Z")),null,"Never accept unapproved navigation links");
-if (DISPATCH.reports.length) assert.equal(validateNaturalYearDispatch({...DISPATCH,reports:[{...DISPATCH.reports[0],sourceUrl:"https://fake.example"}]},new Date(DISPATCH.asOfDate+"T16:00:00Z")),null,"Only exact USA-NPN evidence link is allowed");
-assert.equal(validateNaturalYearDispatch({...DISPATCH,reportsState:"archive-only"},new Date(DISPATCH.asOfDate+"T16:00:00Z")),null,"Stale mode must not keep reporting current notes");
+// The winter feed can legitimately contain no observations. Always run
+// both rejection checks with a valid current report as the positive control.
+const observation = DISPATCH.reports[0] ?? {
+  date: DISPATCH.asOfDate, evidence: "statewide-reported-phenophase",
+  source: "USA-NPN Nature's Notebook", sourceUrl: "https://www.usanpn.org/data",
+  name: "Test species", phase: "Test phase"
+};
+const referenceDate = new Date(DISPATCH.asOfDate+"T16:00:00Z");
+const withReport = {...DISPATCH, reportsState:"recent-statewide-reports", reports:[observation]};
+assert.ok(validateNaturalYearDispatch(withReport,referenceDate),"Valid current report must pass");
+assert.equal(validateNaturalYearDispatch({...withReport,reports:[{...observation,sourceUrl:"https://fake.example"}]},referenceDate),null,"Only exact USA-NPN evidence link is allowed");
+assert.equal(validateNaturalYearDispatch({...withReport,reportsState:"archive-only"},referenceDate),null,"Stale mode must not keep reporting current notes");
+assert.ok(validateNaturalYearDispatch({...DISPATCH,reportsState:"archive-only",reports:[]},referenceDate),"Archive-only is valid when there are no current reports");
 
 const page=fs.readFileSync(new URL("../pages/index.js",import.meta.url),"utf8");
 const component=fs.readFileSync(new URL("../components/NaturalYearDispatch.js",import.meta.url),"utf8");

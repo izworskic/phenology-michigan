@@ -734,11 +734,11 @@ export default function BloomTracker({ initialSnapshot = null, fixtureName = nul
   return (
     <>
       <Head>
-        <title>Michigan Bloom Tracker 2027 — What&apos;s Blooming &amp; When to Go</title>
-        <meta name="description" content="Michigan Bloom Tracker 2027: compare 19 Michigan flower destinations from apple and cherry blossoms to tulips, lavender, sunflowers and autumn gardens, with maps and visitor tips." />
+        <title>Michigan Bloom Tracker 2027 — What&apos;s Blooming &amp; When to Go | Chris Izworski</title>
+        <meta name="description" content="Michigan Bloom Tracker 2027: compare 19 Michigan flower destinations from apple and cherry blossoms to tulips, lavender, sunflowers and autumn gardens, with maps and visitor tips. By Chris Izworski." />
         <link rel="canonical" href={PAGE_URL} />
-        <meta property="og:title" content="Michigan Bloom Tracker 2027 — What’s Blooming & When to Go" />
-        <meta property="og:description" content="See which tracked Michigan flower display is strongest now, what is worth the drive, and how Michigan blooms move from spring orchard flowers to lavender, sunflowers and October gardens." />
+        <meta property="og:title" content="Michigan Bloom Tracker 2027 — What’s Blooming & When to Go | Chris Izworski" />
+        <meta property="og:description" content="See which tracked Michigan flower display is strongest now, what is worth the drive, and how Michigan blooms move from spring orchard flowers to lavender, sunflowers and October gardens. By Chris Izworski." />
         <meta property="og:url" content={PAGE_URL} /><meta property="og:type" content="website" /><meta name="twitter:card" content="summary_large_image" />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
       </Head>
