@@ -35,7 +35,12 @@ export default function Illustrations() {
       <meta name="description" content="Explore AI-generated nature illustrations from the Michigan almanac. Follow nine places through the seasons with art direction by Chris Izworski." />
       <link rel="canonical" href={gallery} />
       <meta name="robots" content="index,follow,max-image-preview:large" />
-      <meta property="og:title" content="Michigan in four seasons" />
+      <meta property="og:title" content="Michigan in Four Seasons | Art direction by Chris Izworski" />
+      <meta property="og:description" content="Explore AI-generated nature illustrations of nine Michigan places through the seasons, with art direction by Chris Izworski." />
+      <meta name="twitter:card" content="summary_large_image" />
+      <meta name="twitter:title" content="Michigan in Four Seasons | Art direction by Chris Izworski" />
+      <meta name="twitter:description" content="Explore AI-generated nature illustrations of nine Michigan places through the seasons, with art direction by Chris Izworski." />
+      <meta name="twitter:image" content={site + hero.src} />
       <meta property="og:url" content={gallery} />
       <meta property="og:image" content={site + hero.src} />
       <meta property="og:image:alt" content={hero.alt} />

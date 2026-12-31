@@ -126,8 +126,8 @@ export default function FrogChorus(){
     {'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Michigan Phenology',item:'https://phenology.chrisizworski.com/'},{'@type':'ListItem',position:2,name:'Frog Chorus Tracker',item:URL}]}
   ]};
   return <FrogAudioProvider><div className="frog-page">
-    <Head><title>{TITLE} | Chris Izworski</title><meta name="description" content={DESC}/><link rel="canonical" href={URL}/><meta name="robots" content="index,follow,max-image-preview:large"/>
-      <meta property="og:title" content={TITLE}/><meta property="og:description" content={DESC}/><meta property="og:url" content={URL}/><meta property="og:type" content="website"/><meta name="twitter:card" content="summary_large_image"/>
+    <Head><title>{`${TITLE} | Chris Izworski`}</title><meta name="description" content={`${DESC} By Chris Izworski.`}/><link rel="canonical" href={URL}/><meta name="robots" content="index,follow,max-image-preview:large"/>
+      <meta property="og:title" content={`${TITLE} | Chris Izworski`}/><meta property="og:description" content={`${DESC} By Chris Izworski.`}/><meta property="og:url" content={URL}/><meta property="og:type" content="website"/><meta name="twitter:card" content="summary_large_image"/>
       <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/><link rel="stylesheet" href="/frog-chorus.css"/>
       <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(jsonLd)}}/>
       <meta property="og:image" content={preferredPicture.url} />
@@ -136,8 +136,8 @@ export default function FrogChorus(){
       <meta property="og:image:height" content={String(preferredPicture.height)} />
       <meta name="twitter:image" content={preferredPicture.url} />
       <meta name="twitter:image:alt" content={preferredPicture.caption} />
-      <meta name="twitter:title" content={TITLE} />
-      <meta name="twitter:description" content={DESC} />
+      <meta name="twitter:title" content={`${TITLE} | Chris Izworski`} />
+      <meta name="twitter:description" content={`${DESC} By Chris Izworski.`} />
     </Head>
     <header className="frog-header frog-shell"><AlmanacLink className="frog-brand">MICHIGAN PHENOLOGY <span>/ FROG CHORUS</span></AlmanacLink>
       <nav aria-label="Page navigation"><a href="#forecast">Forecast</a><a href="#map">Map</a><a href="#calls">Soundboard</a><a href="#identify">Identify a call</a><a href="/firefly-tracker">Fireflies ↗</a></nav></header>

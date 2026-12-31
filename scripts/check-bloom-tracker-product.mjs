@@ -146,14 +146,14 @@ assert.ok(!page.includes('details-section'), 'destination evidence must live wit
 
 // Search, social and entity guardrails. These are intentionally explicit so a UI rewrite cannot
 // silently remove the signals that make the recurring spring URL easy to understand and share.
-assert.ok(page.includes('<title>Michigan Bloom Tracker 2027 — What&apos;s Blooming &amp; When to Go</title>'), 'Bloom Tracker must carry requested 2027 peak-week search title');
+assert.ok(page.includes('<title>Michigan Bloom Tracker 2027 — What&apos;s Blooming &amp; When to Go | Chris Izworski</title>'), 'Bloom Tracker must carry requested 2027 peak-week search title');
 assert.ok(page.includes('Michigan Bloom Tracker 2027: compare 19 Michigan flower destinations'), 'Bloom Tracker must describe nineteen Michigan destinations in its snippet');
 assert.ok(page.includes('<link rel="canonical" href={PAGE_URL} />'), 'Bloom Tracker must retain its self canonical');
 
 const app = await fs.readFile(new URL('../pages/_app.js', import.meta.url), 'utf8');
 assert.ok(app.includes('index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1'), 'Bloom Tracker must allow large image previews and normal indexing');
 assert.ok(app.includes('https://phenology.chrisizworski.com/bloom-tracker-social.png'), 'Bloom Tracker must expose a dedicated preferred-image URL');
-assert.ok(app.includes('property="og:site_name" content="Michigan Phenology"'), 'Open Graph must identify the site');
+assert.ok(app.includes('property="og:site_name" content="Michigan Phenology | Chris Izworski"'), 'Open Graph must identify the site');
 assert.ok(app.includes('property="og:image:width" content="1200"') && app.includes('property="og:image:height" content="630"'), 'Open Graph image dimensions must remain 1200x630');
 assert.ok(app.includes('name="twitter:title"') && app.includes('name="twitter:description"') && app.includes('name="twitter:image"') && app.includes('name="twitter:image:alt"'), 'X/Twitter large-card metadata must stay complete');
 assert.ok(app.includes('"@type": "WebApplication"') && app.includes('"@type": "WebPage"') && app.includes('"@type": "ImageObject"'), 'structured data must connect the app, page and preferred image');

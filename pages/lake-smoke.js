@@ -436,15 +436,15 @@ export default function LakeSmoke(){
     {'@type':'FAQPage',mainEntity:QUESTIONS.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))}
   ]};
   return <div className='smoke-tool'>
-    <Head><title>{TITLE} | Chris Izworski</title><meta name='description' content={DESCRIPTION}/><link rel='canonical' href={CANONICAL}/><meta name='robots' content='index,follow,max-image-preview:large'/>
-      <meta property='og:type' content='website'/><meta property='og:title' content={TITLE}/><meta property='og:description' content={DESCRIPTION}/><meta property='og:url' content={CANONICAL}/>
+    <Head><title>{`${TITLE} | Chris Izworski`}</title><meta name='description' content={`${DESCRIPTION} By Chris Izworski.`}/><link rel='canonical' href={CANONICAL}/><meta name='robots' content='index,follow,max-image-preview:large'/>
+      <meta property='og:type' content='website'/><meta property='og:title' content={`${TITLE} | Chris Izworski`}/><meta property='og:description' content={`${DESCRIPTION} By Chris Izworski.`}/><meta property='og:url' content={CANONICAL}/>
       <meta name='twitter:card' content='summary_large_image'/><meta property='og:image' content={BASE+HERO_LOCAL}/><meta property='og:image:alt' content='Actual lake smoke rising from Lake Michigan during a January cold outbreak'/><meta name='twitter:image' content={BASE+HERO_LOCAL}/><link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css'/><link rel='stylesheet' href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'/><link rel='stylesheet' href='/lake-smoke.css'/>
       <script type='application/ld+json' dangerouslySetInnerHTML={{__html:JSON.stringify(schema)}}/>
       <meta property="og:image:width" content={String(preferredPicture.width)} />
       <meta property="og:image:height" content={String(preferredPicture.height)} />
       <meta name="twitter:image:alt" content={preferredPicture.caption} />
-      <meta name="twitter:title" content={TITLE} />
-      <meta name="twitter:description" content={DESCRIPTION} />
+      <meta name="twitter:title" content={`${TITLE} | Chris Izworski`} />
+      <meta name="twitter:description" content={`${DESCRIPTION} By Chris Izworski.`} />
     </Head>
     <header className='smoke-header smoke-wrap'><AlmanacLink className='smoke-brand'>MICHIGAN PHENOLOGY <span> / GREAT LAKES</span></AlmanacLink><nav aria-label='Lake smoke navigation'><a href='#places'>Locations</a><a href='#forecast'>Forecast</a><a href='#wind-view'>Wind direction</a><a href='#smoke-history'>History</a><a href='#cameras'>Cameras</a><a href='#science'>How it works</a></nav></header>
     <main>

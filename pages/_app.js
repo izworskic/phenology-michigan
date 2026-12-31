@@ -128,11 +128,12 @@ export default function App({ Component, pageProps }) {
         {isBloomTracker && <link rel="stylesheet" href="/bloom-map-v2.css" />}
         {isBloomTracker && <link rel="stylesheet" href="/bloom-visit-guide.css" />}
         {isBloomTracker && <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />}
-        {isBloomTracker && <meta name="author" content="Chris Izworski" />}
+        <meta name="author" content="Chris Izworski" />
+        <meta name="creator" content="Chris Izworski" />
         {isBloomTracker && <link rel="image_src" href={BLOOM_IMAGE} />}
         {isBloomTracker && <meta name="thumbnail" content={BLOOM_IMAGE} />}
         {isBloomTracker && <meta itemProp="image" content={BLOOM_IMAGE} />}
-        {isBloomTracker && <meta property="og:site_name" content="Michigan Phenology" />}
+        {isBloomTracker && <meta property="og:site_name" content="Michigan Phenology | Chris Izworski" />}
         {isBloomTracker && <meta property="og:locale" content="en_US" />}
         {isBloomTracker && <meta property="og:image" content={BLOOM_IMAGE} />}
         {isBloomTracker && <meta property="og:image:secure_url" content={BLOOM_IMAGE} />}
@@ -140,8 +141,8 @@ export default function App({ Component, pageProps }) {
         {isBloomTracker && <meta property="og:image:width" content="1200" />}
         {isBloomTracker && <meta property="og:image:height" content="630" />}
         {isBloomTracker && <meta property="og:image:alt" content="Michigan Bloom Tracker showing the off-season planning view" />}
-        {isBloomTracker && <meta name="twitter:title" content={BLOOM_TITLE} />}
-        {isBloomTracker && <meta name="twitter:description" content="See what’s blooming in Michigan, what is worth the drive this weekend, and when cherries, tulips, peonies, lilacs, lavender and sunflowers typically peak." />}
+        {isBloomTracker && <meta name="twitter:title" content={`${BLOOM_TITLE} | Chris Izworski`} />}
+        {isBloomTracker && <meta name="twitter:description" content="See what’s blooming in Michigan, what is worth the drive this weekend, and when cherries, tulips, peonies, lilacs, lavender and sunflowers typically peak. By Chris Izworski." />}
         {isBloomTracker && <meta name="twitter:image" content={BLOOM_IMAGE} />}
         {isBloomTracker && <meta name="twitter:image:alt" content="Michigan Bloom Tracker showing the off-season planning view" />}
         {isBloomTracker && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(bloomStructuredData) }} />}

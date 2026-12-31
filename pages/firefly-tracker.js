@@ -106,9 +106,9 @@ export default function FireflyTracker(){
   };
   return <div className='firefly-tool'>
     <Head>
-      <title>{PAGE_TITLE} | Chris Izworski</title><meta name='description' content={DESCRIPTION}/><link rel='canonical' href={URL}/>
+      <title>{`${PAGE_TITLE} | Chris Izworski`}</title><meta name='description' content={`${DESCRIPTION} By Chris Izworski.`}/><link rel='canonical' href={URL}/>
       <meta name='robots' content='index,follow,max-image-preview:large,max-snippet:-1'/>
-      <meta property='og:type' content='website'/><meta property='og:title' content={PAGE_TITLE}/><meta property='og:description' content={DESCRIPTION}/><meta property='og:url' content={URL}/>
+      <meta property='og:type' content='website'/><meta property='og:title' content={`${PAGE_TITLE} | Chris Izworski`}/><meta property='og:description' content={`${DESCRIPTION} By Chris Izworski.`}/><meta property='og:url' content={URL}/>
       <meta name='twitter:card' content='summary_large_image'/><link rel='stylesheet' href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'/><link rel='stylesheet' href='/firefly-tracker.css'/>
       <script type='application/ld+json' dangerouslySetInnerHTML={{__html:JSON.stringify(schema)}}/>
     
@@ -118,8 +118,8 @@ export default function FireflyTracker(){
       <meta property="og:image:height" content={String(preferredPicture.height)} />
       <meta name="twitter:image" content={preferredPicture.url} />
       <meta name="twitter:image:alt" content={preferredPicture.caption} />
-      <meta name="twitter:title" content={PAGE_TITLE} />
-      <meta name="twitter:description" content={DESCRIPTION} />
+      <meta name="twitter:title" content={`${PAGE_TITLE} | Chris Izworski`} />
+      <meta name="twitter:description" content={`${DESCRIPTION} By Chris Izworski.`} />
     </Head>
     <header className='firefly-shell firefly-top'>
       <AlmanacLink>MICHIGAN PHENOLOGY <span style={{color:'#a1c786'}}> / FIREFLIES</span></AlmanacLink>

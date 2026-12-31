@@ -110,15 +110,15 @@ export default function SalamanderMigration(){
   {'@type':'FAQPage',mainEntity:QUESTIONS.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))}
  ]};
  return <div className="sala">
-  <Head><title>{TITLE} | Chris Izworski</title><meta name="description" content={DESC}/><link rel="canonical" href={URL}/><meta name="robots" content="index,follow,max-image-preview:large"/><meta property="og:type" content="website"/><meta property="og:title" content={TITLE}/><meta property="og:description" content={DESC}/><meta property="og:url" content={URL}/><meta name="twitter:card" content="summary_large_image"/><link rel="stylesheet" href="/salamander-migration.css"/><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(structured)}}/>
+  <Head><title>{`${TITLE} | Chris Izworski`}</title><meta name="description" content={`${DESC} By Chris Izworski.`}/><link rel="canonical" href={URL}/><meta name="robots" content="index,follow,max-image-preview:large"/><meta property="og:type" content="website"/><meta property="og:title" content={`${TITLE} | Chris Izworski`}/><meta property="og:description" content={`${DESC} By Chris Izworski.`}/><meta property="og:url" content={URL}/><meta name="twitter:card" content="summary_large_image"/><link rel="stylesheet" href="/salamander-migration.css"/><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(structured)}}/>
       <meta property="og:image" content={preferredPicture.url} />
       <meta property="og:image:alt" content={preferredPicture.caption} />
       <meta property="og:image:width" content={String(preferredPicture.width)} />
       <meta property="og:image:height" content={String(preferredPicture.height)} />
       <meta name="twitter:image" content={preferredPicture.url} />
       <meta name="twitter:image:alt" content={preferredPicture.caption} />
-      <meta name="twitter:title" content={TITLE} />
-      <meta name="twitter:description" content={DESC} />
+      <meta name="twitter:title" content={`${TITLE} | Chris Izworski`} />
+      <meta name="twitter:description" content={`${DESC} By Chris Izworski.`} />
     </Head>
   <header className="sala-top"><div className="sala-wrap sala-top-inner"><AlmanacLink>MICHIGAN PHENOLOGY <span>/ SALAMANDERS</span></AlmanacLink><nav aria-label="Tool navigation"><a href="#big-night">Tonight / tomorrow</a><a href="#forecast">7 nights</a><a href="#thaw">Thaw</a><a href="#observations">Sightings</a><a href="#regions">Regional map</a><a href="#field-guide">Field guide</a><a href="/firefly-tracker">Fireflies</a></nav></div></header>
   <main>

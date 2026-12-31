@@ -135,15 +135,15 @@ export default function WisconsinBloomTracker(){
   return <>
     <Head>
       <title>Wisconsin Bloom Tracker 2027: Cherry Blossoms &amp; Map | Chris Izworski</title>
-      <meta name="description" content="Where and when do Wisconsin flowers bloom? Map Door County cherry blossoms, Madison lilacs, island lavender and sunflowers. Find timing, parking and official updates."/>
+      <meta name="description" content="Where and when do Wisconsin flowers bloom? Map Door County cherry blossoms, Madison lilacs, island lavender and sunflowers. Find timing, parking and official updates. By Chris Izworski."/>
       <link rel="canonical" href={URL}/>
       <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
       <meta name="robots" content="index,follow,max-image-preview:large"/>
       <meta name="author" content="Chris Izworski"/>
-      <meta property="og:type" content="website"/><meta property="og:url" content={URL}/><meta property="og:site_name" content="Great Lakes Phenology"/>
-      <meta property="og:title" content="Wisconsin Bloom Tracker 2027 — When to See Flowers"/>
-      <meta property="og:description" content="Nine Wisconsin bloom experiences with map, source checks, tickets, parking and seasonal planning."/>
-      <meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="Wisconsin Bloom Tracker 2027: Blossoms, Lilacs & Map"/><meta name="twitter:description" content="Find Door County cherry blossoms, UW lilacs, island lavender and sunflower fields. Compare nine places, access rules and official bloom reports."/><meta property="og:image" content={preferredPicture.url}/><meta property="og:image:width" content={String(preferredPicture.width)}/><meta property="og:image:height" content={String(preferredPicture.height)}/><meta property="og:image:type" content="image/jpeg"/><meta property="og:image:alt" content="Historical reference photo of UW Arboretum lilac gardens, not live"/><meta name="twitter:image" content={preferredPicture.url}/><meta name="twitter:image:alt" content="UW Arboretum lilacs photographed in an earlier season, not live"/>
+      <meta property="og:type" content="website"/><meta property="og:url" content={URL}/><meta property="og:site_name" content="Great Lakes Phenology | Chris Izworski"/>
+      <meta property="og:title" content="Wisconsin Bloom Tracker 2027 — When to See Flowers | Chris Izworski"/>
+      <meta property="og:description" content="Nine Wisconsin bloom experiences with map, source checks, tickets, parking and seasonal planning. By Chris Izworski."/>
+      <meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="Wisconsin Bloom Tracker 2027: Blossoms, Lilacs & Map | Chris Izworski"/><meta name="twitter:description" content="Find Door County cherry blossoms, UW lilacs, island lavender and sunflower fields. Compare nine places, access rules and official bloom reports. By Chris Izworski."/><meta property="og:image" content={preferredPicture.url}/><meta property="og:image:width" content={String(preferredPicture.width)}/><meta property="og:image:height" content={String(preferredPicture.height)}/><meta property="og:image:type" content="image/jpeg"/><meta property="og:image:alt" content="Historical reference photo of UW Arboretum lilac gardens, not live"/><meta name="twitter:image" content={preferredPicture.url}/><meta name="twitter:image:alt" content="UW Arboretum lilacs photographed in an earlier season, not live"/>
       <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema)}}/>
     </Head>
     <main className="wisconsin-bloom" onClickCapture={trackWisconsinClick}>

@@ -106,9 +106,9 @@ export default function FrostyMornings(){
   const featured=photoLeaders.length?photoLeaders:scored;
   const photo=selectedMorning?.photo;
   return <div className='fm-tool'>
-    <Head><title>{TITLE} | Chris Izworski</title><meta name='description' content={DESCRIPTION}/><link rel='canonical' href={CANONICAL_URL}/>
-      <meta name='robots' content='index,follow,max-image-preview:large'/><meta property='og:type' content='website'/><meta property='og:title' content={TITLE}/>
-      <meta property='og:description' content={DESCRIPTION}/><meta property='og:url' content={CANONICAL_URL}/><meta name='twitter:card' content='summary_large_image'/>
+    <Head><title>{`${TITLE} | Chris Izworski`}</title><meta name='description' content={`${DESCRIPTION} By Chris Izworski.`}/><link rel='canonical' href={CANONICAL_URL}/>
+      <meta name='robots' content='index,follow,max-image-preview:large'/><meta property='og:type' content='website'/><meta property='og:title' content={`${TITLE} | Chris Izworski`}/>
+      <meta property='og:description' content={`${DESCRIPTION} By Chris Izworski.`}/><meta property='og:url' content={CANONICAL_URL}/><meta name='twitter:card' content='summary_large_image'/>
       <link rel='stylesheet' href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'/>
       <link rel='stylesheet' href='/frosty-mornings.css'/><link rel='stylesheet' href='/frost-explorer.css'/><link rel='stylesheet' href='/frost-night.css'/><link rel='stylesheet' href='/frost-field-guide.css'/><script type='application/ld+json' dangerouslySetInnerHTML={{__html:JSON.stringify(schema)}}/>
       <meta property="og:image" content={preferredPicture.url} />
@@ -117,8 +117,8 @@ export default function FrostyMornings(){
       <meta property="og:image:height" content={String(preferredPicture.height)} />
       <meta name="twitter:image" content={preferredPicture.url} />
       <meta name="twitter:image:alt" content={preferredPicture.caption} />
-      <meta name="twitter:title" content={TITLE} />
-      <meta name="twitter:description" content={DESCRIPTION} />
+      <meta name="twitter:title" content={`${TITLE} | Chris Izworski`} />
+      <meta name="twitter:description" content={`${DESCRIPTION} By Chris Izworski.`} />
     </Head>
     <div className='fm-top'><AlmanacLink>MICHIGAN PHENOLOGY</AlmanacLink><nav aria-label='Page sections'><a href='#field-guide'>Field guide</a><a href='#forecast'>The forecast</a><a href='#frost-explorer'>Explore the data</a><a href='#overnight-journey'>Overnight cooling</a><a href='#sunrise-guide'>Sunrise plan</a><a href='#frost-verification'>Past mornings</a><a href='#places'>Michigan map</a><a href='#science'>How it works</a><a href='/lake-smoke'>Lake smoke ↗</a></nav></div>
     <header className='fm-hero'>
