@@ -115,8 +115,8 @@ export default function FrostyMornings(){
       <meta property="og:image:alt" content={preferredPicture.caption} />
       <meta property="og:image:width" content={String(preferredPicture.width)} />
       <meta property="og:image:height" content={String(preferredPicture.height)} />
-      <meta name="twitter:image" content={preferredPicture.url} />
-      <meta name="twitter:image:alt" content={preferredPicture.caption} />
+      <meta name="twitter:image" content={"https://chrisizworski.com/assets/x-cards/michigan-frosty-morning-predictor-hoarfrost-f-31a26abd-chris-izworski.jpg"} />
+      <meta name="twitter:image:alt" content={"Michigan Frosty Morning Predictor: Hoarfrost Forecast. Page by Chris Izworski."} />
       <meta name="twitter:title" content={`${TITLE} | Chris Izworski`} />
       <meta name="twitter:description" content={`${DESCRIPTION} By Chris Izworski.`} />
     </Head>

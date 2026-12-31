@@ -118,8 +118,8 @@ export default function WoodcockPage(){
       <meta property="og:image:alt" content={preferredPicture.caption} />
       <meta property="og:image:width" content={String(preferredPicture.width)} />
       <meta property="og:image:height" content={String(preferredPicture.height)} />
-      <meta name="twitter:image" content={preferredPicture.url} />
-      <meta name="twitter:image:alt" content={preferredPicture.caption} />
+      <meta name="twitter:image" content={"https://chrisizworski.com/assets/x-cards/michigan-woodcock-sky-dance-forecast-2027-8f3f02c1-chris-izworski.jpg"} />
+      <meta name="twitter:image:alt" content={"American woodcock on pine needles, with a long bill and eyes set high on its head. Page by Chris Izworski."} />
       <meta name="twitter:title" content={`${TITLE} | Chris Izworski`} />
       <meta name="twitter:description" content={`${DESCRIPTION} By Chris Izworski.`} />
       <meta name="robots" content="max-image-preview:large" />

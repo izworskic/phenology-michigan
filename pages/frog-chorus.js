@@ -134,8 +134,8 @@ export default function FrogChorus(){
       <meta property="og:image:alt" content={preferredPicture.caption} />
       <meta property="og:image:width" content={String(preferredPicture.width)} />
       <meta property="og:image:height" content={String(preferredPicture.height)} />
-      <meta name="twitter:image" content={preferredPicture.url} />
-      <meta name="twitter:image:alt" content={preferredPicture.caption} />
+      <meta name="twitter:image" content={"https://chrisizworski.com/assets/x-cards/michigan-frog-chorus-forecast-when-will-sprin-91bf2cbf-chris-izworski.jpg"} />
+      <meta name="twitter:image:alt" content={"Tan northern spring peeper perched on a broad green leaf. Page by Chris Izworski."} />
       <meta name="twitter:title" content={`${TITLE} | Chris Izworski`} />
       <meta name="twitter:description" content={`${DESC} By Chris Izworski.`} />
     </Head>

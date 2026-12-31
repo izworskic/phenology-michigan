@@ -143,8 +143,8 @@ export default function App({ Component, pageProps }) {
         {isBloomTracker && <meta property="og:image:alt" content="Michigan Bloom Tracker showing the off-season planning view" />}
         {isBloomTracker && <meta name="twitter:title" content={`${BLOOM_TITLE} | Chris Izworski`} />}
         {isBloomTracker && <meta name="twitter:description" content="See what’s blooming in Michigan, what is worth the drive this weekend, and when cherries, tulips, peonies, lilacs, lavender and sunflowers typically peak. By Chris Izworski." />}
-        {isBloomTracker && <meta name="twitter:image" content={BLOOM_IMAGE} />}
-        {isBloomTracker && <meta name="twitter:image:alt" content="Michigan Bloom Tracker showing the off-season planning view" />}
+        {isBloomTracker && <meta name="twitter:image" content={"https://chrisizworski.com/assets/x-cards/michigan-bloom-report-calendar-2314915b-chris-izworski.jpg"} />}
+        {isBloomTracker && <meta name="twitter:image:alt" content={"Michigan Bloom Tracker showing the off-season planning view. Page by Chris Izworski."} />}
         {isBloomTracker && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(bloomStructuredData) }} />}
       </Head>
       <style jsx global>{`
