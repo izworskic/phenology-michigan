@@ -17170,6 +17170,149 @@
       ],
       "available": 11,
       "method": "one-day-ahead_hourly_nws_noaa_ice_gated"
+    },
+    {
+      "date": "2027-01-02",
+      "issuedAt": "2027-01-02T17:27:05.099Z",
+      "targetDay": "2027-01-03",
+      "sites": [
+        {
+          "id": "marquette",
+          "iceState": "unavailable",
+          "waterAt": "2027-01-02T07:50:53.000Z",
+          "forecastAt": "2027-01-02T17:11:23.000Z",
+          "next": null,
+          "view": null
+        },
+        {
+          "id": "munising",
+          "iceState": "unavailable",
+          "waterAt": "2027-01-02T07:50:53.000Z",
+          "forecastAt": "2027-01-02T17:11:23.000Z",
+          "next": null,
+          "view": null
+        },
+        {
+          "id": "grand-marais",
+          "iceState": "unavailable",
+          "waterAt": "2027-01-02T07:50:53.000Z",
+          "forecastAt": "2027-01-02T17:11:23.000Z",
+          "next": null,
+          "view": null
+        },
+        {
+          "id": "whitefish-point",
+          "iceState": "sampled-clear",
+          "waterAt": "2027-01-02T07:50:53.000Z",
+          "forecastAt": "2027-01-02T17:11:35.000Z",
+          "next": {
+            "time": "2027-01-03T10:00:00.000Z",
+            "score": 56,
+            "gapC": 7.4,
+            "windMph": 15,
+            "windFrom": "S",
+            "drift": "lakeward"
+          },
+          "view": {
+            "time": "2027-01-03T10:00:00.000Z",
+            "score": 56,
+            "gapC": 7.4,
+            "windMph": 15,
+            "windFrom": "S",
+            "drift": "lakeward"
+          }
+        },
+        {
+          "id": "frankfort",
+          "iceState": "unavailable",
+          "waterAt": "2027-01-02T07:50:53.000Z",
+          "forecastAt": "2027-01-02T17:11:35.000Z",
+          "next": null,
+          "view": null
+        },
+        {
+          "id": "ludington",
+          "iceState": "unavailable",
+          "waterAt": "2027-01-02T07:50:53.000Z",
+          "forecastAt": "2027-01-02T17:11:26.000Z",
+          "next": null,
+          "view": null
+        },
+        {
+          "id": "grand-haven",
+          "iceState": "unavailable",
+          "waterAt": "2027-01-02T07:50:53.000Z",
+          "forecastAt": "2027-01-02T17:11:26.000Z",
+          "next": null,
+          "view": null
+        },
+        {
+          "id": "st-joseph",
+          "iceState": "unavailable",
+          "waterAt": "2027-01-02T07:50:53.000Z",
+          "forecastAt": "2027-01-02T16:45:08.000Z",
+          "next": null,
+          "view": null
+        },
+        {
+          "id": "mackinaw-city",
+          "iceState": "unavailable",
+          "waterAt": "2027-01-02T07:50:53.000Z",
+          "forecastAt": "2027-01-02T17:11:35.000Z",
+          "next": null,
+          "view": null
+        },
+        {
+          "id": "alpena",
+          "iceState": "unavailable",
+          "waterAt": "2027-01-02T07:50:53.000Z",
+          "forecastAt": "2027-01-02T17:11:35.000Z",
+          "next": null,
+          "view": null
+        },
+        {
+          "id": "tawas",
+          "iceState": "sampled-clear",
+          "waterAt": null,
+          "forecastAt": "2027-01-02T17:11:35.000Z",
+          "next": null,
+          "view": null
+        },
+        {
+          "id": "saginaw-bay",
+          "iceState": "unavailable",
+          "waterAt": "2027-01-02T07:50:53.000Z",
+          "forecastAt": "2027-01-02T14:49:02.000Z",
+          "next": null,
+          "view": null
+        },
+        {
+          "id": "lexington",
+          "iceState": "unavailable",
+          "waterAt": "2027-01-02T07:50:53.000Z",
+          "forecastAt": "2027-01-02T14:49:02.000Z",
+          "next": null,
+          "view": null
+        },
+        {
+          "id": "monroe",
+          "iceState": "unavailable",
+          "waterAt": null,
+          "forecastAt": "2027-01-02T14:49:02.000Z",
+          "next": null,
+          "view": null
+        },
+        {
+          "id": "oswego",
+          "iceState": "unavailable",
+          "waterAt": "2027-01-02T07:50:53.000Z",
+          "forecastAt": "2027-01-02T14:57:41.000Z",
+          "next": null,
+          "view": null
+        }
+      ],
+      "available": 1,
+      "method": "one-day-ahead_hourly_nws_noaa_ice_gated"
     }
   ]
 }
