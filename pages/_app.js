@@ -104,6 +104,11 @@ export default function App({ Component, pageProps }) {
   const isBloomTracker = router.pathname === "/bloom-tracker";
   const isWisconsinBloom = router.pathname.startsWith("/wisconsin-bloom-tracker");
   const isHome = router.pathname === "/";
+  const isFieldGuide = isBloomTracker || isWisconsinBloom || [
+    "/michigan-trillium", "/hummingbird-tracker", "/frosty-mornings", "/lake-smoke",
+    "/frog-chorus", "/woodcock-sky-dance", "/firefly-tracker", "/salamander-migration",
+    "/illustrations",
+  ].includes(router.pathname);
   // A visitor-requested, same-canonical Time Machine focus view. The default
   // homepage, all other tabs, and all other tool pages retain the existing
   // network ad loader. We do not hide, relocate or alter Google ad elements.
@@ -168,6 +173,11 @@ export default function App({ Component, pageProps }) {
       `}</style>
       {isWisconsinBloom && <WisconsinAnalytics />}
       <Component {...pageProps} />
+      {isFieldGuide && (
+        <p className="bloom-authority-link">
+          <a href="/chris-izworski" style={{textDecoration:"underline"}}>How Chris Izworski keeps a seasonal field notebook</a>
+        </p>
+      )}
       {isBloomTracker && <figure style={{maxWidth:480, width:"92%", margin:"2rem auto", fontSize:"0.9rem", lineHeight:1.5}}>
         <img src={BLOOM_IMAGE} width={1200} height={630} loading="lazy" decoding="async"
           style={{display:"block", width:"100%", height:"auto", borderRadius:8, marginBottom:8}} alt="Michigan Bloom Tracker showing the off-season planning view" />
