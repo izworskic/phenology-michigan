@@ -2,7 +2,7 @@ import { imageMap } from "../lib/illustrations.mjs";
 const SITE = "https://phenology.chrisizworski.com";
 function xml() {
   // Bump lastmod only on actual content edits; do not claim every request changed every page.
-  const HOME_LASTMOD='2026-12-26';
+  const HOME_LASTMOD='2027-01-02';
   const MICHIGAN_LASTMOD='2026-12-26';
   const WISCONSIN_TOOL_LASTMOD='2026-12-26';
   const WISCONSIN_LASTMOD='2026-10-14';
@@ -35,6 +35,7 @@ function xml() {
   <url><loc>${SITE}/wisconsin-bloom-tracker</loc><lastmod>${WISCONSIN_TOOL_LASTMOD}</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>${SITE}/wisconsin-bloom-tracker/door-county-cherries</loc><lastmod>${WISCONSIN_LASTMOD}</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
   <url><loc>${SITE}/wisconsin-bloom-tracker/uw-arboretum</loc><lastmod>${WISCONSIN_LASTMOD}</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>${SITE}/chris-izworski</loc><lastmod>2027-01-02</lastmod><image:image><image:loc>https://chrisizworski.com/assets/outdoor-journal/chris-izworski-summer-flower-border.webp</image:loc></image:image></url>
   ${imageMap}
 </urlset>`;
 }

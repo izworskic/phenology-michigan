@@ -1189,6 +1189,7 @@ export default function Home({ almanac, archivedAlmanac, regional, rivers, gddAc
         <figcaption>Michigan Phenology by Chris Izworski. A calendar of the natural year around Saginaw Bay.</figcaption>
       </figure>
         <footer style={{ marginTop: 28, paddingTop: 16, borderTop: "1px solid #e4dcc8", fontSize: 12, color: "#9a8f76", lineHeight: 1.55 }}>
+          <p><a href="/chris-izworski">Chris Izworski on keeping a bloom record</a> →</p>
           <p style={{color:"#5b503c"}}>The opening illustrations were made with AI. They picture the subject of each essay. Dates and places for field observations appear with the reports.</p>
           This almanac draws on the <a href="https://michigantroutreport.com">Michigan Trout Report</a>, the <a href="https://michiganbirdingreport.com">Michigan Birding Report</a>, <a href="https://greatlakeslevels.org">Great Lakes Lake Levels</a>, and <a href="https://freighterviewfarms.com">Freighter View Farms</a>. Live data from USGS, NWS, NOAA CO-OPS and NDBC, GLERL CoastWatch, NOAA SWPC, eBird, iNaturalist, USA-NPN, US Drought Monitor, and Open-Meteo. Built and maintained by <a href="https://chrisizworski.com/chris-izworski/">Chris Izworski</a>. Updated {generatedAt}.
         </footer>
